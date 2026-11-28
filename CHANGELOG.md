@@ -14,6 +14,7 @@
 
 ### Changed
 
+- mod 차단 확인 절차에 시험용 mod 조건과 VS Code 확인 결과를 추가([Issue #286](https://github.com/yanos0218/AI/issues/286))
 - 읽기 차단 우회와 다른 저장소의 `config-update` 동작을 2.1.332에서 재시험한 결과를 문서에 반영([Issue #228](https://github.com/yanos0218/AI/issues/228), [Issue #210](https://github.com/yanos0218/AI/issues/210))
 - 버전 규칙에 `tests/`만 바뀐 변경은 버전을 올리지 않는다고 명시([Issue #279](https://github.com/yanos0218/AI/issues/279))
 - CI에 파이썬 본체 훅·형식 검사 훅·세션 시작 훅 시험을 추가([Issue #279](https://github.com/yanos0218/AI/issues/279))

@@ -143,7 +143,12 @@ chmod 644 "$f" && cat "$f"'
 
 - 확인
   - 새 세션을 `--plugin-dir <mod 폴더> --debug-file <기록 파일>`로 실행하면 기록에 `allowManagedModsOnly`와 그 mod가 로드되지 않았다는 문구가 남음
-  - 2026-11-28 Mac 2.1.332의 `claude -p`(`default`·`auto`)에서 파일 방식 적용을 확인함. VS Code 대화형 세션은 미검증
+  - 시험용 mod에는 아무 일도 하지 않더라도 훅이 1개 이상 있어야 함
+    - 훅과 호출이 모두 없는 mod는 설정이 적용돼 있어도 `admitted`로 남음
+  - 기록의 `hooks module ... loaded` 줄은 판정 전에 남으므로 `plugin.register` 줄의 `refused` 또는 `left out`으로 판단함
+  - 2026-11-28 Mac 2.1.332에서 파일 방식 적용을 확인함
+    - `claude -p`(`default`·`auto`)
+    - VS Code 대화형 세션(`auto`, Claude가 세션 중에 쓴 mod)
 - 되돌리기
   - `sudo rm "/Library/Application Support/ClaudeCode/managed-settings.json"`
 - 다른 운영체제의 파일 위치(공식 문서 기준, 적용은 미검증)
