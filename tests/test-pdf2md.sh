@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# pdf-extract의 판정 함수 시험(Issue #297, Issue #298). CI에는 MarkItDown이 없어 가짜 글줄과 글자로 확인한다.
+# 실제 PDF 변환은 시험하지 못하므로 pdf2md.py를 바꾼 뒤에는 MarkItDown 가상환경에서 표본 PDF를 직접 돌린다.
+#   bash tests/test-pdf2md.sh
+set -u
+cd "$(dirname "${0}")/.." || exit 1
+py=""
+for c in python3 python; do
+  p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { py="${p}"; break; }
+done
+if [[ -z "${py}" ]]; then echo "미검증: 실행되는 python이 없음"; exit 0; fi
+
+PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 "${py}" - <<'EOF'
+import sys
+from collections import namedtuple
+
+sys.path.insert(0, 'base/skills/pdf-extract/scripts')
+import pdf2md as m
+
+Line = namedtuple('Line', 'x0 x1 width')
+count = [0, 0]
+
+
+def check(name, got, want):
+    count[got != want] += 1
+    if got != want:
+        print('실패: {} (결과 {!r}, 기대 {!r})'.format(name, got, want))
+
+
+def lines(x0, x1, n):
+    return [Line(x0, x1, x1 - x0)] * n
+
+
+W = 600
+left, right = lines(40, 290, 30), lines(310, 560, 30)
+check('2단', m.is_two_column(W, left + right), True)
+check('2단에 가로지르는 제목 몇 줄', m.is_two_column(W, left + right + lines(40, 560, 3)), True)
+check('1단', m.is_two_column(W, lines(40, 560, 40)), False)
+check('한쪽 단만', m.is_two_column(W, left), False)
+check('오른쪽 줄이 기준보다 적음', m.is_two_column(W, left + lines(310, 560, 9)), False)
+check('오른쪽 줄이 기준 개수', m.is_two_column(W, left + lines(310, 560, 10)), True)
+check('좁은 표 칸', m.is_two_column(W, lines(40, 160, 30) + lines(400, 520, 30)), False)
+check('가로지르는 줄이 더 많음', m.is_two_column(W, left + right + lines(40, 560, 30)), False)
+check('빈 쪽', m.is_two_column(W, []), False)
+
+check('절반 초과는 pdfminer', m.choose_engine(3, 4), 'pdfminer')
+check('절반은 markitdown', m.choose_engine(2, 4), 'markitdown')
+check('2단 없음', m.choose_engine(0, 1), 'markitdown')
+check('1쪽 2단', m.choose_engine(1, 1), 'pdfminer')
+
+clean = '정상적으로 추출되는 한국어 문장입니다. ' * 20
+broken = '(cid:12)' * 100
+check('깨진 쪽 번호', m.bad_pages([clean] * 150 + [broken]), [151])
+check('가운데 깨진 쪽 둘', m.bad_pages([clean, broken, clean, '�' * 100]), [2, 4])
+check('깨진 쪽 없음', m.bad_pages([clean, clean]), [])
+check('기준 5%는 정상', m.bad_pages(['가' * 95 + '�' * 5]), [])
+check('기준 5% 초과', m.bad_pages(['가' * 94 + '�' * 6]), [1])
+check('글자가 거의 없는 쪽 제외', m.bad_pages(['\ufffd' * (m.LOW_PAGE - 1)]), [])
+check('low_pages에 안 잡히는 짧은 cid 쪽은 표시', m.bad_pages(['(cid:1)' * (m.LOW_PAGE - 1)]), [1])
+
+print('통과 {} / 실패 {}'.format(count[0], count[1]))
+sys.exit(1 if count[1] else 0)
+EOF

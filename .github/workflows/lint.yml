@@ -95,6 +95,9 @@ jobs:
       - name: 도구 파이썬 선택 시험
         run: bash tests/test-python-pick.sh
 
+      - name: PDF 변환 판정 시험
+        run: bash tests/test-pdf2md.sh
+
       - name: 파이썬 본체 훅 시험
         run: bash tests/test-hooks-py.sh
 

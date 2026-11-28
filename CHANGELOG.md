@@ -25,6 +25,11 @@
 
 ### Fixed
 
+- `pdf-extract`가 일부 쪽만 깨진 PDF를 경고 없이 `OK`로 판정하던 문제 수정([Issue #297](https://github.com/yanos0218/AI/issues/297))
+  - 쪽별 깨짐 비율을 검사해 `garbled_pages=`로 알리고, 그 쪽만 모은 PDF를 `garbled_pdf=`에 만들어 직접 읽게 함
+- `pdf-extract`가 2단 PDF의 본문을 뒤섞던 문제 수정([Issue #298](https://github.com/yanos0218/AI/issues/298))
+  - 2단 쪽이 절반을 넘으면 MarkItDown 대신 pdfminer로 변환하고 `engine=`·`two_column=`으로 알림
+  - pdfminer 변환본은 표의 칸이 풀려 표는 직접 읽기로 확인함
 - `dev-workflow` 참고 문서의 README 분리 기준을 120줄로 통일([Issue #295](https://github.com/yanos0218/AI/issues/295))
 - 문서 낡음 알림 훅이 `cd <저장소> && git commit` 꼴의 커밋에서 경고를 내지 않던 문제 수정([Issue #291](https://github.com/yanos0218/AI/issues/291))
 - `close-check.sh`가 한 글자 낱말로 시작하는 "한계" 이유를 거부하던 문제 수정([Issue #289](https://github.com/yanos0218/AI/issues/289))
