@@ -37,6 +37,6 @@ SKILL.md §1-B를 보충한다. 저장소 `CONTRIBUTING.md`·`CLAUDE.md`에 구�
 
 ## 4. 판단이 갈릴 때
 
-- **docs/에 넣을지 README에 넣을지** → README가 100줄을 넘기면 docs/로. README에는 링크 한 줄.
+- **docs/에 넣을지 README에 넣을지** → README가 120줄을 넘기면 docs/로. README에는 링크 한 줄.
 - **한 파일이 두 폴더에 걸칠 때**(예: 배포도 하고 개발도 쓰는 스크립트) → 배포 쪽(`scripts/`)에 두고 tools/에서 호출.
 - **사용자가 "그냥 정리해줘"라고 할 때** → 제안표까지만 만들고 멈춘다. 이동·삭제는 확인 후.
