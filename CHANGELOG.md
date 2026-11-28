@@ -14,6 +14,7 @@
 
 ### Changed
 
+- 전역 지침의 설계 칸 "사전 검토"를 실제 명령으로 확인한 결과로 쓰고 확인 못 한 것은 미확인으로 표시하게 함([Issue #222](https://github.com/yanos0218/AI/issues/222))
 - mod 차단 확인 절차에 시험용 mod 조건과 VS Code 확인 결과를 추가([Issue #286](https://github.com/yanos0218/AI/issues/286))
 - 읽기 차단 우회와 다른 저장소의 `config-update` 동작을 2.1.332에서 재시험한 결과를 문서에 반영([Issue #228](https://github.com/yanos0218/AI/issues/228), [Issue #210](https://github.com/yanos0218/AI/issues/210))
 - 버전 규칙에 `tests/`만 바뀐 변경은 버전을 올리지 않는다고 명시([Issue #279](https://github.com/yanos0218/AI/issues/279))
