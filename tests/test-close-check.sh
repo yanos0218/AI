@@ -24,6 +24,8 @@ bodies = {
     '7': H + '- 자기 참조\n  - 후속 #7\n',
     '8': H,
     '9': H + '- 한계: 통제 밖임\n\n## 다음\n\n- 기타\n',
+    '15': H + '- Windows 확인\n  - 한계. 이 기기에서 못 함\n',
+    '16': H + '- Windows 확인\n  - 한계. 휴\n',
 }
 if n == '99':
     sys.exit(1)
@@ -54,6 +56,7 @@ expect allow 'gh issue view 2 --comments | grep close'       '조회 명령'
 expect allow 'gh issue close 1'                              '없음'
 expect allow 'gh issue close 3'                              '후속(열림)과 한계'
 expect allow 'gh issue close 9 --reason completed'           '한 줄 한계, 뒤 절은 무시'
+expect allow 'gh issue close 15'                             '한 글자로 시작하는 한계 이유'
 expect allow 'gh issue close 12'                             '이미 닫힌 이슈'
 expect allow 'gh issue close 2 --reason "not planned"'       '기각 종료'
 expect allow 'gh issue close 2 -r "not planned" -c "기각"'    '기각 종료는 댓글 옵션 허용'
@@ -71,6 +74,7 @@ expect deny 'gh issue close 13'                              '절이 마지막 �
 expect deny 'gh issue close 4'                               '후속 이슈가 닫힘'
 expect deny 'gh issue close 5'                               '후속·한계 없음'
 expect deny 'gh issue close 6'                               '항목 제목 속 한계라는 낱말'
+expect deny 'gh issue close 16'                              '이유가 한 글자뿐'
 expect deny 'gh issue close 7'                               '자기 참조'
 expect deny 'gh issue close 8'                               '빈 절'
 expect deny 'gh issue close 1 && gh issue close 2'           '두 건 중 하나 위반'

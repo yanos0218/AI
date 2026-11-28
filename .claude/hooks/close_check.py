@@ -143,7 +143,7 @@ def check_section(body, number, repo, cwd):
         raise Deny('#{} 의 "{}" 절이 비어 있음. {}'.format(number, HEADING, FORM))
     for block in blocks:
         follow = [n for line in block for n in re.findall(r'^\s*(?:- )?후속\s*(?:이슈\s*)?\[?#(\d+)', line)]
-        limit = any(re.match(r'\s*(?:- )?한계\s*[.:,(]?\s*\S{2,}', line) for line in block)
+        limit = any(re.match(r'\s*(?:- )?한계\s*[.:,(]?\s*[^\s.:,(]\s*\S', line) for line in block)
         if not follow and not limit:
             raise Deny('#{} 의 미검증 항목에 "후속 #번호"나 "한계. 이유"가 없음: {} / {}'.format(
                 number, h.one_line(block[0], 60), FORM))

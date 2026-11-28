@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- `close-check.sh`가 한 글자 낱말로 시작하는 "한계" 이유를 거부하던 문제 수정([Issue #289](https://github.com/yanos0218/AI/issues/289))
 - `tests/test-session-start-check.sh`가 릴리즈 태그가 붙은 커밋에서 2건 실패하던 문제 수정([Issue #279](https://github.com/yanos0218/AI/issues/279))
 
 ## [0.18.5] - 2026-11-07
