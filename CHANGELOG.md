@@ -29,8 +29,10 @@
 - `pdf-extract`가 일부 쪽만 깨진 PDF를 경고 없이 `OK`로 판정하던 문제 수정([Issue #297](https://github.com/yanos0218/AI/issues/297))
   - 쪽별 깨짐 비율을 검사해 `garbled_pages=`로 알리고, 그 쪽만 모은 PDF를 `garbled_pdf=`에 만들어 직접 읽게 함
 - `pdf-extract`가 2단 PDF의 본문을 뒤섞던 문제 수정([Issue #298](https://github.com/yanos0218/AI/issues/298))
-  - 2단 쪽이 절반을 넘으면 MarkItDown 대신 pdfminer로 변환하고 `engine=`·`two_column=`으로 알림
-  - pdfminer 변환본은 표의 칸이 풀려 표는 직접 읽기로 확인함
+  - 2단 문서는 MarkItDown 대신 pdfminer로 변환하고 `engine=`·`two_column=`으로 알림
+  - 2단 여부는 문서 전체의 글줄을 합쳐 판정함(쪽별 판정은 그림·표가 한 단을 차지하는 실제 한글 논문을 놓침)
+  - pdfminer 변환본은 표의 칸이 풀려 있어, 표를 원본으로 확인하라는 안내 줄을 출력함
+  - 한글 2단 논문은 pdfminer로도 좌우 줄이 섞이는 곳이 남음
 - 읽기 차단 설정에서 `pdf-extract`의 실행 명령이 거부돼 설치돼 있어도 미설치로 판단하던 문제 수정([Issue #299](https://github.com/yanos0218/AI/issues/299))
   - 스크립트가 출력 인코딩을 직접 정해 `PYTHONIOENCODING=` 접두어를 없앰
   - 명령이 거부되면 미설치로 판단하거나 다른 Python으로 넘어가지 않고 사유를 알리게 함

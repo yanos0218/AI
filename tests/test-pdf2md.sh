@@ -40,20 +40,30 @@ def lines(x0, x1, n):
 
 W = 600
 left, right = lines(40, 290, 30), lines(310, 560, 30)
-check('2단', m.is_two_column(W, left + right), True)
-check('2단에 가로지르는 제목 몇 줄', m.is_two_column(W, left + right + lines(40, 560, 3)), True)
-check('1단', m.is_two_column(W, lines(40, 560, 40)), False)
-check('한쪽 단만', m.is_two_column(W, left), False)
-check('오른쪽 줄이 기준보다 적음', m.is_two_column(W, left + lines(310, 560, 9)), False)
-check('오른쪽 줄이 기준 개수', m.is_two_column(W, left + lines(310, 560, 10)), True)
-check('좁은 표 칸', m.is_two_column(W, lines(40, 160, 30) + lines(400, 520, 30)), False)
-check('가로지르는 줄이 더 많음', m.is_two_column(W, left + right + lines(40, 560, 30)), False)
-check('빈 쪽', m.is_two_column(W, []), False)
+def page(items):
+    return m.column_counts(W, items)
 
-check('절반 초과는 pdfminer', m.choose_engine(3, 4), 'pdfminer')
-check('절반은 markitdown', m.choose_engine(2, 4), 'markitdown')
-check('2단 없음', m.choose_engine(0, 1), 'markitdown')
-check('1쪽 2단', m.choose_engine(1, 1), 'pdfminer')
+
+def doc(*pages):
+    return m.is_two_column(*[sum(v) for v in zip(*pages)])
+
+
+check('줄 수 세기', page(left + right + lines(40, 560, 3) + lines(40, 100, 5)), (30, 30, 63))
+check('2단', doc(page(left + right)), True)
+check('2단에 가로지르는 제목 몇 줄', doc(page(left + right + lines(40, 560, 3))), True)
+check('1단', doc(page(lines(40, 560, 40))), False)
+check('한쪽 단만', doc(page(left)), False)
+check('오른쪽 줄이 기준보다 적음', doc(page(lines(40, 290, 20) + lines(310, 560, 9))), False)
+check('오른쪽 줄이 기준 개수', doc(page(lines(40, 290, 20) + lines(310, 560, 10))), True)
+check('좁은 표 칸', doc(page(lines(40, 160, 30) + lines(400, 520, 30))), False)
+check('빈 쪽', doc(page([])), False)
+check('절반은 아님', doc((15, 15, 60)), False)
+check('절반 초과', doc((16, 15, 60)), True)
+check('좌우 쏠림 20%', doc((80, 20, 100)), True)
+check('좌우 쏠림 20% 미만', doc((81, 19, 100)), False)
+one_side = page(left + lines(310, 400, 30))
+check('그림이 한 단을 차지한 쪽이 많아도 문서 전체로 판정', doc(page(left + right), one_side, one_side), True)
+check('1단 문서에 2단 부록 조금', doc(page(left + right), *[page(lines(40, 560, 40))] * 3), False)
 
 clean = '정상적으로 추출되는 한국어 문장입니다. ' * 20
 broken = '(cid:12)' * 100
