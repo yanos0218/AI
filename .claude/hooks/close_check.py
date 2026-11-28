@@ -99,6 +99,13 @@ def parse(seg):
     return number, repo, reason, comment
 
 
+def native(path):
+    """Windows에서 Git Bash 경로 /c/... → c:/..."""
+    if os.name == 'nt' and re.match(r'/[a-zA-Z](/|$)', path):
+        return path[1] + ':' + (path[2:] or '/')
+    return path
+
+
 def view(number, repo, cwd):
     override = os.environ.get('CLOSE_CHECK_GH')       # 시험용 가짜 gh(파이썬 스크립트)
     args = [sys.executable, override] if override else ['gh']
@@ -169,7 +176,8 @@ def check(cmd, cwd, project):
         for m in starts(masked, re.compile(r'(?<![\w.-])(?:cd|pushd)(?=\s)')):
             words = segment(cmd, m.start()).split(None, 1)
             to = words[1].strip().strip('"\'') if len(words) > 1 else ''
-            if os.path.realpath(os.path.join(cwd or project, to)) != os.path.realpath(project):
+            if os.path.normcase(os.path.realpath(os.path.join(cwd or project, native(to)))) != \
+                    os.path.normcase(os.path.realpath(project)):
                 raise Deny('다른 폴더로 이동한 뒤 닫을 때는 -R 소유자/저장소를 적음')
     for number, repo in targets:
         data = view(number, repo, cwd)

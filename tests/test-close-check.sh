@@ -41,7 +41,8 @@ export CLOSE_CHECK_GH="${T}/fake_gh.py"
 pass=0; fail=0
 expect() { # 기대(allow|deny|ask) 명령 설명 [도구]
   local out got
-  out="$("${PY}" -c 'import json,sys;sys.stdout.write(json.dumps({"tool_name":sys.argv[1],"cwd":sys.argv[3],"tool_input":{"command":sys.argv[2]}}))' "${4:-Bash}" "$2" "${root}" \
+  # 명령은 표준 입력으로 넘김. 인자로 넘기면 Windows Git Bash가 /로 시작하는 글자를 Windows 경로로 바꿈
+  out="$(printf '%s' "$2" | "${PY}" -c 'import json,sys;sys.stdout.write(json.dumps({"tool_name":sys.argv[1],"cwd":sys.argv[2],"tool_input":{"command":sys.stdin.buffer.read().decode("utf-8")}}))' "${4:-Bash}" "${root}" \
     | CLAUDE_PROJECT_DIR="${root}" bash "${root}/.claude/hooks/close-check.sh" 2>/dev/null)"
   case "${out}" in *'"deny"'*) got=deny ;; *'"ask"'*) got=ask ;; '') got=allow ;; *) got="?" ;; esac
   if [[ "${got}" == "$1" ]]; then pass=$((pass+1)); else fail=$((fail+1)); printf '  FAIL %s (기대 %s, 결과 %s)\n' "$3" "$1" "${got}"; fi
