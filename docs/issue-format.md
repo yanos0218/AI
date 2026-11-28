@@ -135,10 +135,37 @@
   - 나중으로 미루면 놓침(2026-09-14, #65~#93 계열에서 15건 소급 발견). 언급하는 그 자리에서 `--add-sub-issue`까지 끝냄.
 - 완전히 무관한 새 요청일 때만 새 이슈를 엶.
 
+## 닫기
+
+- 닫기 전 마지막 댓글에 `## 남은 미검증` 절을 둠([Issue #282](https://github.com/yanos0218/AI/issues/282))
+  - 남은 것이 없으면 `없음` 한 줄
+  - 있으면 항목마다 하위 줄에 `후속 #번호`(열린 다른 이슈) 또는 `한계. 이유`
+- 항목을 어느 쪽으로 적을지
+  - 본문의 검증 항목을 채우지 못했으면 닫지 않음
+  - 나중에 확인할 수 있으면 확인용 하위 이슈를 만들고 `후속`으로 적음
+  - 확인할 방법이 없거나 통제 밖이면 `한계`로 적음
+- 작업과 검증이 끝나고 지켜볼 것만 남았으면 닫음
+  - `한계`에 다시 볼 조건을 적고, 재발하면 새 이슈를 엶
+- 댓글을 먼저 게시하고 `gh issue close 번호`를 따로 실행함
+  - 번호는 숫자로 직접 적고 `--comment`를 붙이지 않음
+- 기각 종료는 `--reason "not planned"`, 이 경우 절이 없어도 됨
+- 저장소 훅 `.claude/hooks/close-check.sh`가 위 형식을 확인하고 어기면 닫기를 막음
+  - 웹 화면에서 닫기, 커밋의 `Closes`, `bash -c` 안의 명령은 못 봄
+  - `없음`이 사실인지는 확인하지 않음
+
+```markdown
+## 남은 미검증
+
+- Windows 실기기 동작
+  - 후속 #123
+- 확인 창이 화면에 뜨는지
+  - 한계. Claude 쪽에서 화면을 볼 수 없음
+```
+
 ## 공통
 
 - 목록 항목·표 셀에서 주어와 설명을 `—`나 `:`로 이어쓰지 않음([base/rules/docs-format.md](../base/rules/docs-format.md)).
-  - 로컬 `.md`는 커밋 시 `pre-commit-check.sh`가 자동 검사하지만, `gh issue create`·`gh issue comment`·`gh issue close --comment`·`gh release create/edit`는 git 커밋이 아니라 훅이 못 봄
+  - 로컬 `.md`는 커밋 시 `pre-commit-check.sh`가 자동 검사하지만, `gh issue create`·`gh issue comment`·`gh release create/edit`는 git 커밋이 아니라 훅이 못 봄
     - 본문을 파일로 쓴 뒤 `tools/check-cram.sh <파일>`로 확인하고 나서 올림(Issue #99).
     - 본문 파일은 Bash heredoc(`cat > 파일 <<'EOF'`)이 아니라 Write 도구로 만들고 `--body-file`로 넘김(Issue #277)
       - heredoc 본문에 위험 명령 예시 문장이 들어 있으면 `git-guardrails`가 실제 실행으로 오인해 질문을 띄움.
@@ -146,7 +173,7 @@
     - 확인 명령과 게시 명령을 `;`로 나눠 쓰지 않음. `tools/check-cram.sh <파일> && gh issue create ...`처럼 `&&`로 묶어서, 검사가 실패하면 게시 명령이 물리적으로 실행되지 않게 함(Issue #118 — 순서로만 적어 놨다가 검사 실패에도 게시가 그대로 진행된 사례 2건).
 - 커밋에는 `Closes #N` 대신 `Refs #N`(자동 닫힘 없는 단순 참조)만 씀
   - `Closes #N`은 push하는 순간 자동으로 닫혀서, push 이후에도 검증할 게 남아 있으면 검증이 안 끝난 채 닫히는 위험이 있음([Issue #122](https://github.com/yanos0218/AI/issues/122)).
-  - 검증이 전부 끝난 뒤 `gh issue close <N> --comment "..."`로 직접 닫음. "이번 건은 push 뒤 확인이 더 필요한가"를 매번 판단하지 않고 항상 이 방식으로 통일함.
+  - 검증이 전부 끝난 뒤 위 "닫기" 절차로 직접 닫음. "이번 건은 push 뒤 확인이 더 필요한가"를 매번 판단하지 않고 항상 이 방식으로 통일함.
 - 본문·코멘트는 음슴체·명사형으로 씀([base/rules/docs-format.md](../base/rules/docs-format.md), [Issue #126](https://github.com/yanos0218/AI/issues/126)).
 - 본문·코멘트에 체크박스(`- [ ]`, `- [x]`)를 쓰지 않음
   - 할 일 목록은 일반 목록이나 표로 쓰고, 진행 상황은 댓글로 남김.
