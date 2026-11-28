@@ -71,9 +71,11 @@ def cd_target(arg):
         return None
     if arg[:1] == '"':
         return native_path(arg[1:-1])
-    if arg == '~' or arg.startswith('~/'):
+    home = arg == '~' or arg.startswith('~/')
+    arg = re.sub(r'\\(.)', r'\1', arg)
+    if home:   # 홈 경로는 이스케이프를 푼 뒤에 붙인다(Windows 홈의 \\가 지워지지 않게)
         arg = (os.environ.get('HOME') or os.path.expanduser('~')) + arg[1:]
-    return native_path(re.sub(r'\\(.)', r'\1', arg))
+    return native_path(arg)
 
 
 def parse_command(cmd):
