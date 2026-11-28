@@ -1,7 +1,7 @@
 ---
 name: pdf-extract
 description: "PDF를 직접 읽는 대신 MarkItDown으로 텍스트(마크다운)로 바꿔 읽어 토큰을 줄인다(4쪽 한국어 문서 실측 −62%). 스캔본이나 글자가 깨진 PDF면 자동으로 PDF 직접 읽기로 돌린다. 사용자가 'PDF 요약해줘', 'PDF 텍스트 뽑아줘', '이 PDF에서 ~ 찾아줘', 'PDF 내용 정리해줘'라고 하거나 여러 쪽 PDF의 내용을 읽어야 할 때 사용한다. 한두 쪽짜리이거나 그림·도표 모양 자체를 봐야 하면 이 스킬 없이 PDF를 직접 읽는다. PDF를 만들거나 편집하는 일, hwp·docx 등 다른 형식은 대상이 아니다."
-allowed-tools: Read Grep Bash(*python* *pdf2md.py*) Bash(PYTHONIOENCODING=utf-8 *python* *pdf2md.py*)
+allowed-tools: Read Grep Bash(*python* *pdf2md.py*)
 ---
 
 # pdf-extract
@@ -12,8 +12,10 @@ PDF를 텍스트로 먼저 바꿔 읽는다. 변환 결과를 믿기 전에 스�
 
 - 이 스킬 폴더의 `scripts/pdf2md.py`를 쓴다(스킬을 불러올 때 안내되는 base directory 기준).
 - 실행할 Python(PY)은 이 순서로 고른다.
-  1. 전용 가상환경 `~/.claude/venvs/markitdown/Scripts/python.exe`(Windows) 또는 `~/.claude/venvs/markitdown/bin/python`(Mac·Linux)
-  2. 없으면 `python3 --version`이 되면 `python3`, 아니면 `python`
+  1. 전용 가상환경 `~/.claude/venvs/markitdown/Scripts/python.exe`(Windows) 또는 `~/.claude/venvs/markitdown/bin/python`(Mac·Linux). `ls`로 먼저 확인하지 말고 바로 실행한다
+  2. 실행 결과가 "파일 없음"(`No such file`)일 때만 `python3`, 그것도 없으면 `python`
+- 명령은 아래 모양 그대로 한 줄로 실행한다. 앞에 환경변수(`PYTHONIOENCODING=` 등)나 `env`를 붙이거나 경로를 변수에 담지 않는다(읽기 차단 설정에서 거부되거나 확인 창이 뜬다).
+- 명령이 **거부되면** 미설치로 판단하거나 다른 Python으로 넘어가지 않는다. 거부 사유를 사용자에게 알리고 멈춘다. 작업 폴더 밖의 PDF는 복사 등으로 우회하지 말고 허용할지 묻는다.
 - 변환 결과(.md)는 스크래치패드나 임시 폴더에 둔다. 사용자가 요청하지 않으면 저장소 안에 만들지 않는다.
 
 ## 1. 절차
@@ -22,7 +24,7 @@ PDF를 텍스트로 먼저 바꿔 읽는다. 변환 결과를 믿기 전에 스�
 
 ```text
 PDF 텍스트 추출
-- [ ] 1. 변환: PYTHONIOENCODING=utf-8 <PY> "<스킬 폴더>/scripts/pdf2md.py" "<PDF>" "<스크래치패드>"
+- [ ] 1. 변환: <PY> "<스킬 폴더>/scripts/pdf2md.py" "<PDF>" "<스크래치패드>"
 - [ ] 2. 첫 줄로 분기(아래 표)
 - [ ] 3. 표의 숫자가 중요하면 원본과 대조
 - [ ] 4. 보고: 어느 경로로 읽었는지(텍스트 변환/직접 읽기), 쪽수

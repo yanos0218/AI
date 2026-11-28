@@ -10,6 +10,13 @@ for c in python3 python; do
 done
 if [[ -z "${py}" ]]; then echo "미검증: 실행되는 python이 없음"; exit 0; fi
 
+# 접두어 없이 한글을 출력해야 함(Issue #299). 한글 Windows의 기본 인코딩 cp949에서 긴 줄표가 든 이름으로 확인한다
+out="$(PYTHONIOENCODING=cp949 PYTHONDONTWRITEBYTECODE=1 "${py}" base/skills/pdf-extract/scripts/pdf2md.py '없는파일—.pdf' 2>&1)"; rc=$?
+if [[ "${rc}" -ne 1 || "${out}" != 'ERROR 파일 없음: 없는파일—.pdf'* ]]; then
+  echo "실패: cp949 환경의 한글 출력(종료 코드 ${rc}) ${out}"; exit 1
+fi
+echo "cp949 환경 출력 통과"
+
 PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 "${py}" - <<'EOF'
 import sys
 from collections import namedtuple

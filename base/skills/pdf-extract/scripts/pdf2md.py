@@ -12,6 +12,7 @@
   3 SCANNED   쪽당 글자 수가 적어 스캔본으로 판정 — 변환 결과를 쓰지 않는다(빈 결과를 성공으로 오인하는 사고 방지)
   4 GARBLED   글자는 있지만 "(cid:1234)"·대체 문자로 깨짐 — 변환 결과를 쓰지 않는다(한글 CID 폰트, pdfminer.six #1035)
 """
+import io
 import os
 import re
 import sys
@@ -71,7 +72,16 @@ def choose_engine(two_column_pages, pages):
     return 'pdfminer' if two_column_pages * 2 > pages else 'markitdown'
 
 
+def utf8_stdout():
+    """환경변수 접두어 없이 한글을 출력한다. 접두어가 붙은 명령은 읽기 차단 설정에서 거부된다(Issue #299)."""
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    else:  # Python 3.6
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', line_buffering=True)
+
+
 def main():
+    utf8_stdout()
     if len(sys.argv) < 2:
         print('ERROR 사용법: python pdf2md.py <PDF> [출력 폴더]')
         return 1
