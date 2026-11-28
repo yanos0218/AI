@@ -9,6 +9,7 @@
 
 ### Changed
 
+- 읽기 차단 우회와 다른 저장소의 `config-update` 동작을 2.1.332에서 재시험한 결과를 문서에 반영([Issue #228](https://github.com/yanos0218/AI/issues/228), [Issue #210](https://github.com/yanos0218/AI/issues/210))
 - 버전 규칙에 `tests/`만 바뀐 변경은 버전을 올리지 않는다고 명시([Issue #279](https://github.com/yanos0218/AI/issues/279))
 - CI에 파이썬 본체 훅·형식 검사 훅·세션 시작 훅 시험을 추가([Issue #279](https://github.com/yanos0218/AI/issues/279))
 - 시험 스크립트 17개와 시험 데이터를 `tools/`에서 `tests/`로 옮김([Issue #278](https://github.com/yanos0218/AI/issues/278))
