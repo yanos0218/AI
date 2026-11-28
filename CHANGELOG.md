@@ -34,6 +34,9 @@
   - pdfminer 변환본은 표의 칸이 풀려 있어, 표를 원본으로 확인하라는 안내 줄을 출력함
   - 글 덩어리 묶음 간격(`line_margin`)을 1.0으로 넓혀 한글 2단 논문의 문장 순서를 개선함, 좌우 줄이 섞이는 곳은 남음
   - 표의 값을 묻는 질문은 변환하지 않고 PDF를 직접 읽게 함
+- `pdf-extract`가 글자 있는 PDF를 스캔본으로 판정하던 문제 수정([Issue #300](https://github.com/yanos0218/AI/issues/300))
+  - 글자가 적게 보일 때만 그림 요소 안까지 다시 읽고, 그런 문서는 pdfminer로 변환함
+  - 작업 폴더에 만드는 `pdf-extract-out`에 `.gitignore`를 넣어 실수로 커밋되지 않게 함
 - 읽기 차단 설정에서 `pdf-extract`의 실행 명령이 거부돼 설치돼 있어도 미설치로 판단하던 문제 수정([Issue #299](https://github.com/yanos0218/AI/issues/299))
   - 스크립트가 출력 인코딩을 직접 정해 `PYTHONIOENCODING=` 접두어를 없앰
   - 명령이 거부되면 미설치로 판단하거나 다른 Python으로 넘어가지 않고 사유를 알리게 함

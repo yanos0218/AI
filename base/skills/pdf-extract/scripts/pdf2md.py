@@ -5,6 +5,7 @@
 종료 코드와 첫 줄
   0 OK        변환 완료. out=<md 경로>, low_pages=<글자가 거의 없는 쪽 번호(그림 쪽일 수 있음)>
               engine=<markitdown|pdfminer> — 2단 문서면 pdfminer(MarkItDown은 2단 본문을 표로 오인해 뒤섞음)
+                글자가 그림 요소 안에 든 문서도 pdfminer(MarkItDown은 단어를 모두 붙여 냄)
               two_column=<문서 전체의 왼쪽 단 줄 수>/<오른쪽 단 줄 수>/<본문 줄 수>(판정 근거)
               garbled_pages=<일부만 깨졌을 때 그 쪽 번호>, garbled_pdf=<그 쪽만 모은 PDF 경로(직접 읽기용)>
               engine=pdfminer면 둘째 줄에 표를 원본으로 확인하라는 안내를 출력한다
@@ -34,6 +35,7 @@ COL_RIGHT_START = 0.46    # 오른쪽 단의 줄은 이 위치 뒤에서 시작�
 COL_WIDE = 0.55           # 이보다 넓으면 단 하나에 속하지 않는 줄
 # pdfminer의 글 덩어리 묶음 간격(줄 높이 대비, 기본 0.5). 줄 간격이 넓은 한글 논문은 기본값이면 좌우 단이 한 줄씩 섞인다(Issue #298)
 LINE_MARGIN = 1.0
+OUT_DIR_NAME = 'pdf-extract-out'  # 작업 폴더 안에 만드는 출력 폴더 이름(SKILL.md와 같게)
 
 
 def parse_version(text):
@@ -81,6 +83,28 @@ def is_two_column(left, right, body):
             and fewer >= (left + right) * COL_MIN_BALANCE)
 
 
+def average_chars(texts):
+    return sum(len(''.join(t.split())) for t in texts) / len(texts) if texts else 0
+
+
+def pick_pages(read):
+    """read(all_texts)는 (쪽별 글, 단 줄 수)를 돌려준다. 글자가 적을 때만 그림 요소 안까지 다시 읽는다(Issue #300).
+    처음부터 안까지 읽으면 멀쩡한 문서에 깨진 쪽이 새로 잡힌다. 셋째 값은 다시 읽었는지 여부."""
+    texts, columns = read(False)
+    if average_chars(texts) >= AVG_SCANNED:
+        return texts, columns, False
+    texts, columns = read(True)
+    return texts, columns, True
+
+
+def ignore_out_dir(out_dir):
+    """작업 폴더에 만든 출력 폴더가 실수로 커밋되지 않게 한다. 다른 이름의 폴더와 있는 .gitignore는 건드리지 않는다."""
+    path = os.path.join(out_dir, '.gitignore')
+    if os.path.basename(os.path.abspath(out_dir)) == OUT_DIR_NAME and not os.path.exists(path):
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('*\n')
+
+
 def utf8_stdout():
     """환경변수 접두어 없이 한글을 출력한다. 접두어가 붙은 명령은 읽기 차단 설정에서 거부된다(Issue #299)."""
     if hasattr(sys.stdout, 'reconfigure'):
@@ -107,7 +131,7 @@ def main():
         from markitdown import MarkItDown
         import pypdfium2
         from pdfminer.high_level import extract_pages, extract_text
-        from pdfminer.layout import LAParams, LTTextContainer, LTTextLine
+        from pdfminer.layout import LAParams, LTContainer, LTTextContainer, LTTextLine
     except ImportError:
         print('MISSING markitdown[pdf] 미설치')
         return 2
@@ -115,18 +139,25 @@ def main():
         print(f'MISSING markitdown {markitdown.__version__} — 0.1.6 이상 필요')
         return 2
 
-    try:
+    def read(all_texts):
         texts, columns = [], [0, 0, 0]
-        for page in extract_pages(pdf):
-            texts.append(''.join(el.get_text() for el in page if isinstance(el, LTTextContainer)))
-            lines = [l for el in page for l in text_lines(el, LTTextLine, LTTextContainer)]
+        for page in extract_pages(pdf, laparams=LAParams(all_texts=all_texts)):
+            # 그림 요소 안의 글은 all_texts일 때만 글 덩어리가 되며, 안으로 들어가야 보인다
+            inner = LTContainer if all_texts else LTTextContainer
+            boxes = [b for el in page for b in text_lines(el, LTTextContainer, inner)]
+            texts.append(''.join(b.get_text() for b in boxes))
+            lines = [l for b in boxes for l in text_lines(b, LTTextLine, LTTextContainer)]
             columns = [a + b for a, b in zip(columns, column_counts(page.width, lines))]
+        return texts, columns
+
+    try:
+        texts, columns, in_figure = pick_pages(read)
     except Exception as e:  # 암호·손상 PDF
         print(f'ERROR PDF 읽기 실패: {e}')
         return 1
     counts = [len(''.join(t.split())) for t in texts]
     pages = len(counts)
-    avg = sum(counts) / pages if pages else 0
+    avg = average_chars(texts)
     low = [i + 1 for i, c in enumerate(counts) if c < LOW_PAGE]
     if pages == 0 or avg < AVG_SCANNED:
         print(f'SCANNED pages={pages} avg_chars_per_page={avg:.0f}')
@@ -136,12 +167,13 @@ def main():
         print(f'GARBLED pages={pages} garbled_ratio={ratio:.0%}')
         return 4
 
-    engine = 'pdfminer' if is_two_column(*columns) else 'markitdown'
+    engine = 'pdfminer' if in_figure or is_two_column(*columns) else 'markitdown'
     if engine == 'pdfminer':
-        text = extract_text(pdf, laparams=LAParams(line_margin=LINE_MARGIN))
+        text = extract_text(pdf, laparams=LAParams(line_margin=LINE_MARGIN, all_texts=in_figure))
     else:
         text = MarkItDown().convert(pdf).text_content
     os.makedirs(out_dir, exist_ok=True)
+    ignore_out_dir(out_dir)
     stem = os.path.join(out_dir, os.path.splitext(os.path.basename(pdf))[0])
     out = stem + '.md'
     with open(out, 'w', encoding='utf-8') as f:
@@ -158,7 +190,7 @@ def main():
           f'engine={engine} two_column={"/".join(map(str, columns))} garbled_pages={",".join(map(str, bad)) or "-"} '
           f'garbled_pdf={bad_pdf} out={out}')
     if engine == 'pdfminer':
-        print(f'표 확인: 2단 문서라 표의 칸이 풀려 있음. 표의 값을 답하기 전에 Read로 원본을 직접 읽어 확인: {pdf}')
+        print(f'표 확인: pdfminer 변환본이라 표의 칸이 풀려 있음. 표의 값을 답하기 전에 Read로 원본을 직접 읽어 확인: {pdf}')
     return 0
 
 

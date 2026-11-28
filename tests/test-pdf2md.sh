@@ -18,7 +18,9 @@ fi
 echo "cp949 환경 출력 통과"
 
 PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1 "${py}" - <<'EOF'
+import os
 import sys
+import tempfile
 from collections import namedtuple
 
 sys.path.insert(0, 'base/skills/pdf-extract/scripts')
@@ -74,6 +76,45 @@ check('기준 5%는 정상', m.bad_pages(['가' * 95 + '�' * 5]), [])
 check('기준 5% 초과', m.bad_pages(['가' * 94 + '�' * 6]), [1])
 check('글자가 거의 없는 쪽 제외', m.bad_pages(['\ufffd' * (m.LOW_PAGE - 1)]), [])
 check('low_pages에 안 잡히는 짧은 cid 쪽은 표시', m.bad_pages(['(cid:1)' * (m.LOW_PAGE - 1)]), [1])
+
+def reader(first, second):
+    calls = []
+
+    def read(all_texts):
+        calls.append(all_texts)
+        return (second if all_texts else first), [0, 0, 0]
+
+    return read, calls
+
+
+read, calls = reader([clean], [])
+check('글자가 있으면 한 번만 읽음', (m.pick_pages(read)[2], calls), (False, [False]))
+read, calls = reader(['가' * 2] * 3, [clean] * 3)
+check('글자가 적으면 안까지 다시 읽음', (m.pick_pages(read), calls), (([clean] * 3, [0, 0, 0], True), [False, True]))
+read, calls = reader([''], [''])
+check('스캔본은 다시 읽어도 글자 없음', m.average_chars(m.pick_pages(read)[0]), 0)
+check('기준 글자 수면 다시 읽지 않음', m.pick_pages(reader(['가' * m.AVG_SCANNED], [])[0])[2], False)
+check('빈 문서 평균', m.average_chars([]), 0)
+
+
+def ignored(name, before=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        d = os.path.join(tmp, name)
+        os.makedirs(d)
+        path = os.path.join(d, '.gitignore')
+        if before is not None:
+            with open(path, 'w') as f:
+                f.write(before)
+        m.ignore_out_dir(d + os.sep)
+        if not os.path.exists(path):
+            return None
+        with open(path) as f:
+            return f.read()
+
+
+check('출력 폴더에 .gitignore 생성', ignored(m.OUT_DIR_NAME), '*\n')
+check('있는 .gitignore는 그대로', ignored(m.OUT_DIR_NAME, 'a\n'), 'a\n')
+check('다른 폴더는 건드리지 않음', ignored('docs'), None)
 
 print('통과 {} / 실패 {}'.format(count[0], count[1]))
 sys.exit(1 if count[1] else 0)
