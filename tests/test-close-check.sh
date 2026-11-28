@@ -26,6 +26,7 @@ bodies = {
     '9': H + '- 한계: 통제 밖임\n\n## 다음\n\n- 기타\n',
     '15': H + '- Windows 확인\n  - 한계. 이 기기에서 못 함\n',
     '16': H + '- Windows 확인\n  - 한계. 휴\n',
+    '17': H + '- Windows 확인\n  - 후속 #10\n',
 }
 if n == '99':
     sys.exit(1)
@@ -54,9 +55,7 @@ echo "== 통과"
 expect allow 'ls -la'                                        '관계없는 명령'
 expect allow 'gh issue view 2 --comments | grep close'       '조회 명령'
 expect allow 'gh issue close 1'                              '없음'
-expect allow 'gh issue close 3'                              '후속(열림)과 한계'
-expect allow 'gh issue close 9 --reason completed'           '한 줄 한계, 뒤 절은 무시'
-expect allow 'gh issue close 15'                             '한 글자로 시작하는 한계 이유'
+expect allow 'gh issue close 17'                             '후속(열림)만'
 expect allow 'gh issue close 12'                             '이미 닫힌 이슈'
 expect allow 'gh issue close 2 --reason "not planned"'       '기각 종료'
 expect allow 'gh issue close 2 -r "not planned" -c "기각"'    '기각 종료는 댓글 옵션 허용'
@@ -94,6 +93,13 @@ expect deny 'gh api graphql -f query="mutation{closeIssue(input:{issueId:1}){cli
 expect deny 'gh issue close 2' 'PowerShell 도구' PowerShell
 
 echo "== 확인 요청"
+expect ask 'gh issue close 3'                                '후속(열림)과 한계'
+expect ask 'gh issue close 9 --reason completed'             '한 줄 한계, 뒤 절은 무시'
+expect ask 'gh issue close 15'                               '한 글자로 시작하는 한계 이유'
+expect ask 'gh issue close 1 && gh issue close 15'           '두 건 중 하나에 한계'
+expect allow 'gh issue close 3 --reason "not planned"'       '한계가 있어도 기각 종료는 통과'
+out="$(printf '{"tool_name":"Bash","cwd":".","tool_input":{"command":"gh issue close 3"}}' | CLAUDE_PROJECT_DIR="${root}" bash "${root}/.claude/hooks/close-check.sh" 2>/dev/null)"
+if [[ "${out}" == *'#3 화면 표시 → 한계. 화면을 볼 수 없음'* && "${out}" != *'#10'* ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo "  FAIL 확인 사유에 한계 항목만 표시 ${out}"; fi
 expect ask 'gh issue close 99'                               '조회 실패'
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"gh issue close' | bash "${root}/.claude/hooks/close-check.sh" 2>/dev/null)"
 if [[ "${out}" == *'"ask"'* ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo '  FAIL 깨진 입력이면 확인'; fi

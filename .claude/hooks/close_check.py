@@ -4,6 +4,7 @@
 - '없음' 한 줄, 또는
 - 항목마다 하위 줄에 '후속 #번호'(열린 다른 이슈) 또는 '한계. 이유'
 예외: --reason "not planned"(기각 종료)와 이미 닫힌 이슈.
+'한계' 항목이 있으면 형식이 맞아도 ask로 사유를 보여 준다. 사유가 참인지는 훅이 모르므로 사용자가 거른다.
 못 보는 것: 웹 화면에서 닫기, 커밋 메시지의 Closes, 파일로 넘긴 gh api 본문, bash -c 안의 명령, 거짓으로 적은 '없음'."""
 import json
 import os
@@ -130,8 +131,8 @@ def check_section(body, number, repo, cwd):
         if line.strip() and not re.match(r'(Refs|Co-Authored-By)\b', line):
             section.append(line)
     if len(section) == 1 and re.fullmatch(r'(?:- )?없음\.?', section[0].strip()):
-        return
-    blocks = []
+        return []
+    blocks, limits = [], []
     for line in section:
         if line.startswith('- '):
             blocks.append([line])
@@ -143,7 +144,7 @@ def check_section(body, number, repo, cwd):
         raise Deny('#{} 의 "{}" 절이 비어 있음. {}'.format(number, HEADING, FORM))
     for block in blocks:
         follow = [n for line in block for n in re.findall(r'^\s*(?:- )?후속\s*(?:이슈\s*)?\[?#(\d+)', line)]
-        limit = any(re.match(r'\s*(?:- )?한계\s*[.:,(]?\s*[^\s.:,(]\s*\S', line) for line in block)
+        limit = [line for line in block if re.match(r'\s*(?:- )?한계\s*[.:,(]?\s*[^\s.:,(]\s*\S', line)]
         if not follow and not limit:
             raise Deny('#{} 의 미검증 항목에 "후속 #번호"나 "한계. 이유"가 없음: {} / {}'.format(
                 number, h.one_line(block[0], 60), FORM))
@@ -152,6 +153,10 @@ def check_section(body, number, repo, cwd):
                 raise Deny('#{} 의 후속 이슈로 자기 자신을 적음. 다른 열린 이슈를 만듦'.format(number))
             if view(n, repo, cwd).get('state') != 'OPEN':
                 raise Deny('#{} 의 후속 이슈 #{} 가 열려 있지 않음. 열린 이슈를 적음'.format(number, n))
+        for line in limit:
+            title = '' if line is block[0] else h.one_line(block[0].lstrip('- '), 60) + ' → '
+            limits.append('#{} {}{}'.format(number, title, h.one_line(line.strip().lstrip('- '), 120)))
+    return limits
 
 
 def check(cmd, cwd, project):
@@ -179,6 +184,7 @@ def check(cmd, cwd, project):
             if os.path.normcase(os.path.realpath(os.path.join(cwd or project, native(to)))) != \
                     os.path.normcase(os.path.realpath(project)):
                 raise Deny('다른 폴더로 이동한 뒤 닫을 때는 -R 소유자/저장소를 적음')
+    limits = []
     for number, repo in targets:
         data = view(number, repo, cwd)
         if data.get('state') != 'OPEN':
@@ -186,7 +192,10 @@ def check(cmd, cwd, project):
         comments = [c.get('body') or '' for c in data.get('comments') or []
                     if (c.get('author') or {}).get('login') != 'github-actions'
                     and 'format-check -->' not in (c.get('body') or '')]
-        check_section(comments[-1] if comments else '', number, repo, cwd)
+        limits += check_section(comments[-1] if comments else '', number, repo, cwd)
+    if limits:
+        h.decision('ask', 'close-check: 확인하지 않고 "한계"로 남긴 항목이 있음. 이 기기에서 확인할 수 있거나 '
+                          '다른 기기에서 확인할 항목이면 거절함. ' + ' / '.join(limits))
 
 
 def main():
