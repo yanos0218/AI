@@ -10,6 +10,7 @@
 ### Added
 
 - 이 저장소 전용 훅 `close-check.sh`로 이슈를 닫기 전 마지막 댓글의 남은 미검증 절을 확인([Issue #282](https://github.com/yanos0218/AI/issues/282))
+- 설치 문서에 사용자 mod가 확인 창을 우회하지 않도록 관리 설정으로 막는 절차를 추가([Issue #286](https://github.com/yanos0218/AI/issues/286))
 
 ### Changed
 

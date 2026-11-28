@@ -123,6 +123,36 @@ PowerShell에서 `bash`가 `CommandNotFoundException`("'bash' 용어가 cmdlet, 
 - 이 훅이 시작 실패나 시간 초과로 모든 명령을 막으면 복구함.
   - `Edit`로 `~/.claude/settings.json`에서 해당 항목의 `"onFailure": "block"` 줄을 지우거나 직접 편집.
 
+### 사용자 mod 차단 (관리 설정)
+
+- 이유([Issue #286](https://github.com/yanos0218/AI/issues/286), 2026-11-28 Mac 2.1.332 시험)
+  - 사용자 mod(Claude Code 확장 기능)가 있으면 `git-guardrails`의 확인 창 없이 `git push`가 실행됨
+  - `install.sh`는 관리자 권한이 필요한 이 설정을 만들지 않으므로 기기마다 직접 적용함
+- 영향
+  - 직접 만들거나 설치한 mod를 그 기기의 모든 저장소에서 쓸 수 없음. Claude Code 내장 mod와 설정의 훅은 유지됨
+- 적용(Mac, 터미널에서 실행, 관리자 암호 필요)
+  - 파일이 이미 있으면 아무것도 바꾸지 않고 멈춤. 그때는 기존 파일에 `pluginConfigs` 항목을 직접 합침
+
+```bash
+sudo sh -c 'd="/Library/Application Support/ClaudeCode"; f="$d/managed-settings.json"
+if [ -e "$f" ]; then echo "이미 있음: $f"; exit 1; fi
+mkdir -p "$d" && chmod 755 "$d" &&
+printf "%s\n" "{\"pluginConfigs\":{\"cc-plugin-sec-default@builtin\":{\"options\":{\"allowManagedModsOnly\":true}}}}" > "$f" &&
+chmod 644 "$f" && cat "$f"'
+```
+
+- 확인
+  - 새 세션을 `--plugin-dir <mod 폴더> --debug-file <기록 파일>`로 실행하면 기록에 `allowManagedModsOnly`와 그 mod가 로드되지 않았다는 문구가 남음
+- 되돌리기
+  - `sudo rm "/Library/Application Support/ClaudeCode/managed-settings.json"`
+- 다른 운영체제의 파일 위치(공식 문서 기준, 적용은 미검증)
+  - Linux·WSL
+    - `/etc/claude-code/managed-settings.json`
+  - Windows
+    - `C:\Program Files\ClaudeCode\managed-settings.json`
+- 근거 문서
+  - [mod 관리](https://code.claude.com/docs/en/plugins/mods/admin), [관리 설정](https://code.claude.com/docs/en/managed-settings)
+
 ### Rocky/AlmaLinux 등 RHEL 계열 최소 설치본
 
 - 버전마다 기본 포함 도구가 다름
