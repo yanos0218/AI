@@ -30,6 +30,8 @@ MAX_BYTES = 1000000
 # git add·commit 호출. 따옴표·heredoc 안은 가린 사본에서 찾는다
 GIT = re.compile(r'\bgit((?:\s+(?:-C\s+(?:"[^"]*"|\'[^\']*\'|\S+)|-c\s+\S+|--no-pager|--no-optional-locks))*)\s+(commit|add)\b([^\n;&|]*)')
 OPT_C = re.compile(r'-C\s+("[^"]*"|\'[^\']*\'|\S+)')
+CD = re.compile(r'(?<![\w.-])(?:cd|pushd)(?![\w.-])')
+CD_ARG = re.compile(r'(?:[ \t]+(?:-[LP]+|--)(?=\s))*(?:[ \t]+("[^"]*"|\'[^\']*\'|(?:\\.|[^\s;&|()<>])+))?')
 ALL_FLAG = re.compile(r'(?:^|\s)(?:-[A-Za-z]*a[A-Za-z]*|--all)(?=\s|$)')
 LINK = re.compile(r'\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)')
 REFDEF = re.compile(r'^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)')
@@ -49,23 +51,57 @@ def native_path(p):
     return '%s:/%s' % (m.group(1).upper(), m.group(2) or '') if m else p
 
 
+def same_shell(masked, a, b):
+    """a의 cd가 b에도 남는지. 사이에서 a가 속한 괄호(하위 셸)가 닫히면 남지 않는다."""
+    depth = 0
+    for ch in masked[a:b]:
+        depth += {'(': 1, ')': -1}.get(ch, 0)
+        if depth < 0:
+            return False
+    return True
+
+
+def cd_target(arg):
+    """cd 인자를 경로로 바꾼다. 인자가 없으면 홈, 변수·명령 치환·`-`처럼 알 수 없으면 None."""
+    if arg is None:
+        arg = '~'
+    if arg[:1] == "'":
+        return native_path(arg[1:-1])
+    if arg == '-' or '$' in arg or '`' in arg:
+        return None
+    if arg[:1] == '"':
+        return native_path(arg[1:-1])
+    if arg == '~' or arg.startswith('~/'):
+        arg = (os.environ.get('HOME') or os.path.expanduser('~')) + arg[1:]
+    return native_path(re.sub(r'\\(.)', r'\1', arg))
+
+
 def parse_command(cmd):
-    """(commit이 있는지, widen, -C 경로). widen=1은 commit -a, 2는 git add가 같은 명령에 있음."""
+    """(commit이 있는지, widen, 검사할 폴더). widen=1은 commit -a, 2는 git add가 같은 명령에 있음.
+    폴더는 commit 앞의 cd·pushd와 commit의 -C를 차례로 이어 붙인 것이고, 비어 있으면 작업 폴더다(Issue #291)."""
     masked = hooklib.mask_command(cmd)
-    commit, widen, cdir = False, 0, ''
+    cds = []
+    for m in CD.finditer(masked):
+        if hooklib.at_command_start(masked, m.start()):
+            to = cd_target(CD_ARG.match(cmd, m.end()).group(1))
+            if to is not None:
+                cds.append((m.start(), to))
+    commit, widen, where = False, 0, ''
     for m in GIT.finditer(masked):
         if not hooklib.at_command_start(masked, m.start()):
             continue
-        c = OPT_C.findall(cmd[m.start(1):m.end(1)])
-        if c:
-            cdir = c[-1].strip('"\'')
         if m.group(2) == 'add':
             widen = 2
-        else:
-            commit = True
-            if widen == 0 and ALL_FLAG.search(m.group(3)):
-                widen = 1
-    return commit, widen, cdir
+            continue
+        commit = True
+        if widen == 0 and ALL_FLAG.search(m.group(3)):
+            widen = 1
+        parts = [to for pos, to in cds if pos < m.start() and same_shell(masked, pos, m.start())]
+        c = OPT_C.findall(cmd[m.start(1):m.end(1)])
+        if c:
+            parts.append(native_path(c[-1].strip('"\'')))
+        where = os.path.join(*parts) if parts else ''
+    return commit, widen, where
 
 
 def name_status(out):
@@ -211,10 +247,10 @@ def next_cut_phrases(root, md_paths):
 def main():
     inp = hooklib.read_input()
     cwd = inp.get('cwd') or os.getcwd()
-    commit, widen, cdir = parse_command(hooklib.command_of(inp))
+    commit, widen, where = parse_command(hooklib.command_of(inp))
     if not commit:
         return
-    base = os.path.join(cwd, native_path(cdir)) if cdir else cwd
+    base = os.path.join(cwd, where) if where else cwd
     root = git(base, 'rev-parse', '--show-toplevel').strip()
     if not root:
         return

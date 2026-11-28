@@ -115,7 +115,30 @@ mkdir -p "${T}/plain"
 out="$(run 'git commit -m x' "${T}/plain")"
 chk "git 저장소가 아닌 폴더: 조용함"               '[[ -z "${out}" ]]'
 
-echo "== 6. 오류는 조용히 통과"
+echo "== 6. 앞선 cd 반영(Issue #291)"
+mk; put tools/old8.sh x; put docs/i.md '`tools/old8.sh`'; base; git -C "${R}" rm -q tools/old8.sh
+mkdir -p "${T}/other" "${R}/sub"; wp="$(winpath "${R}")"
+warns() { out="$(run "$2" "${3:-${T}/other}")"; chk "$1" 'grep -q "docs/i.md:1" <<<"${out}"'; }
+quiet() { out="$(run "$2" "${3:-${R}}")"; chk "$1" '[[ -z "${out}" ]]'; }
+warns "cd <저장소> && git commit: 경고"              "cd ${wp} && git commit -m x"
+warns "작은따옴표 경로, ; 구분: 경고"                  "cd '${wp}'; git commit -m x"
+warns "큰따옴표 경로: 경고"                           "cd \\\"${wp}\\\" && git commit -m x"
+warns "cd를 두 번(상대 경로): 경고"                    "cd ${wp}/sub && cd .. && git commit -m x"
+warns "cd 뒤 git -C 상대 경로: 경고"                   "cd ${wp}/sub && git -C .. commit -m x"
+warns "괄호 안의 cd와 commit: 경고"                    "(cd ${wp} && git commit -m x)"
+warns "pushd: 경고"                                 "pushd ${wp} && git commit -m x"
+warns "변수 경로 cd는 반영하지 못해 작업 폴더 기준: 경고"    'cd $HERE && git commit -m x' "${R}"
+quiet "다른 폴더로 cd한 뒤 commit: 조용함"               "cd $(winpath "${T}/other") && git commit -m x"
+quiet "없는 폴더로 cd한 뒤 commit: 조용함"               "cd ${wp}/nope && git commit -m x"
+out="$(run "(cd ${wp} && ls) && git commit -m x" "${T}/other")"
+chk "괄호 안의 cd는 바깥 commit에 반영하지 않음"          '[[ -z "${out}" ]]'
+out="$(run "git commit -m x && cd ${wp}" "${T}/other")"
+chk "commit 뒤의 cd는 반영하지 않음"                    '[[ -z "${out}" ]]'
+quiet "따옴표 안의 cd 글자는 무시: 작업 폴더 기준 경고 없음"    "echo 'cd ${wp}'; git commit -m x" "${T}/other"
+out="$(HOME="${R}" run 'cd ~ && git commit -m x' "${T}/other")"
+chk "cd ~: 홈 폴더 기준 경고"                          'grep -q "docs/i.md:1" <<<"${out}"'
+
+echo "== 7. 오류는 조용히 통과"
 out="$(printf 'git commit not json' | bash "${HOOK}")"; rc=$?
 chk "깨진 입력: 출력 없음, 종료 코드 0"             '[[ -z "${out}" && "${rc}" = 0 ]]'
 chk "오류는 hook-errors.log에만 남김"              'grep -q doc-drift-check "${CLAUDE_CONFIG_DIR}/hook-errors.log"'
