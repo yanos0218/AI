@@ -9,9 +9,15 @@
 
 ### Changed
 
+- 버전 규칙에 `tests/`만 바뀐 변경은 버전을 올리지 않는다고 명시([Issue #279](https://github.com/yanos0218/AI/issues/279))
+- CI에 파이썬 본체 훅·형식 검사 훅·세션 시작 훅 시험을 추가([Issue #279](https://github.com/yanos0218/AI/issues/279))
 - 시험 스크립트 17개와 시험 데이터를 `tools/`에서 `tests/`로 옮김([Issue #278](https://github.com/yanos0218/AI/issues/278))
   - 실행 명령이 `bash tests/test-*.sh`로 바뀜
   - CI의 `shellcheck`·`vermin` 대상, 문서 동기화 검사, 파이썬 선택 시험의 범위에 `tests/`를 추가함
+
+### Fixed
+
+- `tests/test-session-start-check.sh`가 릴리즈 태그가 붙은 커밋에서 2건 실패하던 문제 수정([Issue #279](https://github.com/yanos0218/AI/issues/279))
 
 ## [0.18.5] - 2026-11-07
 

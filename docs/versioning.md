@@ -9,7 +9,7 @@
 
 ## 등급
 
-기본 영역(`base/claude-md/`, `base/skills/<이름>/`, `base/hooks/`, `base/rules/`, `base/settings.example.json`, `tools/`, `base/vscode/`)의 변경만 등급에 반영함. `docs/`, `drafts/`, `.claude/`, README만 바뀐 것은 버전을 올리지 않음.
+기본 영역(`base/claude-md/`, `base/skills/<이름>/`, `base/hooks/`, `base/rules/`, `base/settings.example.json`, `tools/`, `base/vscode/`)의 변경만 등급에 반영함. `docs/`, `drafts/`, `tests/`, `.claude/`, README만 바뀐 것은 버전을 올리지 않음.
 
 | 등급 | 조건 | 예 |
 | --- | --- | --- |

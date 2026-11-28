@@ -62,6 +62,8 @@ jobs:
         shell: bash      # Windows는 Git Bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # 세션 시작 훅 시험이 옛 태그(v0.11.4)와 전체 이력을 쓴다(Issue #279)
 
       - name: 설치 병합 시험
         run: bash tests/test-install-merge.sh
@@ -92,6 +94,15 @@ jobs:
 
       - name: 도구 파이썬 선택 시험
         run: bash tests/test-python-pick.sh
+
+      - name: 파이썬 본체 훅 시험
+        run: bash tests/test-hooks-py.sh
+
+      - name: 형식 검사 훅 시험
+        run: bash tests/test-format-guard.sh
+
+      - name: 세션 시작 훅 설정 낡음 판정 시험
+        run: bash tests/test-session-start-check.sh
 
   # 설치기(tools/install.ps1)는 사용자 PC의 Windows PowerShell 5.1로 도므로 같은 5.1로 시험한다(Issue #249).
   # shell: powershell이 5.1(pwsh가 7). 시험 파일은 ASCII만 쓴다(5.1이 BOM 없는 UTF-8을 ANSI로 읽음).

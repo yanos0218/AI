@@ -10,6 +10,9 @@ trap 'rm -rf "${tmp}"' EXIT
 pass=0; fail=0
 
 git clone -q --bare "${root}" "${tmp}/remote.git"
+# PR의 CI는 분리된 HEAD라 main 브랜치가 없을 수 있어, 시험용 원격의 main을 지금 HEAD로 맞춘다(Issue #279)
+git -C "${tmp}/remote.git" update-ref refs/heads/main "$(git -C "${root}" rev-parse HEAD)"
+git -C "${tmp}/remote.git" symbolic-ref HEAD refs/heads/main
 git clone -q "${tmp}/remote.git" "${tmp}/src"
 git -C "${tmp}/src" config user.email t@t; git -C "${tmp}/src" config user.name t
 mkdir -p "${tmp}/home/.claude"
@@ -36,6 +39,8 @@ ver "${OLD}" "${OLD_TREE}";        expect behind '뒤처짐, 새 형식(트리)'
 # 원격과 같은 원본, 태그 뒤에 base/ 밖 커밋만 있음(거짓 경보, Issue #150)
 # 실제 저장소 태그에 기대면 태그 뒤 base/가 바뀌는 순간 이 사례가 건너뛰어져(Issue #158) 태그와 문서 커밋을 시험 안에서 만든다
 at origin/main
+# HEAD에 릴리즈 태그가 있으면 describe가 그 태그를 먼저 고르므로, 빈 커밋을 하나 얹고 시험용 태그를 단다(Issue #279)
+git -C "${tmp}/src" commit -q --allow-empty -m tag-point
 git -C "${tmp}/src" tag "${NEW}"
 echo "문서만 바뀜" >> "${tmp}/src/README.md"; git -C "${tmp}/src" commit -q -am docs
 git -C "${tmp}/src" push -q origin HEAD:main; git -C "${tmp}/src" fetch -q
