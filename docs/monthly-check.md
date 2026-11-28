@@ -17,7 +17,7 @@
   - 모델 새 버전이 나온 달에는 대화창에서 `/doctor prompt-audit`도 한 번 돌림. `self-audit`가 못 보는 지침·스킬 문서의 경로 존재 확인, 지침 파일끼리 충돌, 이력 서술을 봄(비교 결과는 [Issue #234](https://github.com/yanos0218/AI/issues/234))
   - 시험 없이 반영한 알림성 전역 지침 문안(drafts/README.md 승격 조건 1)이 지난 점검 이후 지켜졌는지도 함께 확인. 안 지켜졌으면 문안 보강이나 훅 후보로 Issue(#182)
 - [ ] 6. 스킬 재시험
-  - base/skills/* 각 3시나리오를 tools/test-skill.sh 로 (Sonnet). 실패하면 초안으로 내려 수정
+  - base/skills/* 각 3시나리오를 tests/test-skill.sh 로 (Sonnet). 실패하면 초안으로 내려 수정
 - [ ] 7. /insights
   - 대화형 세션에서 실행, 제안 중 반복되는 것만 후보
 - [ ] 8. 사용량

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 실시간 세션 현황 초안(base/skills/live-status) 시험(Issue #213). 실제 claude 없이 가짜 목록과 가짜 실행 파일로 확인한다.
 # 실제 화면 모양은 확인하지 못한다. 사용자가 VS Code 통합 브라우저에서 직접 본다.
-#   bash tools/test-live-status.sh
+#   bash tests/test-live-status.sh
 # shellcheck disable=SC2034  # 변수는 chk의 eval 문자열 안에서 씀
 set -u
 cd "$(dirname "${0}")/.." || exit 1

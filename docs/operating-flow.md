@@ -101,7 +101,7 @@ flowchart LR
 2. 초안
    - [drafts/](../drafts/README.md)에 만듦.
 3. 검증
-   - 스킬은 [tools/test-skill.sh](../tools/test-skill.sh), 에이전트는 [tools/test-agent.sh](../tools/test-agent.sh), 훅은 시험 스크립트와 실제 명령으로 시험함. 결과는 Issue 댓글과 PROGRESS §0에 남김.
+   - 스킬은 [tests/test-skill.sh](../tests/test-skill.sh), 에이전트는 [tests/test-agent.sh](../tests/test-agent.sh), 훅은 시험 스크립트와 실제 명령으로 시험함. 결과는 Issue 댓글과 PROGRESS §0에 남김.
 4. 기본
    - 사용자가 "기본에 반영해"라고 하면 `base/`로 옮기고 `install.sh`로 이 기기에 설치함.
 

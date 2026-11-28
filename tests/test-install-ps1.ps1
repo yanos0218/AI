@@ -1,5 +1,5 @@
 # tools/install.ps1 test for CI (Windows PowerShell 5.1) - Issue #249
-#   powershell -File tools/test-install-ps1.ps1   (run from the repo root)
+#   powershell -File tests/test-install-ps1.ps1   (run from the repo root)
 # ASCII only on purpose: Windows PowerShell 5.1 reads a BOM-less UTF-8 .ps1 as ANSI and garbles non-ASCII text.
 # So this test judges by state (files, settings.json content), never by Korean messages.
 # Scenario A runs everywhere (bash hidden), scenario B needs the real Git for Windows + Python of the runner.

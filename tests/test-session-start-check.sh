@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # session-start-check.sh 1번(전역 설정 낡음 판정) 시험(Issue #150). 임시 원격·복제본·가짜 HOME으로
 # 원격이 앞선 경우, 문서만 바뀐 경우, 옛 버전 파일 형식, fetch 주기와 기다리지 않음을 확인한다.
-#   bash tools/test-session-start-check.sh [훅 경로]   (기본: base/hooks/session-start-check.sh)
+#   bash tests/test-session-start-check.sh [훅 경로]   (기본: base/hooks/session-start-check.sh)
 set -u
 root="$(cd "$(dirname "${0}")/.." && pwd)"
 hook="${1:-${root}/base/hooks/session-start-check.sh}"

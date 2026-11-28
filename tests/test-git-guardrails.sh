@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # git-guardrails 훅의 판정과 오류 안전망, 설정의 onFailure 등록을 시험한다(Issue #211). 실제 설정은 건드리지 않는다.
-#   bash tools/test-git-guardrails.sh
+#   bash tests/test-git-guardrails.sh
 # shellcheck disable=SC2034  # out·rc는 chk의 eval 문자열 안에서 씀
 set -u
 cd "$(dirname "${0}")/.." || exit 1

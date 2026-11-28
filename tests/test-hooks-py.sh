@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 셸 입구 + 파이썬 본체 훅 시험(Issue #144): 판정 사례, 실패 시 동작(fail-closed/open), 출력 JSON 유효성.
-#   bash tools/test-hooks-py.sh
+#   bash tests/test-hooks-py.sh
 set -u
 root="$(cd "$(dirname "${0}")/.." && pwd)"
 hook() { [[ "${1}" == baseline-guard.sh ]] && echo "${root}/.claude/hooks/${1}" || echo "${root}/base/hooks/${1}"; }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tools/ci-wait.sh 시험(Issue #229). 가짜 gh를 PATH 앞에 두어 GitHub 없이 판정 규칙을 확인한다.
 # 가짜 gh는 jq 적용 뒤의 출력을 그대로 돌려주므로 실제 --jq 식은 시험하지 못한다. 그건 실제 커밋에 직접 돌려 확인한다.
-#   bash tools/test-ci-wait.sh
+#   bash tests/test-ci-wait.sh
 # shellcheck disable=SC2034  # out·rc는 chk의 eval 문자열 안에서 씀
 set -u
 cd "$(dirname "${0}")/.." || exit 1

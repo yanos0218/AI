@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 도구·스킬 스크립트의 파이썬 선택 시험(Issue #255). Windows의 python3는 실행하면 "Python"만 찍고 종료 코드 49로 끝나는
 # Microsoft Store 별칭일 수 있어, 이름만 보고 고르면 도구가 실패한다.
-#   bash tools/test-python-pick.sh
+#   bash tests/test-python-pick.sh
 # 1) 이름만 보고 python3를 고르는 줄이 남아 있지 않은지 정적으로 확인한다.
 # 2) 가짜 별칭 python3(종료 코드 49)을 PATH 앞에 두고 도구를 실제로 돌려 진짜 python으로 넘어가는지 확인한다.
 set -u
@@ -13,7 +13,7 @@ ng() { fail=$((fail + 1)); echo "실패: ${1}"; }
 
 # 1) 정적 확인: 이름 순서만 믿는 선택을 금지한다(이 파일은 패턴을 조각으로 만들어 스스로 걸리지 않게 한다)
 bare="command -v python3 |""| command -v python"
-hits="$(grep -rIn --exclude=test-python-pick.sh --exclude-dir=.git --exclude-dir=node_modules -F -e "${bare}" tools base drafts .claude 2>/dev/null)"
+hits="$(grep -rIn --exclude=test-python-pick.sh --exclude-dir=.git --exclude-dir=node_modules -F -e "${bare}" tools tests base drafts .claude 2>/dev/null)"
 if [[ -z "${hits}" ]]; then ok; else ng "이름만 보고 python3를 고르는 줄이 남음"; echo "${hits}"; fi
 
 # 2) 동작 확인: 진짜 python을 찾고, 가짜 별칭을 앞에 둔다

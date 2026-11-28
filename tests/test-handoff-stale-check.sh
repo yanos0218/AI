@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # .claude/hooks/handoff-stale-check.sh 시험(Issue #238). 임시 폴더에 훅을 복사하고 가짜 gh를 PATH 앞에 둔다.
 # shellcheck disable=SC2034  # out·rc는 chk의 eval 문자열 안에서 씀
-#   bash tools/test-handoff-stale-check.sh
+#   bash tests/test-handoff-stale-check.sh
 set -u
 cd "$(dirname "${0}")/.." || exit 1
 SRC="$(pwd)/.claude/hooks/handoff-stale-check.sh"

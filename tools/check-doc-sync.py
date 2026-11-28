@@ -43,7 +43,7 @@ readme = read('README.md')
 flow = read('docs/operating-flow.md')
 
 # 1. 존재 대조
-for f in names('tools/*.sh'):
+for f in names('tools/*.sh') + names('tests/*.sh'):
     if os.path.basename(f) not in readme:
         problems.append('README에 없음: %s (README 도구 표에 한 줄 추가)' % f)
 for f in names('base/hooks/*.sh'):
@@ -64,8 +64,8 @@ for f in names('docs/*.md'):
 
 # 2. 깨진 참조. 옛 파일 이름이 정당하게 남는 기록 문서(변경 이력·보관 조사·결정 모음)는 뺀다
 HISTORICAL = ('CHANGELOG.md', 'docs/decisions.md')
-SKIP_DIRS = ('docs/research/', 'tools/test-fixtures/', 'node_modules/', 'dist/')
-PATH = re.compile(r'`((?:tools|base|docs|drafts|\.claude|\.github)/[A-Za-z0-9_./-]+\.(?:sh|py|md|json|yml|jsonc|txt))`')
+SKIP_DIRS = ('docs/research/', 'tests/test-fixtures/', 'node_modules/', 'dist/')
+PATH = re.compile(r'`((?:tools|tests|base|docs|drafts|\.claude|\.github)/[A-Za-z0-9_./-]+\.(?:sh|py|md|json|yml|jsonc|txt))`')
 docs = ['README.md', 'CLAUDE.md'] + names('docs/*.md') + ['drafts/README.md']
 for f in docs:
     if f in HISTORICAL or not os.path.isfile(f):

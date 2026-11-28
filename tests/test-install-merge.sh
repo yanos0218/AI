@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # install.sh가 사용자 값을 지우지 않는지 임시 폴더에서 시험한다(Issue #194).
-#   bash tools/test-install-merge.sh
+#   bash tests/test-install-merge.sh
 # 실제 ~/.claude는 건드리지 않는다(CLAUDE_CONFIG_DIR을 임시 폴더로 지정).
 # shellcheck disable=SC2034  # nbak·out·rc는 chk의 eval 문자열 안에서 씀
 set -u

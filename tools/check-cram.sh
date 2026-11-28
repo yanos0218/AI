@@ -39,7 +39,7 @@ detect() {
 
 if [[ "${1:-}" == "--staged" ]]; then
   # test-fixtures는 검사 대상이 아니라 검사 스크립트 자체의 시험 데이터라 제외
-  files="$(git diff --cached --name-only --diff-filter=ACM -- '*.md' ':!tools/test-fixtures/*' 2>/dev/null || true)"
+  files="$(git diff --cached --name-only --diff-filter=ACM -- '*.md' ':!tests/test-fixtures/*' 2>/dev/null || true)"
   if [[ -z "${files}" ]]; then
     exit 0
   fi

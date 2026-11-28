@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 에이전트 발동 시험 — 같은 폴더의 에이전트 .md 전부를 --agents JSON으로 넘기고 새 세션(claude -p)으로 사용자 말을
 # 던진 뒤, 어느 에이전트에 위임했는지·에이전트 안 도구 호출·훅 차단·토큰·비용을 추출한다(Issue #131).
-#   bash tools/test-agent.sh <에이전트.md> <시나리오 저장소> "<사용자 말>" [--model 모델] [--tools "Read,Agent"] [--turns N]
+#   bash tests/test-agent.sh <에이전트.md> <시나리오 저장소> "<사용자 말>" [--model 모델] [--tools "Read,Agent"] [--turns N]
 #   프로젝트 .claude/agents/에 넣으면 -p 세션은 신뢰 전 폴더라 frontmatter hooks가 건너뛰어진다(공식 문서, 2026-09-26 실측).
 #   --agents로 넘긴 정의와 ~/.claude/agents/의 훅은 신뢰 절차 없이 돈다 — 그래서 --agents 파일 형식(v2.1.281+)을 쓴다.
 #   "bash ~/.claude/hooks/<훅>.sh"는 설치 전일 수 있으므로 저장소 base/hooks/<훅>.sh 절대 경로로 바꿔 넘긴다(없으면 drafts/hooks/).

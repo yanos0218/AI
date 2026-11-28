@@ -96,7 +96,7 @@ if [[ "${QUIET}" = 1 ]]; then run_checks >/dev/null; else run_checks; fi
 # 설치 어긋남과는 별개라 판정(drift)에 넣지 않고, --summary에서도 보이게 판정 줄 바로 위에 한 줄로 낸다
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) surface="Windows";; Darwin) surface="Mac mini";; Linux) surface="Linux";; *) surface="";; esac
 installed_ver="$(sed -n 2p "${CLAUDE_HOME}/.claude-config-version" 2>/dev/null | tr -d '\r')"
-progress="${PROGRESS_FILE:-docs/PROGRESS.md}"   # 시험용(tools/test-progress-stale-check.sh)
+progress="${PROGRESS_FILE:-docs/PROGRESS.md}"   # 시험용(tests/test-progress-stale-check.sh)
 # 같은 OS 기기가 여럿이면 "Windows", "Windows(패키지 설치 PC)"처럼 행이 여럿이라 표면 이름으로 시작하는 행을 모두 보고,
 # 각 행 "설치된 것" 칸의 첫 백틱 값과 정확히 같은지 비교한다. 부분 문자열 비교는 v0.18.4가 v0.18.4-11-g…에 일치했다(Issue #271)
 rows="$(grep "^| ${surface}[ (]" "${progress}" 2>/dev/null)"

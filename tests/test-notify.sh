@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 알림 훅 초안(drafts/hooks/notify.sh) 시험(Issue #5). 가짜 알림 도구와 가짜 uname을 PATH 앞에 두어 세 운영체제 분기를 한 기기에서 확인한다.
 # 실제 OS 알림은 보내지 않는다. 실제 알림 도착은 사용자 기기에서 따로 확인한다.
-#   bash tools/test-notify.sh
+#   bash tests/test-notify.sh
 # shellcheck disable=SC2034  # out·rc는 chk의 eval 문자열 안에서 씀
 set -u
 cd "$(dirname "${0}")/.." || exit 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tools/install.ps1 시험 (Issue #247, #249). 임시 폴더와 현재 HEAD의 zip으로 실행하고 ~/.claude는 건드리지 않는다.
-#   bash tools/test-install-ps1.sh
+#   bash tests/test-install-ps1.sh
 # pwsh가 없으면 미검증으로 끝낸다(종료 코드 0). PowerShell 7로 도는 시험이라 Windows PowerShell 5.1 동작은 보증하지 않는다.
 set -u
 cd "$(dirname "${0}")/.." || exit 1

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # .claude/hooks/progress-stale-check.sh 시험(Issue #207). 임시 설정 폴더와 임시 표 파일만 쓴다.
 # shellcheck disable=SC2034  # out·rc는 chk의 eval 문자열 안에서 씀
-#   bash tools/test-progress-stale-check.sh
+#   bash tests/test-progress-stale-check.sh
 set -u
 cd "$(dirname "${0}")/.." || exit 1
 T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT

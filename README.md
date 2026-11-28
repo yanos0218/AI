@@ -61,28 +61,28 @@
 | [docs/config-lifecycle.md](docs/config-lifecycle.md) | 다른 저장소에서 작업해도 기본 설정이 유지되는 구조(기본·모듈·프로젝트 층)와 변경 이력 장치 |
 | [CHANGELOG.md](CHANGELOG.md) · [CLAUDE.md](CLAUDE.md) | 기본 영역의 버전별 변경 이력 · 이 저장소 안에서 Claude가 지킬 규칙 |
 
-### ④ `tools/`, `.claude/`, `.github/` — 자동화·검사
+### ④ `tools/`, `tests/`, `.claude/`, `.github/` — 자동화·검사
 
 | 경로 | 무엇 |
 | --- | --- |
 | [tools/bootstrap.sh](tools/bootstrap.sh) | 신규 기기용 단일 명령 설치<br>저장소를 `~/claude-config`에 clone(있으면 pull) 후 `install.sh` 자동 실행 |
-| [tools/install.ps1](tools/install.ps1) | Windows 첫 설치<br>bash·git·python 없이 PowerShell 한 줄로 시작, 갖춰지면 `install.sh`로 훅까지 병합<br>시험 [.sh](tools/test-install-ps1.sh)·[.ps1](tools/test-install-ps1.ps1) |
+| [tools/install.ps1](tools/install.ps1) | Windows 첫 설치<br>bash·git·python 없이 PowerShell 한 줄로 시작, 갖춰지면 `install.sh`로 훅까지 병합<br>시험 [.sh](tests/test-install-ps1.sh)·[.ps1](tests/test-install-ps1.ps1) |
 | [tools/install.sh](tools/install.sh) | `base/` → `~/.claude` 설치 (멱등, settings 병합, `--dry-run`). 기기 3대 공통 |
-| [tools/test-skill.sh](tools/test-skill.sh) | 스킬 발동 시험<br>시나리오 저장소에 넣고 새 세션으로 실행, 발동·비용 추출 (기본 Sonnet) |
-| [tools/test-agent.sh](tools/test-agent.sh) | 에이전트 발동 시험<br>같은 폴더 에이전트 전부를 `--agents`로 넘겨 새 세션으로 실행, 위임 대상·에이전트 안 도구 호출·훅 차단·토큰 추출 |
+| [tests/test-skill.sh](tests/test-skill.sh) | 스킬 발동 시험<br>시나리오 저장소에 넣고 새 세션으로 실행, 발동·비용 추출 (기본 Sonnet) |
+| [tests/test-agent.sh](tests/test-agent.sh) | 에이전트 발동 시험<br>같은 폴더 에이전트 전부를 `--agents`로 넘겨 새 세션으로 실행, 위임 대상·에이전트 안 도구 호출·훅 차단·토큰 추출 |
 | [tools/pack.sh](tools/pack.sh) | ①의 스킬을 웹 업로드용 zip으로 (zip 없으면 python 폴백) |
 | [tools/check-docs.sh](tools/check-docs.sh) | 문서 줄 수 상한과 필수 파일 검사 (CI와 로컬 공용)<br>[tools/check-doc-sync.py](tools/check-doc-sync.py)를 불러 문서 갱신 누락(존재·깨진 참조·개수)도 검사 |
 | [tools/check-doc-sync.py](tools/check-doc-sync.py) | 문서 갱신 누락 검사<br>도구·훅·스킬·에이전트·문서가 README·operating-flow에 있는지, 문서 속 경로가 실제로 있는지, 개수 표기가 맞는지 |
 | [tools/check-install.sh](tools/check-install.sh) | 설치본 `~/.claude`가 `base/`와 같은지, 프로젝트마다 쌓인 권한·설정 이력은 무엇인지 보고 |
-| [tools/ci-wait.sh](tools/ci-wait.sh)<br>[tools/test-ci-wait.sh](tools/test-ci-wait.sh) | 푸시한 커밋의 CI를 끝까지 기다려 통과 여부를 한 줄로 보고<br>push·pull_request 실행만 세고 0건은 미검증(종료 코드 2), 시험은 가짜 `gh`로 판정 규칙 확인 |
+| [tools/ci-wait.sh](tools/ci-wait.sh)<br>[tests/test-ci-wait.sh](tests/test-ci-wait.sh) | 푸시한 커밋의 CI를 끝까지 기다려 통과 여부를 한 줄로 보고<br>push·pull_request 실행만 세고 0건은 미검증(종료 코드 2), 시험은 가짜 `gh`로 판정 규칙 확인 |
 | [tools/settings_merge.py](tools/settings_merge.py) | `install.sh`·`check-install.sh`가 쓰는 settings.json 병합·대조 규칙<br>사용자 값 보존, 변경 시 백업 |
-| [tools/test-install-merge.sh](tools/test-install-merge.sh) | 설치 병합 시험<br>임시 폴더에서 사용자 allow·훅·고친 스킬이 보존되고 백업되는지, 재실행·`--dry-run` 결과 확인 |
+| [tests/test-install-merge.sh](tests/test-install-merge.sh) | 설치 병합 시험<br>임시 폴더에서 사용자 allow·훅·고친 스킬이 보존되고 백업되는지, 재실행·`--dry-run` 결과 확인 |
 | [tools/measure-model.sh](tools/measure-model.sh) | 모델별 구독 한도 소모 측정<br>같은 읽기 전용 작업을 모델마다 돌려 5시간·주간 한도 사용률과 정답률 비교, 한도를 쓰므로 실행 전 확인 |
 | [tools/fingerprint.sh](tools/fingerprint.sh) | 기기 지문<br>반응에 영향을 주는 값(설치 버전·설치본 최신 여부·모델·effort·CLI·확장·memory 수 등)을 줄마다 [공통](같아야 함)·[기기별](달라도 정상)로 표시해 출력<br>`--common`으로 [공통] 줄만 뽑아 기기끼리 `diff` |
-| [tools/test-hooks-py.sh](tools/test-hooks-py.sh)<br>[tools/test-python-pick.sh](tools/test-python-pick.sh) | 파이썬 본체 훅 시험<br>판정 사례, 파이썬 없음·깨진 입력 때 막는 훅은 막고 기록 훅은 통과하는지, 한글 기록<br>도구·스킬 스크립트의 파이썬 선택 시험, 이름만 보고 `python3`를 고르는 줄이 없는지와 가짜 스토어 별칭이 앞서도 도구가 도는지(Issue #255) |
-| [tools/test-session-start-check.sh](tools/test-session-start-check.sh) | 세션 시작 훅의 설정 낡음 판정 시험<br>원격 앞섬·문서만 바뀐 커밋·옛 버전 파일 형식·fetch 주기·패키지 설치의 최신 릴리즈 태그 비교 |
-| [tools/test-format-guard.sh](tools/test-format-guard.sh) | 형식 검사 훅 시험<br>명령 형태별(커밋·이슈·PowerShell·heredoc) 게시 전 판정과 `.md` 저장 후 판정 |
-| [tools/test-progress-stale-check.sh](tools/test-progress-stale-check.sh)<br>[tools/test-handoff-stale-check.sh](tools/test-handoff-stale-check.sh)<br>[tools/test-git-guardrails.sh](tools/test-git-guardrails.sh)<br>[tools/test-notify.sh](tools/test-notify.sh)<br>[tools/test-live-status.sh](tools/test-live-status.sh)<br>[tools/test-doc-drift.sh](tools/test-doc-drift.sh)<br>[tools/test-easy-explain.sh](tools/test-easy-explain.sh) | 저장소 훅·초안 시험<br>PROGRESS 낡음 알림 훅(설치 버전이 행에 없으면 알림)<br>HANDOFF 낡음 알림 훅(닫힌 이슈 참조 알림, 닫혔다고 밝힌 표기 제외)<br>git-guardrails 훅(판정 유지, 오류 때 전체 차단 대신 확인 창, `onFailure` 등록)<br>알림 훅 초안 `drafts/hooks/notify.sh`(세 운영체제 분기, 60초 임계, 주입 방지)<br>실시간 세션 현황 `base/skills/live-status`(상태 추적·HTTP·Host 검사·개인정보 비노출)<br>문서 낡음 알림 훅 `base/hooks/doc-drift-check.sh`(사라진 경로 참조·링크 대상·CHANGELOG 문구, 경고만) |
+| [tests/test-hooks-py.sh](tests/test-hooks-py.sh)<br>[tests/test-python-pick.sh](tests/test-python-pick.sh) | 파이썬 본체 훅 시험<br>판정 사례, 파이썬 없음·깨진 입력 때 막는 훅은 막고 기록 훅은 통과하는지, 한글 기록<br>도구·스킬 스크립트의 파이썬 선택 시험, 이름만 보고 `python3`를 고르는 줄이 없는지와 가짜 스토어 별칭이 앞서도 도구가 도는지(Issue #255) |
+| [tests/test-session-start-check.sh](tests/test-session-start-check.sh) | 세션 시작 훅의 설정 낡음 판정 시험<br>원격 앞섬·문서만 바뀐 커밋·옛 버전 파일 형식·fetch 주기·패키지 설치의 최신 릴리즈 태그 비교 |
+| [tests/test-format-guard.sh](tests/test-format-guard.sh) | 형식 검사 훅 시험<br>명령 형태별(커밋·이슈·PowerShell·heredoc) 게시 전 판정과 `.md` 저장 후 판정 |
+| [tests/test-progress-stale-check.sh](tests/test-progress-stale-check.sh)<br>[tests/test-handoff-stale-check.sh](tests/test-handoff-stale-check.sh)<br>[tests/test-git-guardrails.sh](tests/test-git-guardrails.sh)<br>[tests/test-notify.sh](tests/test-notify.sh)<br>[tests/test-live-status.sh](tests/test-live-status.sh)<br>[tests/test-doc-drift.sh](tests/test-doc-drift.sh)<br>[tests/test-easy-explain.sh](tests/test-easy-explain.sh) | 저장소 훅·초안 시험<br>PROGRESS 낡음 알림 훅(설치 버전이 행에 없으면 알림)<br>HANDOFF 낡음 알림 훅(닫힌 이슈 참조 알림, 닫혔다고 밝힌 표기 제외)<br>git-guardrails 훅(판정 유지, 오류 때 전체 차단 대신 확인 창, `onFailure` 등록)<br>알림 훅 초안 `drafts/hooks/notify.sh`(세 운영체제 분기, 60초 임계, 주입 방지)<br>실시간 세션 현황 `base/skills/live-status`(상태 추적·HTTP·Host 검사·개인정보 비노출)<br>문서 낡음 알림 훅 `base/hooks/doc-drift-check.sh`(사라진 경로 참조·링크 대상·CHANGELOG 문구, 경고만) |
 | [tools/check-cram.sh](tools/check-cram.sh)·[base/hooks/check-cram.py](base/hooks/check-cram.py) | 목록 줄바꿈 규칙(콜론·em-dash 크램) 검사<br>한 단어 필드명 + 서술문 아닌 값은 필드 나열로 보고 통과<br>`--staged`로 커밋 전 자동 검사, `--add-exception`으로 오탐 예외 등록 |
 | [.claude/hooks/](.claude/hooks/) | 저장소 전용 훅<br>`baseline-guard.sh`+`baseline_guard.py`(`base/` 쓰기 확인, 공통 모듈은 `base/hooks/hooklib.py`), `pre-commit-check.sh`(이슈 번호·크램 검사로 커밋 차단, `base/`·`tools/` 변경에 CHANGELOG가 없으면 경고), `handoff-stale-check.sh`(세션 시작 때 HANDOFF가 닫힌 이슈를 가리키면 알림), `progress-stale-check.sh`(세션 시작 때 PROGRESS §0 이 기기 행에 설치 버전이 없으면 알림), `session-end-check.sh`(base/ 변경 시 PROGRESS §0 갱신, 그 외엔 관련 Issue 댓글·닫기 확인 안내) |
 | [.github/workflows/lint.yml](.github/workflows/lint.yml) | push마다 markdownlint·shellcheck·문서 상한 검사 |

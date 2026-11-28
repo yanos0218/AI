@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# easy-explain-hint 훅 초안 시험(Issue #222). 사용법: bash tools/test-easy-explain.sh
+# easy-explain-hint 훅 초안 시험(Issue #222). 사용법: bash tests/test-easy-explain.sh
 set -u
 here="$(cd "$(dirname "${0}")/.." && pwd)"
 hook="${here}/drafts/hooks/easy-explain-hint.sh"

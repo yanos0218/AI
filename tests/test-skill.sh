@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # 스킬 발동 시험 — 시나리오 저장소에 스킬을 프로젝트 스킬로 넣고 새 세션(claude -p)으로 사용자 말을 던진 뒤,
 # Skill 호출 여부·도구 호출·최종 답변·비용을 추출한다. 같은 세션에서 /skill을 쳐 보는 것은 발동 시험이 아니다.
-#   bash tools/test-skill.sh <스킬 폴더> <시나리오 저장소> "<사용자 말>" [--model 모델] [--tools "Read,Glob,Bash(gh *)"] [--turns N]
+#   bash tests/test-skill.sh <스킬 폴더> <시나리오 저장소> "<사용자 말>" [--model 모델] [--tools "Read,Glob,Bash(gh *)"] [--turns N]
 #   --tools 는 쉼표 구분(권한 규칙에 공백이 들어가므로 공백 구분은 규칙을 깨뜨림 — 2026-09-09 확인).
-#   예) bash tools/test-skill.sh drafts/skills/x "$TMP/fixtures/A" "테스트 어떻게 해?"
+#   예) bash tests/test-skill.sh drafts/skills/x "$TMP/fixtures/A" "테스트 어떻게 해?"
 # 기본 모델은 claude-sonnet-5(발동 판단은 Sonnet으로 충분, 비용 절반 이하). 결과 jsonl은 시나리오 저장소 옆 <이름>.jsonl.
 set -u
 cd "$(dirname "${0}")/.." || exit 1
