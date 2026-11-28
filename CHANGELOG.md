@@ -32,10 +32,12 @@
   - 2단 문서는 MarkItDown 대신 pdfminer로 변환하고 `engine=`·`two_column=`으로 알림
   - 2단 여부는 문서 전체의 글줄을 합쳐 판정함(쪽별 판정은 그림·표가 한 단을 차지하는 실제 한글 논문을 놓침)
   - pdfminer 변환본은 표의 칸이 풀려 있어, 표를 원본으로 확인하라는 안내 줄을 출력함
-  - 한글 2단 논문은 pdfminer로도 좌우 줄이 섞이는 곳이 남고, 표 값은 틀릴 수 있음
+  - 글 덩어리 묶음 간격(`line_margin`)을 1.0으로 넓혀 한글 2단 논문의 문장 순서를 개선함, 좌우 줄이 섞이는 곳은 남음
+  - 표의 값을 묻는 질문은 변환하지 않고 PDF를 직접 읽게 함
 - 읽기 차단 설정에서 `pdf-extract`의 실행 명령이 거부돼 설치돼 있어도 미설치로 판단하던 문제 수정([Issue #299](https://github.com/yanos0218/AI/issues/299))
   - 스크립트가 출력 인코딩을 직접 정해 `PYTHONIOENCODING=` 접두어를 없앰
   - 명령이 거부되면 미설치로 판단하거나 다른 Python으로 넘어가지 않고 사유를 알리게 함
+  - 스크래치패드가 없으면 작업 폴더 안 `pdf-extract-out`에 저장해, 작업 폴더 밖 임시 폴더를 골라 멈추던 것을 막음
 - `dev-workflow` 참고 문서의 README 분리 기준을 120줄로 통일([Issue #295](https://github.com/yanos0218/AI/issues/295))
 - 문서 낡음 알림 훅이 `cd <저장소> && git commit` 꼴의 커밋에서 경고를 내지 않던 문제 수정([Issue #291](https://github.com/yanos0218/AI/issues/291))
 - `close-check.sh`가 한 글자 낱말로 시작하는 "한계" 이유를 거부하던 문제 수정([Issue #289](https://github.com/yanos0218/AI/issues/289))

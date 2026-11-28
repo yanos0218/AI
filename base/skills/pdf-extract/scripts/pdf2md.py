@@ -32,6 +32,8 @@ COL_LINE_WIDTH = 0.25     # 쪽 폭 대비. 이보다 넓은 줄만 본문 줄�
 COL_LEFT_END = 0.54       # 왼쪽 단의 줄은 이 위치 전에 끝난다
 COL_RIGHT_START = 0.46    # 오른쪽 단의 줄은 이 위치 뒤에서 시작한다
 COL_WIDE = 0.55           # 이보다 넓으면 단 하나에 속하지 않는 줄
+# pdfminer의 글 덩어리 묶음 간격(줄 높이 대비, 기본 0.5). 줄 간격이 넓은 한글 논문은 기본값이면 좌우 단이 한 줄씩 섞인다(Issue #298)
+LINE_MARGIN = 1.0
 
 
 def parse_version(text):
@@ -105,7 +107,7 @@ def main():
         from markitdown import MarkItDown
         import pypdfium2
         from pdfminer.high_level import extract_pages, extract_text
-        from pdfminer.layout import LTTextContainer, LTTextLine
+        from pdfminer.layout import LAParams, LTTextContainer, LTTextLine
     except ImportError:
         print('MISSING markitdown[pdf] 미설치')
         return 2
@@ -135,7 +137,10 @@ def main():
         return 4
 
     engine = 'pdfminer' if is_two_column(*columns) else 'markitdown'
-    text = extract_text(pdf) if engine == 'pdfminer' else MarkItDown().convert(pdf).text_content
+    if engine == 'pdfminer':
+        text = extract_text(pdf, laparams=LAParams(line_margin=LINE_MARGIN))
+    else:
+        text = MarkItDown().convert(pdf).text_content
     os.makedirs(out_dir, exist_ok=True)
     stem = os.path.join(out_dir, os.path.splitext(os.path.basename(pdf))[0])
     out = stem + '.md'
