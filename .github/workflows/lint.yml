@@ -110,6 +110,14 @@ jobs:
       - name: 이슈 닫기 검사 훅 시험
         run: bash tests/test-close-check.sh
 
+      # Mac용 설치기 시험(pwsh 7, Issue #304). Windows에서는 설치 동의 구간이 실제 설치를 시도할 수 있어 macOS에서만 돌린다.
+      # 시험은 pwsh가 없으면 종료 코드 0(미검증)으로 끝나므로 먼저 있는지 확인해 건너뜀이 통과로 보이지 않게 한다
+      - name: 설치기 pwsh 시험 (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          command -v pwsh
+          bash tests/test-install-ps1.sh
+
   # 설치기(tools/install.ps1)는 사용자 PC의 Windows PowerShell 5.1로 도므로 같은 5.1로 시험한다(Issue #249).
   # shell: powershell이 5.1(pwsh가 7). 시험 파일은 ASCII만 쓴다(5.1이 BOM 없는 UTF-8을 ANSI로 읽음).
   # winget·직접 내려받기 설치는 러너에서 흉내 낼 수 없어 범위 밖이다(실제 PC 시험, docs/testing.md).
