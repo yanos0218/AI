@@ -16,10 +16,18 @@ limit() { # 파일 상한
   if [[ "${n}" -gt "${max}" ]]; then echo "TOO LONG ${f}: ${n} > ${max}"; fail=1; else echo "ok  ${f} (${n}/${max})"; fi
 }
 
+limit_bytes() { # 파일 상한(바이트). 줄 수 상한은 한 줄이 길어지는 것을 못 막는다(2026-11-29 HANDOFF 4,411→7,051바이트, Issue #308)
+  local f="${1}" max="${2}" n
+  [[ -f "${f}" ]] || { echo "MISSING ${f}"; fail=1; return; }
+  n=$(($(wc -c < "${f}")))
+  if [[ "${n}" -gt "${max}" ]]; then echo "TOO BIG ${f}: ${n} > ${max} bytes"; fail=1; else echo "ok  ${f} (${n}/${max} bytes)"; fi
+}
+
 limit README.md 120
 limit CLAUDE.md 60
 limit base/claude-md/CLAUDE.md 200
 limit docs/HANDOFF.md 40
+limit_bytes docs/HANDOFF.md 4500
 limit docs/PROGRESS.md 300
 limit CHANGELOG.md 400
 for s in base/skills/*/SKILL.md drafts/skills/*/SKILL.md; do [[ -f "${s}" ]] && limit "${s}" 80; done

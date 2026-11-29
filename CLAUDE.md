@@ -31,7 +31,7 @@
 ## 문서 규칙
 
 - 파일마다 역할이 하나다. README = 입구(구조·설치 요약·링크). HANDOFF = 새 세션의 입구(지금 상태 **4줄 이하 + 링크**, 문서 지도, 핵심 원칙, 결정 사항은 `docs/decisions.md`로 분리). PROGRESS = 자산 단계·배포 표 + 완료 이력. 할 일은 GitHub Issues. 상세 주제는 `docs/<주제>.md` 하나씩.
-- 줄 수 상한(`tools/check-docs.sh`가 CI에서 검사): README 120, 이 파일 60, `base/claude-md/CLAUDE.md` 200, HANDOFF 40, PROGRESS 300, CHANGELOG 400, SKILL.md 80.
+- 줄 수 상한(`tools/check-docs.sh`가 CI에서 검사): README 120, 이 파일 60, `base/claude-md/CLAUDE.md` 200, HANDOFF 40, PROGRESS 300, CHANGELOG 400, SKILL.md 80. HANDOFF는 4,500바이트 상한도 있음(한 줄에 이력이 쌓이는 것 방지, [Issue #308](https://github.com/yanos0218/AI/issues/308)).
   - 넘으면 줄이는 게 아니라 **분리**한다
     - README는 `docs/`로.
     - PROGRESS는 §0 표만 담으므로 보통 넘지 않는다.
