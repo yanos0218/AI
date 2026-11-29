@@ -6,7 +6,8 @@ set -u
 cd "$(dirname "${0}")/.." || exit 1
 # python3·python 중 실제로 실행되는 것을 고른다(Windows 스토어 별칭 python3는 이름만 있고 실행하면 실패, Issue #255)
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
-if ! command -v pwsh >/dev/null 2>&1; then echo "미검증: pwsh가 없음"; exit 0; fi
+if ! PWSH="$(command -v pwsh)"; then echo "미검증: pwsh가 없음"; exit 0; fi
+# run()은 PATH를 좁혀 실행하므로 pwsh는 여기서 찾은 전체 경로로 부른다(GitHub macOS 러너는 /usr/local/bin, Issue #304)
 
 T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT
 pass=0; fail=0
@@ -17,7 +18,7 @@ git archive --format=zip --prefix=AI-test/ HEAD -o "${T}/pkg.zip" || exit 1
 C="${T}/home/.claude"
 mkdir -p "${T}/home" "${T}/pf/Git/bin"
 run() { env -i HOME="${T}/home" PATH="${PATHADD:+${PATHADD}:}/usr/bin:/bin:/opt/homebrew/bin" USERPROFILE="${T}/home" ProgramFiles="${T}/pf" LOCALAPPDATA="${T}/lad" \
-  CLAUDE_CONFIG_DIR="${C}" CLAUDE_CONFIG_ZIP="${T}/pkg.zip" CLAUDE_CONFIG_ASSUME="${ASSUME:-no}" pwsh -NoProfile -File tools/install.ps1 2>&1; }
+  CLAUDE_CONFIG_DIR="${C}" CLAUDE_CONFIG_ZIP="${T}/pkg.zip" CLAUDE_CONFIG_ASSUME="${ASSUME:-no}" "${PWSH}" -NoProfile -File tools/install.ps1 2>&1; }
 
 echo "== 문법"
 "$(command -v pwsh)" -NoProfile -Command '$e=$null;$t=$null;[void][System.Management.Automation.Language.Parser]::ParseFile("tools/install.ps1",[ref]$t,[ref]$e);exit $e.Count' \
