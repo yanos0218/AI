@@ -30,6 +30,8 @@
 
 - Windows에서 `python`이 실행되지 않는 스토어 별칭이면 훅이 그것을 골라 형식 검사가 빠지고 `verifier` 차단이 과해지던 문제 수정([Issue #303](https://github.com/yanos0218/AI/issues/303))
   - 파이썬을 쓰는 훅 10개가 `WindowsApps` 경로의 후보는 실행해 확인하고, 안 되면 `python3`로 넘어감
+- 실행되는 Python이 하나도 없으면 형식 검사 훅이 알림 없이 빠지던 문제 수정([Issue #305](https://github.com/yanos0218/AI/issues/305))
+  - `format-guard`·`md-format-check`가 작업은 막지 않고 검사를 건너뛴 사실을 Claude와 사용자에게 알림
 - poppler가 없는 기기에서 `pdf-extract`의 표 값 질문이 답 없이 끝나던 문제 수정([Issue #302](https://github.com/yanos0218/AI/issues/302))
   - 표 값 질문에도 스킬이 불리게 하고, 원본을 `pages` 없이 읽게 함
 - `pdf-extract`가 일부 쪽만 깨진 PDF를 경고 없이 `OK`로 판정하던 문제 수정([Issue #297](https://github.com/yanos0218/AI/issues/297))

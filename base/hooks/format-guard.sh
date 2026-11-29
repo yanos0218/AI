@@ -23,6 +23,11 @@ for c in python python3; do
   [[ "$(command -v "${c}")" == */WindowsApps/* ]] && ! "${c}" -c '' >/dev/null 2>&1 && continue
   PY="${c}"; break
 done
-[[ -n "${PY}" ]] || PY=python3
+# 실행되는 파이썬이 없으면 막지 않고 건너뛴 사실을 Claude와 사용자에게 알린다. 조용히 실패하면 검사가 빠진 줄 모른다(Issue #305)
+if [[ -z "${PY}" ]]; then
+  msg='[형식 검사] 실행되는 Python이 없어 검사를 건너뜀. Python 설치를 확인하고, 방금 설치했다면 터미널을 새로 열 것.'
+  printf '{"systemMessage":"%s","hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"%s 사용자에게 알릴 것."}}\n' "${msg}" "${msg}"
+  exit 0
+fi
 [[ "${0}" == */* ]] && here="${0%/*}" || here=.
 printf '%s' "${input}" | PYTHONIOENCODING=utf-8 "${PY}" "${here}/format_check.py" pre

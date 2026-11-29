@@ -52,6 +52,24 @@ hook format-guard.sh '{"tool_name":"Bash","tool_input":{"command":"git commit -m
 if [[ "${rc}" -eq 2 ]]; then ok; else ng "format-guard가 가짜 python에서 검사를 못 함(${rc}) ${out}"; fi
 hook statusline.sh '{"model":{"display_name":"Test"},"workspace":{"current_dir":"."},"context_window":{"used_percentage":5},"cost":{"total_cost_usd":0.01}}'
 if [[ "${out}" == *"[Test]"* ]]; then ok; else ng "statusline이 가짜 python에서 모델명을 못 냄(${rc}) ${out}"; fi
+# 4) 훅: 실행되는 파이썬이 하나도 없으면 형식 검사 훅은 막지 않고, 건너뛴 사실을 Claude와 사용자에게 알린다(Issue #305).
+printf '#!/usr/bin/env bash\necho -n Python\nexit 49\n' > "${apps}/python3"
+notice() { # 훅 파일 이름, 이벤트 이름, 입력 JSON
+  hook "${1}" "${3}"
+  if [[ "${rc}" -eq 0 ]] && printf '%s' "${out}" | "${real}" -c '
+import json,sys
+d=json.loads(sys.stdin.buffer.read().decode("utf-8"))
+h=d["hookSpecificOutput"]
+assert h["hookEventName"]==sys.argv[1] and "permissionDecision" not in h
+assert "Python" in h["additionalContext"] and "Python" in d["systemMessage"]' "${2}" 2>/dev/null; then ok; else ng "${1}이 파이썬 없음을 알리지 않음(${rc}) ${out}"; fi
+}
+notice format-guard.sh PreToolUse '{"tool_name":"Bash","tool_input":{"command":"git commit -m t -m \"- 시험으로 #268을 붙여 씀\""}}'
+notice md-format-check.sh PostToolUse '{"tool_name":"Write","tool_input":{"file_path":"a.md","content":"- 시험"}}'
+# 대상이 아닌 입력에는 알림도 없다
+hook format-guard.sh '{"tool_name":"Bash","tool_input":{"command":"ls"}}'
+if [[ "${rc}" -eq 0 && -z "${out}" ]]; then ok; else ng "format-guard가 대상 아닌 명령에 출력함(${rc}) ${out}"; fi
+hook md-format-check.sh '{"tool_name":"Write","tool_input":{"file_path":"a.txt","content":"x"}}'
+if [[ "${rc}" -eq 0 && -z "${out}" ]]; then ok; else ng "md-format-check가 대상 아닌 파일에 출력함(${rc}) ${out}"; fi
 # 정적 확인: 파이썬을 부르는 훅은 모두 같은 확인을 거친다
 missing=""
 for f in base/hooks/*.sh; do
