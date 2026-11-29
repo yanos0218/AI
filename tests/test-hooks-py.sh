@@ -118,7 +118,8 @@ cl skip Bash 'git commit -m "cp 설명 ~/.claude/settings.json"' '따옴표 안 
 # root 계정의 홈은 /home 아래가 아니다(Issue #307)
 cl log  Bash 'echo x > /root/.claude/CLAUDE.md' 'root 홈의 설정에 리디렉션'
 cl log  Bash 'cp x "/root/.claude/settings.json"' 'root 홈의 설정에 복사'
-cl log  Write '/root/.claude/rules/a.md' 'root 홈의 규칙 파일 쓰기'
+# Windows Git Bash는 /로 시작하는 환경변수 값을 Windows 경로로 바꿔 파이썬에 넘기므로 이 사례는 변환을 끈다
+MSYS2_ENV_CONV_EXCL=VAL cl log  Write '/root/.claude/rules/a.md' 'root 홈의 규칙 파일 쓰기'
 cl skip Bash 'echo x > /root/work/.claude/settings.json' 'root 아래 저장소의 설정은 대상 아님'
 cl skip Bash 'echo x > /srv/root/.claude/CLAUDE.md' '다른 폴더 안의 root 이름'
 
