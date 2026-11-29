@@ -26,6 +26,8 @@
 
 ### Fixed
 
+- poppler가 없는 기기에서 `pdf-extract`의 표 값 질문이 답 없이 끝나던 문제 수정([Issue #302](https://github.com/yanos0218/AI/issues/302))
+  - 표 값 질문에도 스킬이 불리게 하고, 원본을 `pages` 없이 읽게 함
 - `pdf-extract`가 일부 쪽만 깨진 PDF를 경고 없이 `OK`로 판정하던 문제 수정([Issue #297](https://github.com/yanos0218/AI/issues/297))
   - 쪽별 깨짐 비율을 검사해 `garbled_pages=`로 알리고, 그 쪽만 모은 PDF를 `garbled_pdf=`에 만들어 직접 읽게 함
 - `pdf-extract`가 2단 PDF의 본문을 뒤섞던 문제 수정([Issue #298](https://github.com/yanos0218/AI/issues/298))
