@@ -14,7 +14,14 @@ if [[ "${input}" =~ \"tool_use_id\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; the
   mkdir "${once}" 2>/dev/null || exit 0
   trap 'rmdir "${once}" 2>/dev/null' EXIT
 fi
-if hash python 2>/dev/null; then PY=python; else PY=python3; fi
+# 이름만 보고 고르지 않는다. Windows 스토어 별칭(WindowsApps)은 있어도 실행하면 실패해 그 경로만 돌려 본다(Issue #303)
+PY=""
+for c in python python3; do
+  hash "${c}" 2>/dev/null || continue
+  [[ "$(command -v "${c}")" == */WindowsApps/* ]] && ! "${c}" -c '' >/dev/null 2>&1 && continue
+  PY="${c}"; break
+done
+[[ -n "${PY}" ]] || PY=python3
 [[ "${0}" == */* ]] && here="${0%/*}" || here=.
 printf '%s' "${input}" | PYTHONIOENCODING=utf-8 "${PY}" "${here}/doc_drift.py"
 exit 0

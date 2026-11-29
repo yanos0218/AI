@@ -35,5 +35,30 @@ if [[ "${rc}" -eq 0 && "${out}" != *"Python"* ]]; then ok; else ng "check-cram.s
 out="$(PATH="${tmp}/alias:${PATH}" bash tools/check-docs.sh 2>&1)"
 if [[ "${out}" != *"skip doc-sync"* && "${out}" == *"doc-sync"* ]]; then ok; else ng "check-docs.sh가 doc-sync 검사를 건너뜀(가짜 별칭 python3에 걸림) $(printf '%s' "${out}" | tail -3)"; fi
 
+# 3) 훅: 가짜 별칭이 python 자리에 있고 python3만 실행되면 python3로 넘어간다(Issue #303).
+# 훅은 경로에 WindowsApps가 있을 때만 실행해 확인하므로 같은 이름의 폴더에 둔다.
+apps="${tmp}/hook/WindowsApps"; mkdir -p "${apps}" "${tmp}/config"
+printf '#!/usr/bin/env bash\necho -n Python\nexit 49\n' > "${apps}/python"
+printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "${real}" > "${apps}/python3"
+chmod +x "${apps}/python" "${apps}/python3"
+hook() { # 훅 파일 이름, 입력 JSON. 결과는 out, rc
+  out="$(printf '%s' "${2}" | CLAUDE_CONFIG_DIR="${tmp}/config" PATH="${apps}:${PATH}" bash "base/hooks/${1}" 2>"${tmp}/err")"; rc=$?
+}
+hook verifier-guard.sh '{"tool_name":"Bash","tool_input":{"command":"ls"}}'
+if [[ "${rc}" -eq 0 && -z "${out}" ]]; then ok; else ng "verifier-guard가 가짜 python에서 읽기 명령을 통과시키지 않음(${rc}) ${out}"; fi
+hook verifier-guard.sh '{"tool_name":"Bash","tool_input":{"command":"rm -rf build"}}'
+if [[ "${out}" == *deny* ]]; then ok; else ng "verifier-guard가 가짜 python에서 삭제를 막지 않음(${rc}) ${out}"; fi
+hook format-guard.sh '{"tool_name":"Bash","tool_input":{"command":"git commit -m t -m \"- 시험으로 #268을 붙여 씀\""}}'
+if [[ "${rc}" -eq 2 ]]; then ok; else ng "format-guard가 가짜 python에서 검사를 못 함(${rc}) ${out}"; fi
+hook statusline.sh '{"model":{"display_name":"Test"},"workspace":{"current_dir":"."},"context_window":{"used_percentage":5},"cost":{"total_cost_usd":0.01}}'
+if [[ "${out}" == *"[Test]"* ]]; then ok; else ng "statusline이 가짜 python에서 모델명을 못 냄(${rc}) ${out}"; fi
+# 정적 확인: 파이썬을 부르는 훅은 모두 같은 확인을 거친다
+missing=""
+for f in base/hooks/*.sh; do
+  grep -q 'for c in python python3' "${f}" && continue
+  grep -qE 'hash python|command -v python' "${f}" && missing="${missing} ${f}"
+done
+if [[ -z "${missing}" ]]; then ok; else ng "실행 확인 없이 파이썬을 고르는 훅:${missing}"; fi
+
 echo "통과 ${pass} / 실패 ${fail}"
 [[ "${fail}" -eq 0 ]]

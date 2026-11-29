@@ -4,11 +4,17 @@
 # 필드는 탭으로 구분한다 — 모델명("Fable 5.1")과 경로에 공백이 들어갈 수 있어서.
 input="$(cat)"
 
+# 이름만 보고 고르지 않는다. Windows 스토어 별칭(WindowsApps)은 있어도 실행하면 실패해 그 경로만 돌려 본다(Issue #303)
+py=""
+for c in python python3; do
+  hash "${c}" 2>/dev/null || continue
+  [[ "$(command -v "${c}")" == */WindowsApps/* ]] && ! "${c}" -c '' >/dev/null 2>&1 && continue
+  py="${c}"; break
+done
+
 if command -v jq >/dev/null 2>&1; then
   fields="$(printf '%s' "${input}" | jq -r '[.model.display_name // "?", .workspace.current_dir // "", (.context_window.used_percentage // 0 | floor), (.cost.total_cost_usd // 0)] | @tsv')"
-elif command -v python >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; then
-  # python을 먼저 찾는다: Windows의 python3는 Microsoft Store 별칭이라 실행하면 "Python"만 찍고 실패한다(Issue #253)
-  py="$(command -v python || command -v python3)"
+elif [[ -n "${py}" ]]; then
   fields="$(printf '%s' "${input}" | "${py}" -c '
 import json,sys
 d=json.load(sys.stdin)
