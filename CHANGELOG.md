@@ -32,6 +32,9 @@
   - 파이썬을 쓰는 훅 10개가 `WindowsApps` 경로의 후보는 실행해 확인하고, 안 되면 `python3`로 넘어감
 - 실행되는 Python이 하나도 없으면 형식 검사 훅이 알림 없이 빠지던 문제 수정([Issue #305](https://github.com/yanos0218/AI/issues/305))
   - `format-guard`·`md-format-check`가 작업은 막지 않고 검사를 건너뛴 사실을 Claude와 사용자에게 알림
+- Windows 설치기 1단계가 기존 `settings.json`에 권한 규칙을 넣지 않던 문제 수정([Issue #304](https://github.com/yanos0218/AI/issues/304))
+  - 원본을 백업한 뒤 훅과 상태줄을 뺀 값을 병합함. 모델·effort·응답 언어도 저장소 값으로 맞춰짐
+  - 병합하지 못하면 권한 규칙이 적용되지 않았다고 알림
 - poppler가 없는 기기에서 `pdf-extract`의 표 값 질문이 답 없이 끝나던 문제 수정([Issue #302](https://github.com/yanos0218/AI/issues/302))
   - 표 값 질문에도 스킬이 불리게 하고, 원본을 `pages` 없이 읽게 함
 - `pdf-extract`가 일부 쪽만 깨진 PDF를 경고 없이 `OK`로 판정하던 문제 수정([Issue #297](https://github.com/yanos0218/AI/issues/297))

@@ -33,7 +33,9 @@ irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
 - 1단계(PowerShell만)
   - 최신 릴리즈 zip을 받아 `base/`를 `~/.claude`에 복사함. 저장소를 따로 받지 않음.
   - `settings.json`이 없으면 훅과 상태줄을 뺀 값으로 만듦. bash 없이 훅을 등록하면 `git-guardrails`(`onFailure: "block"`)가 모든 명령을 막을 수 있어서임.
-  - 이미 `settings.json`이 있으면 건드리지 않음.
+  - 이미 `settings.json`이 있으면 `backups/claude-config/`에 원본을 백업한 뒤 훅과 상태줄을 뺀 값을 병합함([Issue #304](https://github.com/yanos0218/AI/issues/304)). Claude Code를 먼저 실행한 PC가 여기에 해당함.
+    - 권한 목록과 추가 허용 폴더는 사용자 항목을 남기고 없는 것만 더함. 읽기 차단, 저장소가 정한 `env` 항목, 모델·effort·응답 언어는 저장소 값으로 맞춤. 그 밖의 사용자 값과 훅은 그대로 둠.
+    - 읽을 수 없는 파일(문법 오류 등)은 건드리지 않고, 권한 규칙이 적용되지 않았다고 알림.
 - 2단계(Git for Windows와 Python 3가 있을 때)
   - zip 안의 `tools/install.sh`로 훅 포함 전체 병합을 실행함.
   - 둘 중 없는 것이 있으면 동의를 물은 뒤 `winget`으로 설치함.

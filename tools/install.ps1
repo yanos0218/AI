@@ -1,6 +1,6 @@
 # Claude Code 설정(base/)을 Windows에 설치한다. bash·git·python이 없어도 PowerShell만으로 시작한다(Issue #247).
 #   irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
-# 1단계(PowerShell만): 최신 릴리즈 zip에서 base/를 꺼내 ~/.claude에 복사, settings.json이 없으면 훅을 뺀 값으로 생성
+# 1단계(PowerShell만): 최신 릴리즈 zip에서 base/를 꺼내 ~/.claude에 복사, settings.json은 훅을 뺀 값으로 생성하거나 병합
 # 2단계(bash·python 있을 때): zip 안의 tools/install.sh로 훅 포함 전체 병합. 없으면 동의를 받아 winget으로 설치
 # 환경변수(선택, 시험·무인 실행용)
 #   CLAUDE_CONFIG_DIR     설치 대상 폴더(기본 %USERPROFILE%\.claude)
@@ -43,6 +43,65 @@ function Install-ClaudeConfig {
   function Copy-Files($srcDir, $dstDir, $filter) {
     if (-not (Test-Path $srcDir)) { return }
     Get-ChildItem $srcDir -File -Filter $filter | ForEach-Object { Copy-OneFile $_.FullName (Join-Path $dstDir $_.Name) }
+  }
+
+  function Set-JsonProp($obj, $name, $value) {
+    # 이미 있는 키는 제자리에서 바꾼다(Add-Member -Force는 키를 맨 뒤로 옮겨 바뀐 것으로 보임)
+    if ($obj.PSObject.Properties[$name]) { $obj.PSObject.Properties[$name].Value = $value }
+    else { $obj | Add-Member -NotePropertyName $name -NotePropertyValue $value }
+  }
+
+  function Test-JsonObject($v) { return ($v -is [System.Management.Automation.PSCustomObject]) }
+
+  # 1단계용 병합. 규칙은 tools/settings_merge.py와 같고 훅과 상태줄만 뺀다. 두 곳을 함께 고친다(tests/test-install-ps1.ps1이 대조)
+  # 바뀌었으면 백업 뒤 쓰고 $true, 같으면 $false. 읽을 수 없는 모양이면 파일을 건드리지 않고 예외를 낸다
+  function Merge-Settings($path, $examplePath, $dirs) {
+    $text = [IO.File]::ReadAllText($path, $utf8)
+    if (-not $text.TrimStart().StartsWith('{')) { throw '최상위가 객체가 아님' }
+    $cur = $text | ConvertFrom-Json
+    $ex = [IO.File]::ReadAllText($examplePath, $utf8) | ConvertFrom-Json
+    $before = $cur | ConvertTo-Json -Depth 100 -Compress
+
+    if ($cur.PSObject.Properties['env'] -and -not (Test-JsonObject $cur.env)) { throw 'env가 객체가 아님' }
+    $perm = New-Object PSObject
+    if ($cur.PSObject.Properties['permissions']) {
+      if (-not (Test-JsonObject $cur.permissions)) { throw 'permissions가 객체가 아님' }
+      $perm = $cur.permissions
+      foreach ($p in $perm.PSObject.Properties) {
+        if ($p.Name -ne 'defaultMode' -and ($null -eq $p.Value -or $p.Value -is [string])) { throw "permissions.$($p.Name) 형식이 이상함" }
+      }
+    }
+
+    # 목록은 합집합(사용자 항목 먼저), 그 밖의 값은 base로 맞춘다. [object[]]는 항목 하나짜리 목록이 값으로 풀리는 것을 막는다
+    foreach ($p in $ex.permissions.PSObject.Properties) {
+      if ($p.Value -is [array]) {
+        $have = @(); if ($perm.PSObject.Properties[$p.Name]) { $have = @($perm.($p.Name)) }
+        $add = @($p.Value | Where-Object { $have -cnotcontains $_ })
+        Set-JsonProp $perm $p.Name ([object[]](@($have) + @($add)))
+      } else { Set-JsonProp $perm $p.Name $p.Value }
+    }
+    if ($ex.permissions.blockReadsOutsideWorkingDirectories -eq $true) {
+      $have = @(); if ($perm.PSObject.Properties['additionalDirectories']) { $have = @($perm.additionalDirectories) }
+      $known = @($have | ForEach-Object { "$_".Replace('\', '/').TrimEnd('/') })
+      $add = @($dirs | ForEach-Object { $_.Replace('\', '/').TrimEnd('/') } | Where-Object { $known -notcontains $_ })
+      Set-JsonProp $perm 'additionalDirectories' ([object[]](@($have) + @($add)))
+    }
+    Set-JsonProp $cur 'permissions' $perm
+
+    $envObj = New-Object PSObject
+    if ($cur.PSObject.Properties['env']) { $envObj = $cur.env }
+    foreach ($p in $ex.env.PSObject.Properties) { Set-JsonProp $envObj $p.Name $p.Value }
+    Set-JsonProp $cur 'env' $envObj
+
+    foreach ($k in @('$schema', 'model', 'effortLevel', 'modelSettings', 'language')) {
+      if ($ex.PSObject.Properties[$k]) { Set-JsonProp $cur $k $ex.$k }
+    }
+
+    if (($cur | ConvertTo-Json -Depth 100 -Compress) -ceq $before) { return $false }
+    New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
+    Copy-Item $path (Join-Path $backupRoot 'settings.json') -Force
+    [IO.File]::WriteAllText($path, ($cur | ConvertTo-Json -Depth 100), $utf8)
+    return $true
   }
 
   function Confirm-Install($what) {
@@ -200,9 +259,11 @@ function Install-ClaudeConfig {
     }
     Say '  CLAUDE.md, hooks 파일, agents, rules, claude-md-details, skills 복사 끝'
 
-    # 4. settings.json - 없을 때만 훅과 상태줄을 뺀 값으로 만든다(bash 없이 훅을 등록하면 git-guardrails가 명령을 막을 수 있음)
+    # 4. settings.json - 훅과 상태줄은 넣지 않는다(bash 없이 훅을 등록하면 git-guardrails가 명령을 막을 수 있음)
+    # 없으면 새로 만들고, 있으면 병합한다. Claude Code를 먼저 실행한 PC에는 이미 파일이 있다(Issue #304)
     $settingsPath = Join-Path $claude 'settings.json'
     $hooksOn = $false
+    $settingsFailed = $false
     if (-not (Test-Path $settingsPath)) {
       $ex = Get-Content (Join-Path $base 'settings.example.json') -Raw -Encoding UTF8 | ConvertFrom-Json
       foreach ($k in @('hooks', 'statusLine', '//')) { $ex.PSObject.Properties.Remove($k) }
@@ -211,7 +272,14 @@ function Install-ClaudeConfig {
       [IO.File]::WriteAllText($settingsPath, ($ex | ConvertTo-Json -Depth 20), $utf8)
       Say '  settings.json 생성(훅·상태줄 제외)'
     } else {
-      Say '  settings.json이 이미 있어 건드리지 않음. 훅 등록은 2단계에서 병합함'
+      try {
+        if ((Merge-Settings $settingsPath (Join-Path $base 'settings.example.json') @($claude, $source)) -eq $true) {
+          Say "  기존 settings.json에 설정을 병합함(훅·상태줄 제외). 원본 백업: $backupRoot"
+        } else { Say '  settings.json 병합: 변경 없음' }
+      } catch {
+        $settingsFailed = $true
+        Say "  settings.json 병합 실패, 파일은 건드리지 않음: $($_.Exception.Message)"
+      }
     }
 
     # 5. 버전 표시 파일 - 2단계 install.sh가 덮어쓴다
@@ -261,6 +329,11 @@ function Install-ClaudeConfig {
       }
     } else {
       Say '== 1단계만 끝남. 훅과 상태줄은 꺼져 있고 git-guardrails 보호가 없음.'
+      if ($settingsFailed) {
+        Say '   [주의] settings.json을 병합하지 못해 읽기 차단과 비밀 파일 거부 규칙도 적용되지 않음. 위 이유를 보고 파일을 고친 뒤 다시 실행함.'
+      } else {
+        Say '   읽기 차단과 비밀 파일 거부 규칙은 settings.json에 들어감.'
+      }
       $miss = @(); if (-not $bash) { $miss += 'Git for Windows' }; if (-not $py) { $miss += 'Python 3' }
       if ($miss.Count) { Say ('   아직 못 찾은 것: ' + ($miss -join ', ') + ' (방금 설치했다면 새 PowerShell 창에서 같은 명령을 다시 실행하면 찾을 수 있음)') }
       Say '   Git for Windows(https://git-scm.com/download/win)와 Python 3(https://www.python.org/downloads/, 설치 때 Add to PATH 체크)를'

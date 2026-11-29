@@ -35,10 +35,10 @@ d = json.loads(raw.decode('utf-8'))
 assert 'hooks' not in d and 'statusLine' not in d and d['permissions']['allow']
 EOF
 
-echo "== 기존 settings.json 보존"
+echo "== 기존 settings.json 병합(Issue #304)"
 echo '{"x":1}' > "${C}/settings.json"
 run >/dev/null
-[[ "$(cat "${C}/settings.json")" = '{"x":1}' ]] && ok "기존 settings.json을 바꾸지 않음" || bad "기존 settings.json이 바뀜"
+"${PY}" -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['x'] == 1 and d['permissions']['deny'] and 'hooks' not in d and 'statusLine' not in d" "${C}/settings.json" && ok "사용자 값은 남고 권한 규칙이 추가됨" || bad "병합 결과가 다름"
 
 echo "== 설치 동의했지만 winget도 직접 설치도 못 하는 환경(x64 Windows가 아님)"
 out="$(ASSUME=yes run)"
