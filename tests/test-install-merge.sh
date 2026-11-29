@@ -313,6 +313,8 @@ for lc in C POSIX xx_XX.UTF-8; do
   LC_ALL="${lc}" CLAUDE_CONFIG_DIR="${H14}" bash tools/install.sh >"${T}/out14.txt" 2>&1; rc=$?
   chk "LC_ALL=${lc}: 설치 성공"                 '[[ "${rc}" = 0 ]]'
   chk "LC_ALL=${lc}: 설정이 온전하고 병합됨"     'grep -q "Bash(x)" "${H14}/settings.json" && grep -q "statusLine" "${H14}/settings.json"'
+  LC_ALL="${lc}" CLAUDE_CONFIG_DIR="${H14}" bash tools/check-install.sh >"${T}/chk14.txt" 2>&1
+  chk "LC_ALL=${lc}: 설치 점검도 permissions 일치"  'grep -q "same     permissions" "${T}/chk14.txt"'
 done
 
 echo "== 15. 병합 결과를 쓰지 못해도 기존 settings.json은 그대로다(Issue #306, 0바이트가 되던 문제)"

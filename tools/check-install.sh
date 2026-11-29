@@ -6,6 +6,8 @@
 # Issue #123 — grep으로 걸러도 "설정 변경 이력" 섹션이 새서 컨텍스트를 불필요하게 채웠음)
 set -u
 cd "$(dirname "${0}")/.." || exit 1
+# Linux에서 LC_ALL이 C·POSIX·없는 로캘이면 파이썬 3.6이 한글 경로를 다르게 읽어 거짓 DIFF가 난다(Issue #306)
+if [[ -n "${LC_ALL:-}" && "${OSTYPE:-}" == linux* ]]; then export LC_ALL=C.UTF-8; fi
 
 QUIET=0
 if [[ "${1:-}" == "--summary" ]]; then QUIET=1; shift; fi
