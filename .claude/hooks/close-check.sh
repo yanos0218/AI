@@ -15,6 +15,8 @@ ask() {
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
 [[ -n "${PY}" ]] || ask
 [[ "${0}" == */* ]] && here="${0%/*}" || here=.
+# Linux에서 LC_ALL이 C·POSIX·없는 로캘이면 파이썬 3.6이 한글 경로에서 예외를 낸다(Issue #306)
+if [[ -n "${LC_ALL:-}" && "${OSTYPE:-}" == linux* ]]; then export LC_ALL=C.UTF-8; fi
 out="$(printf '%s' "${input}" | PYTHONIOENCODING=utf-8 "${PY}" "${here}/close_check.py")" || ask
 printf '%s' "${out}"
 exit 0

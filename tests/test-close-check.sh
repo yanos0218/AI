@@ -8,6 +8,8 @@ root="$(pwd)"
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
 T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT
 export CLAUDE_CONFIG_DIR="${T}/home"; mkdir -p "${CLAUDE_CONFIG_DIR}"
+# Windows(Git Bash)에서 파이썬이 읽을 수 있는 경로로 바꾼다
+winpath() { if hash cygpath 2>/dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
 # 이슈 번호별 상태와 마지막 댓글. 99번은 조회 실패
 cat > "${T}/fake_gh.py" <<'PY'
@@ -103,6 +105,14 @@ if [[ "${out}" == *'#3 화면 표시 → 한계. 화면을 볼 수 없음'* && "
 expect ask 'gh issue close 99'                               '조회 실패'
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"gh issue close' | bash "${root}/.claude/hooks/close-check.sh" 2>/dev/null)"
 if [[ "${out}" == *'"ask"'* ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo '  FAIL 깨진 입력이면 확인'; fi
+
+echo "== LC_ALL이 C여도 한글 폴더에서 판정(Issue #306)"
+mkdir -p "${T}/한글"
+for lc in C POSIX xx_XX.UTF-8; do
+  out="$(printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":"gh issue close 1"}}' "$(winpath "${T}/한글")" \
+    | env LC_ALL="${lc}" CLAUDE_PROJECT_DIR="$(winpath "${T}/한글")" bash "${root}/.claude/hooks/close-check.sh" 2>/dev/null)"
+  if [[ -z "${out}" ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo "  FAIL LC_ALL=${lc} 한글 폴더 통과 ${out}"; fi
+done
 
 echo "통과 ${pass} / 실패 ${fail}"
 [[ "${fail}" -eq 0 ]]

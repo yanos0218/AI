@@ -9,6 +9,8 @@
 #   이 도구가 만든 백업(.bak.<14자리>, backups/claude-config/<14자리>)은 종류별 최근 3개만 남기고 자동 정리(직접 만든 이름은 그대로, Issue #196).
 set -u
 cd "$(dirname "${0}")/.." || exit 1
+# Linux에서 LC_ALL이 C·POSIX·없는 로캘이면 파이썬 3.6이 한글 경로를 설정에 쓰지 못한다(Issue #306)
+if [[ -n "${LC_ALL:-}" && "${OSTYPE:-}" == linux* ]]; then export LC_ALL=C.UTF-8; fi
 CLAUDE_HOME="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}"
 # python3·python 중 실제로 실행되는 것을 고른다(Windows 스토어 별칭은 이름은 있어도 실행하면 실패, Issue #250)
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done

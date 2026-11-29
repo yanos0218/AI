@@ -185,6 +185,24 @@ def utf8_stdio():
                                                 line_buffering=stream.line_buffering))
 
 
+def replace_file(path, data):
+    """같은 폴더의 임시 파일에 다 쓴 뒤 바꿔치기해, 도중에 실패해도 기존 파일이 비거나 잘리지 않게 한다(Issue #306).
+
+    링크는 가리키는 원본을 바꾸고, 기존 파일의 권한은 유지한다.
+    """
+    target = os.path.realpath(path)
+    tmp = '%s.tmp.%d' % (target, os.getpid())
+    try:
+        with io.open(tmp, 'wb') as f:
+            if os.path.exists(target):
+                shutil.copymode(target, tmp)  # 내용을 쓰기 전에 권한부터 맞춤
+            f.write(data)
+        os.replace(tmp, target)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
 def main(argv):
     utf8_stdio()
     if len(argv) < 4 or argv[1] not in ('install', 'check'):
@@ -216,12 +234,12 @@ def main(argv):
     if dry:
         print('  (dry) settings.json 병합: ' + ', '.join(changed) + ' 갱신')
         return 0
+    data = (json.dumps(new, ensure_ascii=False, indent=2) + '\n').encode('utf-8')  # 쓸 수 없는 글자는 파일을 건드리기 전에 실패
     if exists:
         bak = '%s.bak.%s' % (dst, time.strftime('%Y%m%d%H%M%S'))
         shutil.copy2(dst, bak)
         print('  settings.json 백업: ' + bak)
-    with io.open(dst, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(new, ensure_ascii=False, indent=2) + '\n')
+    replace_file(dst, data)
     print('  settings.json 병합: ' + ', '.join(changed) + ' 갱신')
     return 0
 

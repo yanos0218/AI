@@ -306,6 +306,38 @@ out="$(PATH="${T}/vs13/bin:${PATH}" env -u WSL_DISTRO_NAME HOME="${T}/h13" CODE_
 chk "CRLF 목록: 종료 코드 0"                   '[[ "${rc}" = 0 ]]'
 chk "CRLF 목록: 확장 ID 2개가 CR 없이 전달됨"   '[[ "$(tr "\n" " " < "${T}/log13")" = "[usernamehw.errorlens] [redhat.vscode-yaml] " ]]'
 
+echo "== 14. LC_ALL이 C·POSIX·없는 로캘이어도 한글 설정 폴더에 설치한다(Issue #306, Linux의 파이썬 3.6에서만 수정 전 실패)"
+for lc in C POSIX xx_XX.UTF-8; do
+  H14="${T}/한글-${lc}"; mkdir -p "${H14}"
+  echo '{"permissions":{"allow":["Bash(x)"]}}' > "${H14}/settings.json"
+  LC_ALL="${lc}" CLAUDE_CONFIG_DIR="${H14}" bash tools/install.sh >"${T}/out14.txt" 2>&1; rc=$?
+  chk "LC_ALL=${lc}: 설치 성공"                 '[[ "${rc}" = 0 ]]'
+  chk "LC_ALL=${lc}: 설정이 온전하고 병합됨"     'grep -q "Bash(x)" "${H14}/settings.json" && grep -q "statusLine" "${H14}/settings.json"'
+done
+
+echo "== 15. 병합 결과를 쓰지 못해도 기존 settings.json은 그대로다(Issue #306, 0바이트가 되던 문제)"
+H15="${T}/home15"; mkdir -p "${H15}"
+echo '{"permissions":{"allow":["Bash(x)"]}}' > "${H15}/settings.json"
+cp "${H15}/settings.json" "${T}/keep15.json"
+printf '%s\n' '{"env":{"X":"\ud800"}}' > "${T}/unwritable.json"   # UTF-8로 쓸 수 없는 글자
+"${PY}" tools/settings_merge.py install "${H15}/settings.json" "${T}/unwritable.json" >"${T}/out15.txt" 2>&1; rc=$?
+chk "종료 코드가 실패"                       '[[ "${rc}" != 0 ]]'
+chk "기존 파일 그대로"                       'cmp -s "${T}/keep15.json" "${H15}/settings.json"'
+chk "임시 파일이 남지 않음"                   '[[ -z "$(find "${H15}" -name "*.tmp.*")" ]]'
+
+echo "== 16. 링크로 연결한 settings.json은 링크를 유지하고 원본을 고친다"
+H16="${T}/home16"; mkdir -p "${H16}" "${T}/real16"
+echo '{}' > "${T}/real16/settings.json"; chmod 600 "${T}/real16/settings.json"
+ln -s "${T}/real16/settings.json" "${H16}/settings.json" 2>/dev/null
+if [[ -L "${H16}/settings.json" ]]; then
+  "${PY}" tools/settings_merge.py install "${H16}/settings.json" base/settings.example.json >"${T}/out16.txt" 2>&1; rc=$?
+  chk "링크 유지, 종료 코드 0"                '[[ "${rc}" = 0 && -L "${H16}/settings.json" ]]'
+  chk "원본에 병합됨"                        'grep -q statusLine "${T}/real16/settings.json"'
+  chk "원본의 권한(600) 유지"                 '[[ "$(ls -l "${T}/real16/settings.json" | cut -c1-10)" = "-rw-------" ]]'
+else
+  echo "  건너뜀  이 환경은 심볼릭 링크를 만들지 못함"
+fi
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"
