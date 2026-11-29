@@ -19,7 +19,7 @@ pass=0; fail=0
 run() { # $1=기대 종료 코드 $2=설명 $3=훅(pre|post) $4=도구 이름 $5=명령 또는 파일 JSON 조각
   local want="${1}" name="${2}" hook="${3}" tool="${4}" payload="${5}" got
   local script="${here}/format-guard.sh"; [[ "${hook}" == post ]] && script="${here}/md-format-check.sh"
-  got="$(PAYLOAD="${payload}" TOOL="${tool}" CWD="${RUN_CWD:-${tmp}}" HOOK="${hook}" "${PY}" - <<'PY' | bash "${script}" 2>/dev/null; echo "${PIPESTATUS[1]}"
+  got="$(PAYLOAD="${payload}" TOOL="${tool}" CWD="${RUN_CWD:-${tmp}}" HOOK="${hook}" "${PY}" - <<'PY' | env ${HOOK_LC:+"LC_ALL=${HOOK_LC}"} bash "${script}" 2>/dev/null; echo "${PIPESTATUS[1]}"
 import json, os
 p = os.environ['PAYLOAD']
 ti = json.loads(p) if os.environ['HOOK'] == 'post' else {'command': p}
@@ -100,6 +100,12 @@ run 0 'git -c 키=값 status는 대상 아님' pre Bash "git -c user.name=a stat
 run 0 'git 옵션 낀 commit 글이 heredoc 데이터 안에 있으면 통과' pre Bash "$(printf '%s\n' "python - <<'EOF'" "print('git -c a=b commit -m x -m \"${BADBODY}\"')" 'EOF')"
 mkdir -p "${tmp}/off/.claude"&& : > "${tmp}/off/.claude/no-eumseum-check"
 RUN_CWD="${tmp}/off" run 0 '.claude/no-eumseum-check가 있으면 문장형 검사 끔' post Write "{\"file_path\": \"${tmp}/off/x.md\", \"content\": \"이 문단은 문장형으로 끝난다.\\n\"}"
+# Issue #306: LC_ALL이 C·POSIX·없는 로캘이어도 한글 작업 폴더에서 검사한다(Linux의 파이썬 3.6에서만 수정 전 실패)
+mkdir -p "${tmp}/한글"
+for lc in C POSIX xx_XX.UTF-8; do
+  HOOK_LC="${lc}" RUN_CWD="${tmp}/한글" run 2 "LC_ALL=${lc} 한글 폴더 .md 위반" post Write "{\"file_path\": \"${D}/x.md\", \"content\": \"- 설정을 고친다\\n\"}"
+  HOOK_LC="${lc}" RUN_CWD="${tmp}/한글" run 2 "LC_ALL=${lc} 한글 폴더 커밋 본문 위반" pre Bash "git commit -m \"feat: x\" -m \"${BADBODY}\""
+done
 
 echo "통과 ${pass} / 실패 ${fail}"
 [[ -f "${CLAUDE_CONFIG_DIR}/format-guard.log" ]] && { echo "통과 기록:"; cut -f2 "${CLAUDE_CONFIG_DIR}/format-guard.log"; }

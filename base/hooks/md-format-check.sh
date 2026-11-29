@@ -22,4 +22,6 @@ if [[ -z "${PY}" ]]; then
   exit 0
 fi
 [[ "${0}" == */* ]] && here="${0%/*}" || here=.
+# Linux에서 LC_ALL이 C·POSIX·없는 로캘이면 파이썬 3.6이 경로를 ASCII로만 다뤄 한글 경로에서 검사가 빠진다(Issue #306)
+if [[ -n "${LC_ALL:-}" && "${OSTYPE:-}" == linux* ]]; then export LC_ALL=C.UTF-8; fi
 printf '%s' "${input}" | PYTHONIOENCODING=utf-8 "${PY}" "${here}/format_check.py" post

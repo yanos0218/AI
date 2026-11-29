@@ -28,6 +28,9 @@
 
 ### Fixed
 
+- Linux에서 `LC_ALL`이 `C`·`POSIX`·없는 로캘이면 한글 경로의 형식 검사와 문서 낡음 알림이 빠지던 문제 수정([Issue #306](https://github.com/yanos0218/AI/issues/306))
+  - `format-guard`·`md-format-check`·`doc-drift-check`가 Linux에서 `LC_ALL`이 지정돼 있으면 `C.UTF-8`로 바꿔 파이썬을 부름
+- `config-changelog` 훅이 `/root/.claude/` 설정의 절대 경로 변경을 기록하지 않던 문제 수정([Issue #307](https://github.com/yanos0218/AI/issues/307))
 - Windows에서 `python`이 실행되지 않는 스토어 별칭이면 훅이 그것을 골라 형식 검사가 빠지고 `verifier` 차단이 과해지던 문제 수정([Issue #303](https://github.com/yanos0218/AI/issues/303))
   - 파이썬을 쓰는 훅 10개가 `WindowsApps` 경로의 후보는 실행해 확인하고, 안 되면 `python3`로 넘어감
 - 실행되는 Python이 하나도 없으면 형식 검사 훅이 알림 없이 빠지던 문제 수정([Issue #305](https://github.com/yanos0218/AI/issues/305))

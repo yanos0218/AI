@@ -25,7 +25,7 @@ mk() { # 새 저장소를 만들고 R에 경로를 둔다
 put() { mkdir -p "$(dirname "${R}/$1")"; printf '%s\n' "$2" > "${R}/$1"; }
 base() { git -C "${R}" add -A; git -C "${R}" commit -q -m base; }
 run() { # $1=명령(큰따옴표 없음) $2=cwd(기본 R)
-  printf '{"tool_input":{"command":"%s"},"cwd":"%s"}' "$1" "$(winpath "${2:-${R}}")" | bash "${HOOK}"
+  printf '{"tool_input":{"command":"%s"},"cwd":"%s"}' "$1" "$(winpath "${2:-${R}}")" | env ${HOOK_LC:+"LC_ALL=${HOOK_LC}"} bash "${HOOK}"
 }
 isjson() { printf '%s' "$1" | "${PY}" -c 'import json,sys; d=json.load(sys.stdin); assert d["hookSpecificOutput"]["additionalContext"] and d["systemMessage"]'; }
 
@@ -138,7 +138,19 @@ quiet "따옴표 안의 cd 글자는 무시: 작업 폴더 기준 경고 없음"
 out="$(HOME="${R}" run 'cd ~ && git commit -m x' "${T}/other")"
 chk "cd ~: 홈 폴더 기준 경고"                          'grep -q "docs/i.md:1" <<<"${out}"'
 
-echo "== 7. 오류는 조용히 통과"
+echo "== 7. LC_ALL이 C여도 한글 경로 검사(Issue #306)"
+for lc in C POSIX xx_XX.UTF-8; do
+  n=$((n + 1)); R="${T}/한글${n}"; mkdir -p "${R}"; git -C "${R}" init -q
+  git -C "${R}" config user.email t@t; git -C "${R}" config user.name t; git -C "${R}" config core.autocrlf false
+  put tools/old9.sh x; put README.md '`tools/old9.sh`'; base; git -C "${R}" rm -q tools/old9.sh
+  out="$(HOOK_LC="${lc}" run 'git commit -m x')"
+  chk "LC_ALL=${lc} 한글 폴더: 경고"      'grep -q "README.md:1" <<<"${out}"'
+  mk; put tools/old10.sh x; put 안내.md '`tools/old10.sh`'; base; git -C "${R}" rm -q tools/old10.sh
+  out="$(HOOK_LC="${lc}" run 'git commit -m x')"
+  chk "LC_ALL=${lc} 한글 문서 이름: 경고"  'grep -q "tools/old10.sh" <<<"${out}"'
+done
+
+echo "== 8. 오류는 조용히 통과"
 out="$(printf 'git commit not json' | bash "${HOOK}")"; rc=$?
 chk "깨진 입력: 출력 없음, 종료 코드 0"             '[[ -z "${out}" && "${rc}" = 0 ]]'
 chk "오류는 hook-errors.log에만 남김"              'grep -q doc-drift-check "${CLAUDE_CONFIG_DIR}/hook-errors.log"'

@@ -115,6 +115,12 @@ cl skip Bash 'bash tools/install.sh 2>&1 | tail -4; diff base/x ~/.claude/CLAUDE
 cl skip Bash 'sed -n 1,5p ~/.claude/settings.json' '설정 읽기'
 cl skip Bash 'cat ~/.claude/CLAUDE.md; echo done > /tmp/x' '읽기와 무관한 쓰기가 다른 조각'
 cl skip Bash 'git commit -m "cp 설명 ~/.claude/settings.json"' '따옴표 안 글'
+# root 계정의 홈은 /home 아래가 아니다(Issue #307)
+cl log  Bash 'echo x > /root/.claude/CLAUDE.md' 'root 홈의 설정에 리디렉션'
+cl log  Bash 'cp x "/root/.claude/settings.json"' 'root 홈의 설정에 복사'
+cl log  Write '/root/.claude/rules/a.md' 'root 홈의 규칙 파일 쓰기'
+cl skip Bash 'echo x > /root/work/.claude/settings.json' 'root 아래 저장소의 설정은 대상 아님'
+cl skip Bash 'echo x > /srv/root/.claude/CLAUDE.md' '다른 폴더 안의 root 이름'
 
 # compact-snapshot: 출력 인코딩이 ASCII여도 테스트 결과 절이 빠지지 않는다(파이썬 3.6에는 reconfigure가 없어 조용히 죽었음, Issue #202)
 printf '%s\n' \

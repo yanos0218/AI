@@ -7,7 +7,8 @@ import re
 
 import hooklib as h
 
-PROTECTED = re.compile(r'(~|\$\{?HOME\}?|Users[/\\][^/\\ "]+|home[/\\][^/\\ "]+)[/\\]\.claude[/\\](CLAUDE\.md|settings[^/\\ "]*\.json|rules[/\\]|hooks[/\\])')
+# /root는 root 계정의 홈(Issue #307). 앞에 다른 경로 글자가 붙은 /srv/root 같은 폴더는 홈이 아니다
+PROTECTED = re.compile(r'(~|\$\{?HOME\}?|(?<![\w.~-])/root|Users[/\\][^/\\ "]+|home[/\\][^/\\ "]+)[/\\]\.claude[/\\](CLAUDE\.md|settings[^/\\ "]*\.json|rules[/\\]|hooks[/\\])')
 # 명령을 ; && || | 줄바꿈으로 나눈 조각 단위로 본다. 보호 경로가 쓰기 명령과 같은 조각에, 그 뒤에 있을 때만 기록(Issue #173).
 # 예전에는 둘이 명령 어디에든 따로 있기만 해도 기록해 128행 중 실제 설정 변경이 0건이었다
 SEP = re.compile(r'\n|;|&&|\|\||\|')
