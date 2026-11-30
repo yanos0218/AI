@@ -3,7 +3,15 @@
   python3 tools/eng-scan.py [--examples N]
 기준: 코드·링크를 뺀 뒤 한글×3 < 알파벳이고 알파벳 15자 이상이면 영어 우세. 서브에이전트 블록과 10MB 넘는 기록은 뺀다.
 """
-import argparse, collections, glob, json, os, re
+import argparse, collections, glob, io, json, os, re, sys
+
+# 로캘이 C·cp949 등이어도 한글 출력에서 죽지 않게 UTF-8로 고정한다. 파이썬 3.6에는 reconfigure가 없어 래퍼로 바꾼다(Issue #306·#292)
+for _name in ('stdout', 'stderr'):
+    _stream = getattr(sys, _name)
+    try:
+        _stream.reconfigure(encoding='utf-8')
+    except AttributeError:
+        setattr(sys, _name, io.TextIOWrapper(_stream.buffer, encoding='utf-8', errors=_stream.errors, line_buffering=True))
 
 HANGUL = re.compile('[가-힣]')
 # 파일 줄 번호 토큰(doc03.md:11:2)은 영어 문장이 아니라 도구 출력이라 뺀다(Issue #266)

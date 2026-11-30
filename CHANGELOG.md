@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `tools/eng-scan.py`가 `LC_ALL=C` 등 한글을 지원하지 않는 출력 설정에서 `UnicodeEncodeError`로 끝나던 문제를 고침([Issue #292](https://github.com/yanos0218/AI/issues/292))
+
 ## [0.18.6] - 2026-11-30
 
 ### Added
