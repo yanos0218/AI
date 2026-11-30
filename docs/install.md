@@ -161,6 +161,29 @@ chmod 644 "$f" && cat "$f"'
 - 근거 문서
   - [mod 관리](https://code.claude.com/docs/en/plugins/mods/admin), [관리 설정](https://code.claude.com/docs/en/managed-settings)
 
+### claude.ai 스킬 동기화 끄기 (선택, 기기별)
+
+claude.ai 계정의 스킬이 Claude Code로 내려오는 것을 끔. 배포 원본(`base/`)에는 넣지 않고 필요한 기기의 설정만 바꿈.
+
+- 적용한 기기
+  - Mac mini(2026-11-30)
+- 설정
+  - `~/.claude/settings.json`에 `"syncClaudeAiSkills": false`
+- 이유(2026-11-30 Mac, 2.1.332, `claude -p "/context"`)
+  - 스킬 목록이 7.2k에서 3.7k 토큰으로 줄었음
+  - 동기화 스킬 중 `dev-release`·`dev-workflow`·`repo-setup`은 이 저장소 원본보다 옛 내용이면서 설치본과 이름이 겹쳤음
+  - 이 기기의 Claude Code 대화 기록(2026-10-31 이후)에서 동기화 스킬 사용 0회
+- 끄면 없어지는 것
+  - `docx`·`xlsx`·`pptx`·`pdf`·`docs` 등 claude.ai에서 내려오던 스킬 전부
+  - claude.ai 웹의 스킬은 그대로임
+- 적용 확인
+  - 새 세션에서 동기화 스킬 0개, 받아 둔 폴더 16개는 `~/.claude/skills/.trash/`로 이동
+  - VS Code 대화형 세션의 목록은 미확인
+- 되돌리기
+  - 그 줄을 지우거나 `true`로 바꾸면 다시 동기화함
+- 근거 문서
+  - [스킬](https://code.claude.com/docs/en/skills)의 claude.ai 동기화 절
+
 ### Rocky/AlmaLinux 등 RHEL 계열 최소 설치본
 
 - 버전마다 기본 포함 도구가 다름
