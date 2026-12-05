@@ -153,11 +153,27 @@ chmod 644 "$f" && cat "$f"'
     - VS Code 대화형 세션(`auto`, Claude가 세션 중에 쓴 mod)
 - 되돌리기
   - `sudo rm "/Library/Application Support/ClaudeCode/managed-settings.json"`
+- 적용(Windows, 관리자 권한 PowerShell 7에서 실행)
+  - 파일이 이미 있으면 아무것도 바꾸지 않고 멈춤
+
+```powershell
+$f = 'C:\Program Files\ClaudeCode\managed-settings.json'
+if (Test-Path $f) { "이미 있음: $f" } else {
+  New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null
+  Set-Content -LiteralPath $f -Encoding utf8NoBOM -Value '{"pluginConfigs":{"cc-plugin-sec-default@builtin":{"options":{"allowManagedModsOnly":true}}}}'
+  Get-Content $f
+}
+```
+
+- Windows 확인(2026-12-05, `claude -p "/cost"` , `--plugin-dir` , 훅 1개짜리 시험용 mod)
+  - 적용 전 2.1.332에서는 `admitted`
+  - 적용 후 2.1.332 CLI와 2.1.337 VS Code 확장의 실행 파일에서 모두 `hooks module left out`
+  - VS Code 대화형 세션의 적용은 미검증
+- Windows 되돌리기(관리자 권한)
+  - `Remove-Item 'C:\Program Files\ClaudeCode\managed-settings.json'`
 - 다른 운영체제의 파일 위치(공식 문서 기준, 적용은 미검증)
   - Linux·WSL
     - `/etc/claude-code/managed-settings.json`
-  - Windows
-    - `C:\Program Files\ClaudeCode\managed-settings.json`
 - 근거 문서
   - [mod 관리](https://code.claude.com/docs/en/plugins/mods/admin), [관리 설정](https://code.claude.com/docs/en/managed-settings)
 
