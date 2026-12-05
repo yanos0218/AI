@@ -224,7 +224,9 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 1. `bash tools/pack.sh` → `dist/<스킬이름>.zip` 생성
 2. Claude.ai **Customize → Skills → + → Upload a skill**에서 zip 업로드
-3. 공통 지침은 프로젝트(Project)의 **Project instructions**에 `base/claude-md/CLAUDE.md` 내용을 붙여넣어 대체
+3. 공통 지침은 프로젝트(Project)의 **Project instructions**에 `dist/claude-md-web.md` 내용을 붙여넣어 대체
+   - `base/claude-md/CLAUDE.md`를 그대로 붙이면 안 됨. 웹에는 `~/.claude/claude-md-details/`가 없어 조사·서브에이전트 규칙이 빠짐(2026-12-05 웹 시험으로 확인, [Issue #243](https://github.com/yanos0218/AI/issues/243)).
+   - 합본은 `pack.sh`가 전역 지침 뒤에 분리 파일을 부록으로 붙여 만든 것이고, Release에도 첨부됨.
 
 ## VS Code
 

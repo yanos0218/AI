@@ -26,5 +26,5 @@
      - 승격은 `[Unreleased]`에 쌓이는 것으로 끝남.
    - 2026-09-08~09에 승격 하나마다 컷을 해 하루 만에 v0.1.0→v0.4.0이 됐음. 이 줄이 그 재발 방지임.
      - 등급은 규칙대로였지만 빈도가 규칙("모이면 컷")에 어긋났고, 그 사이 Mac·Linux·웹에는 하나도 설치되지 않아 번호만 앞서갔음.
-3. 컷 = CHANGELOG 확정 → `chore(release): vX.Y.Z` 커밋 → (사용자 확인) 태그·push → `bash tools/pack.sh` → `gh issue list --state all --limit 500 --json number,title,state,labels,body,createdAt,closedAt > dist/issues-backup.json`(`--limit` 없으면 기본값 30개만 백업됨, 2026-09-13 확인) → `gh release create`에 `dist/*.zip`과 `dist/issues-backup.json` 첨부([Issue #11](https://github.com/yanos0218/AI/issues/11), 2026-09-12 — Issues 내용은 git 클론에 안 딸려오므로, 웹 업로드용으로 이미 내려받는 zip에 백업을 얹음).
+3. 컷 = CHANGELOG 확정 → `chore(release): vX.Y.Z` 커밋 → (사용자 확인) 태그·push → `bash tools/pack.sh` → `gh issue list --state all --limit 500 --json number,title,state,labels,body,createdAt,closedAt > dist/issues-backup.json`(`--limit` 없으면 기본값 30개만 백업됨, 2026-09-13 확인) → `gh release create`에 `dist/*.zip`과 `dist/claude-md-web.md`, `dist/issues-backup.json` 첨부([Issue #11](https://github.com/yanos0218/AI/issues/11), 2026-09-12 — Issues 내용은 git 클론에 안 딸려오므로, 웹 업로드용으로 이미 내려받는 zip에 백업을 얹음).
 4. Release의 zip이 웹(Claude.ai) 업로드용 산출물임. 웹에 올린 버전을 `docs/PROGRESS.md` §0 배포 열에 적음.

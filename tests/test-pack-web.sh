@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# 웹용 합본(dist/claude-md-web.md) 시험(Issue #243). 웹에는 ~/.claude/claude-md-details/ 가 없어서
+# 본문이 그 경로를 읽으라고 하면 분리 파일의 규칙이 빠진다. pack.sh가 부록으로 합치는지 확인한다.
+#   bash tests/test-pack-web.sh
+# 저장소 사본을 임시 폴더에 만들어 거기서 pack.sh를 돌린다(실제 dist/는 건드리지 않는다).
+set -u
+cd "$(dirname "${0}")/.." || exit 1
+repo="$(pwd)"
+tmp="$(mktemp -d)"; trap 'rm -rf "${tmp}"' EXIT
+pass=0; fail=0
+HOME_TILDE='~'   # 따옴표 안의 물결표를 그대로 찾기 위해 변수로 둠(shellcheck SC2088)
+ok() { pass=$((pass + 1)); }
+ng() { fail=$((fail + 1)); echo "실패: ${1}"; }
+
+mkcopy() {   # $1 = 대상 폴더
+  mkdir -p "${1}/tools"
+  cp -R "${repo}/base" "${1}/base"
+  cp "${repo}/tools/pack.sh" "${1}/tools/pack.sh"
+}
+
+# 1) 정상 사본: 합본이 만들어지고 내용이 맞는다
+mkcopy "${tmp}/a"
+out="$(bash "${tmp}/a/tools/pack.sh" 2>&1)"; rc=$?
+web="${tmp}/a/dist/claude-md-web.md"
+[[ "${rc}" == 0 && -f "${web}" ]] && ok || { ng "합본 생성 실패(종료 ${rc})"; echo "${out}"; }
+if [[ -f "${web}" ]]; then
+  main_n="$(wc -l < "${repo}/base/claude-md/CLAUDE.md" | tr -d ' ')"
+  head -n "${main_n}" "${web}" | grep -qF '이 문서 끝의 부록 `subagents.md`를 읽고' && ok || ng "subagents 안내가 부록으로 안 바뀜"
+  head -n "${main_n}" "${web}" | grep -qF '이 문서 끝의 부록 `research.md`를 읽고' && ok || ng "research 안내가 부록으로 안 바뀜"
+  grep -qF "${HOME_TILDE}/.claude/claude-md-details" "${web}" && ng "웹에 없는 경로 안내가 남음" || ok
+  grep -qF '소규모' "${web}" && ok || ng "research.md 규칙(소규모 표시)이 부록에 없음"
+  grep -qF '겹치지 않는 파일 집합' "${web}" && ok || ng "subagents.md 규칙이 부록에 없음"
+  # 줄 수: 본문 + 부록 머리(6줄) + 분리 파일마다 (빈 줄 + ### 줄 + 빈 줄 + 제목 뺀 본문)
+  want="${main_n}"; want=$((want + 6))
+  for f in "${repo}"/base/claude-md-details/*.md; do want=$((want + 3 + $(wc -l < "${f}" | tr -d ' ') - 1)); done
+  got="$(wc -l < "${web}" | tr -d ' ')"
+  [[ "${got}" == "${want}" ]] && ok || ng "합본 줄 수 ${got}, 기대 ${want}"
+  # 원본은 그대로
+  cmp -s "${repo}/base/claude-md/CLAUDE.md" "${tmp}/a/base/claude-md/CLAUDE.md" && ok || ng "원본 CLAUDE.md가 바뀜"
+fi
+
+# 2) 치환 대상이 사라진 사본: 조용히 넘어가지 않고 실패한다
+mkcopy "${tmp}/b"
+grep -v 'subagents.md' "${tmp}/b/base/claude-md/CLAUDE.md" > "${tmp}/b/x.md" && mv "${tmp}/b/x.md" "${tmp}/b/base/claude-md/CLAUDE.md"
+out="$(bash "${tmp}/b/tools/pack.sh" 2>&1)"; rc=$?
+[[ "${rc}" != 0 && "${out}" == *"치환 대상이 0곳"* ]] && ok || ng "치환 대상 0곳인데 실패하지 않음(종료 ${rc})"
+
+# 3) 치환 대상이 둘인 사본: 실패한다
+mkcopy "${tmp}/c"
+printf -- '- 중복 `~/.claude/claude-md-details/research.md`를 읽고 따른다\n' >> "${tmp}/c/base/claude-md/CLAUDE.md"
+out="$(bash "${tmp}/c/tools/pack.sh" 2>&1)"; rc=$?
+[[ "${rc}" != 0 && "${out}" == *"치환 대상이 2곳"* ]] && ok || ng "치환 대상 2곳인데 실패하지 않음(종료 ${rc})"
+
+echo "통과 ${pass}, 실패 ${fail}"
+[[ "${fail}" == 0 ]]

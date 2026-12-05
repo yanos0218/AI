@@ -2,6 +2,8 @@
 # base/skills/* 폴더를 dist/<이름>.zip 으로 압축한다 (Claude.ai Customize → Skills 업로드용).
 # 이름이 _로 시작하는 폴더(예: _template), 숨김 파일, 파이썬 캐시(__pycache__, Issue #160)는 제외한다.
 # zip 명령이 없는 환경(Windows Git Bash)에서는 python zipfile로 같은 규칙을 적용한다(C-29).
+# 웹 Project instructions용 합본 dist/claude-md-web.md도 만든다(Issue #243): 전역 지침 뒤에 claude-md-details/*.md를
+# 부록으로 붙이고, 본문의 "~/.claude/claude-md-details/..." 안내를 부록 안내로 바꾼다(웹에는 그 경로가 없음).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,3 +33,29 @@ PY
   fi
   echo "packed: ${zip_path}"
 done
+
+# ---- 웹용 합본 (Issue #243) ----
+MD_FILE="${ROOT_DIR}/base/claude-md/CLAUDE.md"
+DETAILS_DIR="${ROOT_DIR}/base/claude-md-details"
+WEB_MD="${DIST_DIR}/claude-md-web.md"
+tmp_md="$(mktemp)"; trap 'rm -f "${tmp_md}"' EXIT
+cp "${MD_FILE}" "${tmp_md}"
+# 안내 문구를 정확히 한 곳씩만 바꾼다. 지침 문구가 바뀌어 맞는 곳이 없거나 둘 이상이면 조용히 깨지지 않게 실패시킨다.
+swap_once() {
+  local old="$1" new="$2" n
+  n="$(grep -cF -- "${old}" "${tmp_md}" || true)"
+  if [[ "${n}" != "1" ]]; then echo "실패: 웹용 합본 치환 대상이 ${n}곳(1곳이어야 함): ${old}" >&2; exit 1; fi
+  awk -v old="${old}" -v new="${new}" '{ i = index($0, old); if (i) { $0 = substr($0, 1, i - 1) new substr($0, i + length(old)) } print }' "${tmp_md}" > "${tmp_md}.new"
+  mv "${tmp_md}.new" "${tmp_md}"
+}
+swap_once '`~/.claude/claude-md-details/subagents.md`를 읽고' '이 문서 끝의 부록 `subagents.md`를 읽고'
+swap_once '`~/.claude/claude-md-details/research.md`를 읽고' '이 문서 끝의 부록 `research.md`를 읽고'
+{
+  cat "${tmp_md}"
+  printf '\n---\n\n## 부록 (웹용: 분리 파일 내용)\n\n본문이 읽으라고 한 세부 규칙. 이 저장소의 `claude-md-details/`와 같은 내용.\n'
+  for f in "${DETAILS_DIR}"/*.md; do
+    printf '\n### %s\n\n' "$(basename "${f}")"
+    tail -n +2 "${f}"   # 첫 줄은 제목(# ...)이라 부록 제목으로 대신함
+  done
+} > "${WEB_MD}"
+echo "packed: ${WEB_MD}"
