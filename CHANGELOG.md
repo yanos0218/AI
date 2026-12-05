@@ -11,6 +11,10 @@
 
 - `tools/pack.sh`가 웹 Project instructions용 합본 `dist/claude-md-web.md`를 만듦. 전역 지침 뒤에 `claude-md-details/` 내용을 부록으로 붙이고 본문의 `~/.claude/...` 안내를 부록 안내로 바꿈. 시험 `tests/test-pack-web.sh`를 CI에 추가([Issue #243](https://github.com/yanos0218/AI/issues/243))
 
+### Changed
+
+- 웹용 합본 `dist/claude-md-web.md`의 첫 제목 뒤에 조사 규칙 요약(스타 수·소규모 표시, 확인 표시, 찾아본 범위)을 앞세움. 웹이 부록 끝의 규칙을 놓치는 일이 반복돼서이며 효과는 웹 재시험 전까지 미검증([Issue #310](https://github.com/yanos0218/AI/issues/310))
+
 ### Fixed
 
 - `tools/eng-scan.py`가 `LC_ALL=C` 등 한글을 지원하지 않는 출력 설정에서 `UnicodeEncodeError`로 끝나던 문제를 고침([Issue #292](https://github.com/yanos0218/AI/issues/292))

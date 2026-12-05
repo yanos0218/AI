@@ -25,13 +25,26 @@ web="${tmp}/a/dist/claude-md-web.md"
 [[ "${rc}" == 0 && -f "${web}" ]] && ok || { ng "합본 생성 실패(종료 ${rc})"; echo "${out}"; }
 if [[ -f "${web}" ]]; then
   main_n="$(wc -l < "${repo}/base/claude-md/CLAUDE.md" | tr -d ' ')"
-  head -n "${main_n}" "${web}" | grep -qF '이 문서 끝의 부록 `subagents.md`를 읽고' && ok || ng "subagents 안내가 부록으로 안 바뀜"
-  head -n "${main_n}" "${web}" | grep -qF '이 문서 끝의 부록 `research.md`를 읽고' && ok || ng "research 안내가 부록으로 안 바뀜"
+  app_ln="$(grep -nF '## 부록 (웹용' "${web}" | head -1 | cut -d: -f1)"
+  pre_ln="$(grep -nF '## 조사 요청이면 먼저' "${web}" | head -1 | cut -d: -f1)"
+  sec1_ln="$(grep -nF '## 1. 언어' "${web}" | head -1 | cut -d: -f1)"
+  [[ -n "${app_ln}" && -n "${pre_ln}" && -n "${sec1_ln}" ]] && ok || ng "부록·요약·1절 제목을 못 찾음"
+  # 안내 치환은 부록보다 앞(본문)에서만 일어난다
+  head -n "${app_ln:-1}" "${web}" | grep -qF '이 문서 끝의 부록 `subagents.md`를 읽고' && ok || ng "subagents 안내가 부록으로 안 바뀜"
+  head -n "${app_ln:-1}" "${web}" | grep -qF '이 문서 끝의 부록 `research.md`를 읽고' && ok || ng "research 안내가 부록으로 안 바뀜"
   grep -qF "${HOME_TILDE}/.claude/claude-md-details" "${web}" && ng "웹에 없는 경로 안내가 남음" || ok
   grep -qF '소규모' "${web}" && ok || ng "research.md 규칙(소규모 표시)이 부록에 없음"
   grep -qF '겹치지 않는 파일 집합' "${web}" && ok || ng "subagents.md 규칙이 부록에 없음"
-  # 줄 수: 본문 + 부록 머리(6줄) + 분리 파일마다 (빈 줄 + ### 줄 + 빈 줄 + 제목 뺀 본문)
-  want="${main_n}"; want=$((want + 6))
+  # 조사 규칙 요약(Issue #310): 첫 제목 바로 뒤, 1절보다 앞에 있고 핵심 낱말이 research.md와 맞는다
+  [[ "${pre_ln}" -lt "${sec1_ln}" && "${pre_ln}" -le 5 ]] && ok || ng "조사 규칙 요약이 맨 앞에 없음(${pre_ln}행)"
+  summary="$(sed -n "${pre_ln},$((sec1_ln - 1))p" "${web}")"
+  for w in 소규모 미확인 찾아본; do
+    grep -qF "${w}" "${repo}/base/claude-md-details/research.md" || ng "research.md에 '${w}'가 없어 요약과 비교 불가"
+    [[ "${summary}" == *"${w}"* ]] && ok || ng "조사 규칙 요약에 '${w}'가 없음"
+  done
+  # 줄 수: 본문 + 요약(1절 제목 앞까지 늘어난 줄) + 부록 머리(6줄) + 분리 파일마다 (빈 줄 + ### 줄 + 빈 줄 + 제목 뺀 본문)
+  orig_sec1="$(grep -nF '## 1. 언어' "${repo}/base/claude-md/CLAUDE.md" | head -1 | cut -d: -f1)"
+  want="${main_n}"; want=$((want + 6 + sec1_ln - orig_sec1))
   for f in "${repo}"/base/claude-md-details/*.md; do want=$((want + 3 + $(wc -l < "${f}" | tr -d ' ') - 1)); done
   got="$(wc -l < "${web}" | tr -d ' ')"
   [[ "${got}" == "${want}" ]] && ok || ng "합본 줄 수 ${got}, 기대 ${want}"
@@ -56,6 +69,12 @@ mkcopy "${tmp}/d"
 printf -- '- 한 줄 중복 `%s/.claude/claude-md-details/research.md`를 읽고 `%s/.claude/claude-md-details/research.md`를 읽고\n' "${HOME_TILDE}" "${HOME_TILDE}" >> "${tmp}/d/base/claude-md/CLAUDE.md"
 out="$(bash "${tmp}/d/tools/pack.sh" 2>&1)"; rc=$?
 [[ "${rc}" != 0 && "${out}" == *"치환 대상이 3곳"* ]] && ok || ng "같은 줄에 두 번 든 사본이 실패하지 않음(종료 ${rc})"
+
+# 5) 첫 줄이 제목이 아닌 사본: 요약을 끼울 자리가 없으니 실패한다
+mkcopy "${tmp}/e"
+{ printf '머리말\n'; cat "${tmp}/e/base/claude-md/CLAUDE.md"; } > "${tmp}/e/x.md" && mv "${tmp}/e/x.md" "${tmp}/e/base/claude-md/CLAUDE.md"
+out="$(bash "${tmp}/e/tools/pack.sh" 2>&1)"; rc=$?
+[[ "${rc}" != 0 && "${out}" == *"끼울 자리"* ]] && ok || ng "첫 줄이 제목이 아닌데 실패하지 않음(종료 ${rc})"
 
 echo "통과 ${pass}, 실패 ${fail}"
 [[ "${fail}" == 0 ]]
