@@ -43,7 +43,7 @@ cp "${MD_FILE}" "${tmp_md}"
 # 안내 문구를 정확히 한 곳씩만 바꾼다. 지침 문구가 바뀌어 맞는 곳이 없거나 둘 이상이면 조용히 깨지지 않게 실패시킨다.
 swap_once() {
   local old="$1" new="$2" n
-  n="$(grep -cF -- "${old}" "${tmp_md}" || true)"
+  n="$({ grep -oF -- "${old}" "${tmp_md}" || true; } | wc -l | tr -d ' ')"   # 줄 수가 아니라 실제 출현 횟수(한 줄에 둘이어도 셈)
   if [[ "${n}" != "1" ]]; then echo "실패: 웹용 합본 치환 대상이 ${n}곳(1곳이어야 함): ${old}" >&2; exit 1; fi
   awk -v old="${old}" -v new="${new}" '{ i = index($0, old); if (i) { $0 = substr($0, 1, i - 1) new substr($0, i + length(old)) } print }' "${tmp_md}" > "${tmp_md}.new"
   mv "${tmp_md}.new" "${tmp_md}"

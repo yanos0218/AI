@@ -51,5 +51,11 @@ printf -- '- 중복 `~/.claude/claude-md-details/research.md`를 읽고 따른�
 out="$(bash "${tmp}/c/tools/pack.sh" 2>&1)"; rc=$?
 [[ "${rc}" != 0 && "${out}" == *"치환 대상이 2곳"* ]] && ok || ng "치환 대상 2곳인데 실패하지 않음(종료 ${rc})"
 
+# 4) 같은 줄에 안내가 두 번 든 사본: 줄 수가 아니라 출현 횟수로 세므로 실패한다(PR #309 리뷰)
+mkcopy "${tmp}/d"
+printf -- '- 한 줄 중복 `%s/.claude/claude-md-details/research.md`를 읽고 `%s/.claude/claude-md-details/research.md`를 읽고\n' "${HOME_TILDE}" "${HOME_TILDE}" >> "${tmp}/d/base/claude-md/CLAUDE.md"
+out="$(bash "${tmp}/d/tools/pack.sh" 2>&1)"; rc=$?
+[[ "${rc}" != 0 && "${out}" == *"치환 대상이 3곳"* ]] && ok || ng "같은 줄에 두 번 든 사본이 실패하지 않음(종료 ${rc})"
+
 echo "통과 ${pass}, 실패 ${fail}"
 [[ "${fail}" == 0 ]]
