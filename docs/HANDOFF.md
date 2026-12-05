@@ -10,7 +10,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 
 - 최신 릴리즈는 v0.18.6(2026-11-30), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`에 쌓임. 기기별 설치 버전과 갱신 상태는 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본(여기엔 적지 않음).
 - 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·Linux·WSL [#292](https://github.com/yanos0218/AI/issues/292)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표. 사용자 mod 차단은 Mac mini만 적용, 다른 기기는 [install.md](install.md) "사용자 mod 차단"을 따름.
-- 웹(Claude.ai)은 `bash tools/pack.sh`의 합본 `dist/claude-md-web.md`를 Project instructions에 붙여 씀(2026-12-05 머지, 새 Project 시험에서 부록 적용 확인). 닫을 이슈 [#243](https://github.com/yanos0218/AI/issues/243)·[#301](https://github.com/yanos0218/AI/issues/301)은 클라우드에서 `gh issue close`가 막혀 사용자가 터미널에서 닫음.
+- 웹(Claude.ai)은 `bash tools/pack.sh`의 합본 `dist/claude-md-web.md`를 Project instructions에 붙여 씀(2026-12-05 머지, 새 Project 시험에서 부록 적용 확인). 닫을 이슈 [#243](https://github.com/yanos0218/AI/issues/243)·[#301](https://github.com/yanos0218/AI/issues/301)은 클라우드에서 `gh issue close`가 막혀 사용자가 터미널에서 처리함.
 - 대기: 웹이 조사 규칙을 일정하게 따르는지 시험은 사용자 몫([#310](https://github.com/yanos0218/AI/issues/310)), 효과 확인 [#222](https://github.com/yanos0218/AI/issues/222), 후보·보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
 - 다음 세션 첫 행동은 `gh issue list --state open`으로 최신 상태 확인(이 요약보다 이슈 최신 댓글이 정확), 새 달 첫 세션이면 월 점검 제안([monthly-check.md](monthly-check.md)).
 
