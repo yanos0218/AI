@@ -50,8 +50,21 @@ swap_once() {
 }
 swap_once '`~/.claude/claude-md-details/subagents.md`를 읽고' '이 문서 끝의 부록 `subagents.md`를 읽고'
 swap_once '`~/.claude/claude-md-details/research.md`를 읽고' '이 문서 끝의 부록 `research.md`를 읽고'
+# 웹이 부록 끝의 조사 규칙을 놓치는 일이 반복돼(Issue #310), 첫 제목 바로 뒤에 조사 규칙 요약을 앞세운다. 첫 줄이 제목이 아니면 끼울 자리가 없으니 실패시킨다.
+if [[ "$(head -n 1 "${tmp_md}" | cut -c1-2)" != "# " || -n "$(sed -n 2p "${tmp_md}")" ]]; then echo "실패: 웹용 합본의 요약을 끼울 자리(첫 줄 제목 + 빈 줄)가 없음" >&2; exit 1; fi
 {
-  cat "${tmp_md}"
+  head -n 2 "${tmp_md}"
+  cat <<'PREAMBLE'
+## 조사 요청이면 먼저 (웹용 요약)
+
+사용자가 "조사해서", "비교해줘"라고 하면 답하기 전에 아래 셋을 지키고, 자세한 규칙은 문서 끝 부록 `research.md`를 따른다.
+
+- 도구·사례마다 스타 수와 최근 활동을 확인해 적고, 스타 100 미만은 "소규모"로 표시한다.
+- 주장마다 확인·부분 확인·미확인을 붙인다. 확인하지 못한 가격·수치는 "미확인"으로 쓴다.
+- "없다"고 쓰지 않고 찾아본 범위(검색어·건수)를 적고, 답변 끝에 출처를 남긴다.
+
+PREAMBLE
+  tail -n +3 "${tmp_md}"
   printf '\n---\n\n## 부록 (웹용: 분리 파일 내용)\n\n본문이 읽으라고 한 세부 규칙. 이 저장소의 `claude-md-details/`와 같은 내용.\n'
   for f in "${DETAILS_DIR}"/*.md; do
     printf '\n### %s\n\n' "$(basename "${f}")"
