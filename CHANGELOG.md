@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- `pdf-extract` 스킬이 PDF를 내려받을 때 변환 결과와 같은 폴더에 받게 함. `pdf-extract-out`에 원본만 받으면 `.gitignore`가 생기지 않아 커밋될 수 있었음([Issue #315](https://github.com/yanos0218/AI/issues/315))
 - 이 저장소의 `close-check.sh`가 클라우드 세션의 댓글 끝 서명 줄을 "남은 미검증" 목록 위반으로 판정해 닫기를 막던 문제를 고침([Issue #314](https://github.com/yanos0218/AI/issues/314))
 - `tools/eng-scan.py`가 `LC_ALL=C` 등 한글을 지원하지 않는 출력 설정에서 `UnicodeEncodeError`로 끝나던 문제를 고침([Issue #292](https://github.com/yanos0218/AI/issues/292))
 
