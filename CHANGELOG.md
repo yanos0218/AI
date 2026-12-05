@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `tools/pack.sh`가 웹 Project instructions용 합본 `dist/claude-md-web.md`를 만듦. 전역 지침 뒤에 `claude-md-details/` 내용을 부록으로 붙이고 본문의 `~/.claude/...` 안내를 부록 안내로 바꿈. 시험 `tests/test-pack-web.sh`를 CI에 추가([Issue #243](https://github.com/yanos0218/AI/issues/243))
+
 ### Fixed
 
 - `tools/eng-scan.py`가 `LC_ALL=C` 등 한글을 지원하지 않는 출력 설정에서 `UnicodeEncodeError`로 끝나던 문제를 고침([Issue #292](https://github.com/yanos0218/AI/issues/292))
