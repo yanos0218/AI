@@ -13,7 +13,7 @@
 
 ### Changed
 
-- 설치 문서에 Windows의 사용자 mod 차단 적용·되돌리기 절차와 시험 결과를 추가([Issue #290](https://github.com/yanos0218/AI/issues/290))
+- 설치 문서에 Windows의 사용자 mod 차단 적용·되돌리기 절차와 시험 결과(VS Code 새 대화 포함)를 추가([Issue #290](https://github.com/yanos0218/AI/issues/290))
 - 웹용 합본 `dist/claude-md-web.md`의 첫 제목 뒤에 조사 규칙 요약(스타 수·소규모 표시, 확인 표시, 찾아본 범위)을 앞세움. 웹이 부록 끝의 규칙을 놓치는 일이 반복돼서이며 효과는 웹 재시험 전까지 미검증([Issue #310](https://github.com/yanos0218/AI/issues/310))
 
 ### Fixed

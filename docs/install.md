@@ -168,7 +168,9 @@ if (Test-Path $f) { "이미 있음: $f" } else {
 - Windows 확인(2026-12-05, `claude -p "/cost"` , `--plugin-dir` , 훅 1개짜리 시험용 mod)
   - 적용 전 2.1.332에서는 `admitted`
   - 적용 후 2.1.332 CLI와 2.1.337 VS Code 확장의 실행 파일에서 모두 `hooks module left out`
-  - VS Code 대화형 세션의 적용은 미검증
+  - VS Code 확장 2.1.337의 새 대화(`auto`, Claude가 세션 중에 쓴 mod)에서도 로드 거부
+    - 거부 사유는 대화 화면의 안내 줄에만 보였고 알림은 "loaded"로 옴
+    - VS Code 로그와 세션 기록에서는 거부 줄을 찾지 못함
 - Windows 되돌리기(관리자 권한)
   - `Remove-Item 'C:\Program Files\ClaudeCode\managed-settings.json'`
 - 다른 운영체제의 파일 위치(공식 문서 기준, 적용은 미검증)
