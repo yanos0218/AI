@@ -10,7 +10,7 @@
 - (2026-09-09) **다른 저장소의 일은 이 보드에 두지 않음.** 여기 두는 것은 저장소를 가리지 않는 결정·절차·표준·스킬까지. 특정 저장소에서의 실행(OpenClaw PR, Script 키 처리 등)은 그 저장소의 Issue·문서로.
 - (2026-09-08) 이 저장소도 태그를 씀. `docs/versioning.md`
   - 시작 `v0.1.0`, 기본 영역 변경만 등급 반영, Release에 `pack.sh` zip 첨부.
-- (2026-09-08) 기본 영역(`base/claude-md/`, `base/skills/<이름>/`, `scripts/`, `base/vscode/`)은 검증 통과 + 사용자의 명시적 반영 요청이 있을 때만 수정. 초안은 `drafts/`. `baseline-guard` 훅이 확인을 강제함.
+- (2026-09-08) 기본 영역(`base/` 전체. `claude-md/`, `claude-md-details/`, `rules/`, `skills/<이름>/`, `agents/`, `hooks/`, `settings.example.json`, `vscode/`. 틀인 `skills/_*`는 예외)은 검증 통과 + 사용자의 명시적 반영 요청이 있을 때만 수정. 초안은 `drafts/`. `baseline-guard` 훅이 확인을 강제함.
 - (2026-11-28) 기존 기본 자산의 버그 수정은 바뀌는 `base/` 파일을 적은 제안의 승인도 반영 요청으로 인정
   - "진행해줘" 같은 답으로 진행돼 규칙과 실제가 어긋난 것을 정리함. 새 자산·새 동작·승격은 기존 조건 그대로임([Issue #284](https://github.com/yanos0218/AI/issues/284)).
 - (2026-09-09) 저장소 표준 적용은 `repo-setup` 스킬로

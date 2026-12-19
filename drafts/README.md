@@ -24,6 +24,9 @@
      - 행동을 막거나 승인 흐름을 바꾸는 문안은 새 세션 비교. 반영 전 1회를 먼저 돌려 실제로 틀릴 때만 반영 후 2회를 돌림. 반영 후 조건은 시험 저장소 `CLAUDE.md`에 문안을 넣어 대신할 수 있음.
      - 실제 사고가 근거인 알림성 문안은 문안 검토로 갈음하고, 지켜지는지는 월 점검 self-audit가 평소 대화 기록에서 확인함.
      - 공통으로 통과 기준은 시험 전에 정함. 시험 상황을 만들 수 없으면 돌리지 않고 미검증으로 둔 뒤 실제 상황에서 확인함.
+   - 모듈 규칙(`base/rules/`)과 분리 지침(`base/claude-md-details/`)은 전역 지침과 같은 위험도 기준을 따름([Issue #327](https://github.com/yanos0218/AI/issues/327)).
+   - 설정 키(`base/settings.example.json`)는 [tests/test-install-merge.sh](../tests/test-install-merge.sh)로 병합 결과를 확인하고, 새 세션에서 키의 효과를 확인함.
+   - VS Code 목록·설정(`base/vscode/`)은 설치 스크립트를 실제로 실행해 확인함. 실행하지 못한 운영체제는 미검증으로 남김.
 2. 사용자가 "기본에 반영해"라고 명시적으로 요청했음.
    - 이 조건은 승격과 새 동작에 적용함. 기존 기본 자산의 버그 수정은 [CLAUDE.md](../CLAUDE.md) "기본 영역과 작업 영역"의 승인 방식을 따름([Issue #284](https://github.com/yanos0218/AI/issues/284)).
 3. `git mv drafts/<경로> base/<경로>`로 옮기고, 커밋 제목은 `feat(<영역>): <이름> 기본 영역 승격`. 관련 Issue는 검증이 끝난 뒤 `gh issue close`로 닫음. 필요하면 `docs/decisions.md`에 결정 한 줄 추가.
