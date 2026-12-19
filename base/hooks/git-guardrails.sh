@@ -109,9 +109,10 @@ p_restore()  {
 }
 p_stash()    { [[ "${rest}" =~ ^${s}(drop|clear)${e} ]]; }
 p_tag()      { [[ "${rest}" =~ ${s}(-[A-Za-z]*d|--delete) ]]; }
+# 강제 삭제(-D), 강제 이동·덮어쓰기(-f, -M, -C, --force)는 커밋을 잃을 수 있어 확인한다(Issue #325). -d·-m·-c와 조회는 통과
 p_branch() {
-  [[ "${rest}" =~ ${s}-[A-Za-z]*D ]] && return 0
-  [[ "${rest}" =~ ${s}(-[A-Za-z]*d|--delete) ]] && [[ "${rest}" =~ ${s}(-[A-Za-z]*f|--force) ]]
+  [[ "${rest}" =~ ${s}-[A-Za-z]*[DfMC] ]] && return 0
+  [[ "${rest}" =~ ${s}--force${e} ]]
 }
 # rm은 재귀(-r, -R, --recursive)와 강제(-f, --force)가 순서·묶음과 상관없이 함께 있을 때
 p_rm() {
@@ -142,7 +143,7 @@ elif git_sub_any reset p_reset; then
 elif git_sub_any clean p_clean; then
   reason="git clean -f -- untracked 파일이 복구 불가능하게 삭제됩니다."
 elif git_sub_any branch p_branch; then
-  reason="git branch -D -- 병합 안 된 커밋이 있어도 강제로 브랜치가 삭제됩니다."
+  reason="git branch -D / -f / -M / -C -- 브랜치를 강제로 지우거나 옮기거나 덮어써서 커밋을 잃을 수 있습니다."
 elif git_sub_any checkout p_checkout || git_sub_any restore p_restore || git_sub_any switch p_switch; then
   reason="git checkout / restore / switch -f -- 커밋 안 된 로컬 변경이 되돌려집니다."
 elif git_sub_any stash p_stash; then

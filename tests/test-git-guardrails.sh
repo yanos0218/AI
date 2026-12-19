@@ -108,6 +108,11 @@ for c in \
   'git branch -d -D x' \
   'git branch -d -f x' \
   'git branch -df x' \
+  'git branch -f main HEAD~3' \
+  'git branch --force main HEAD~3' \
+  'git branch -M old main' \
+  'git branch -C old main' \
+  'git -C /tmp/x branch -f main' \
   'git checkout HEAD -- .' \
   'git checkout main -- src/a.txt' \
   'git tag --delete v1' \
@@ -122,6 +127,10 @@ for c in \
   'git commit -m \"reset --hard 설명\"' \
   'git branch -d x' \
   'git branch --list' \
+  'git branch newname' \
+  'git branch -m old new' \
+  'git branch --format=%(refname)' \
+  'git branch --contains HEAD' \
   'git tag -a v1 -m x' \
   'git tag -l' \
   'git clean -n' \

@@ -15,6 +15,8 @@
 
 ### Changed
 
+- 전역 지침의 "세션 시작 때 문서를 순서대로 읽기"를 필요할 때 읽기로 바꿈([Issue #325](https://github.com/yanos0218/AI/issues/325))
+- 삭제 확인 훅이 `git branch -f`·`-M`·`-C`·`--force`도 확인함([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - `.md` 저장 검사의 음슴체·번호 인접 대상을 배포 규칙에 맞춰 릴리즈 노트로 좁힘. 모든 `.md`를 계속 검사하려면 `~/.claude/eumseum-all`(기기) 또는 `.claude/eumseum-all`(저장소) 빈 파일을 둠([Issue #326](https://github.com/yanos0218/AI/issues/326))
 - 세션 시작 때의 저장소 표준 제안은 GitHub 원격이 있는 저장소에서만 함([Issue #326](https://github.com/yanos0218/AI/issues/326))
 - 기본 영역 반영 과정의 정의를 보강(대상 폴더 목록, 자산 종류별 승격 시험, 등급 대상)([Issue #327](https://github.com/yanos0218/AI/issues/327))
