@@ -15,6 +15,9 @@
 
 ### Changed
 
+- `.md` 저장 검사의 음슴체·번호 인접 대상을 배포 규칙에 맞춰 릴리즈 노트로 좁힘. 모든 `.md`를 계속 검사하려면 `~/.claude/eumseum-all`(기기) 또는 `.claude/eumseum-all`(저장소) 빈 파일을 둠([Issue #326](https://github.com/yanos0218/AI/issues/326))
+- 세션 시작 때의 저장소 표준 제안은 GitHub 원격이 있는 저장소에서만 함([Issue #326](https://github.com/yanos0218/AI/issues/326))
+- 기본 영역 반영 과정의 정의를 보강(대상 폴더 목록, 자산 종류별 승격 시험, 등급 대상)([Issue #327](https://github.com/yanos0218/AI/issues/327))
 - 이 저장소의 이슈는 남은 미검증이 `없음`일 때만 닫음. `후속`·`한계`로 닫는 것을 없애고, 확인할 방법이 없는 항목만 `검증 제외`로 사용자 승인([Issue #317](https://github.com/yanos0218/AI/issues/317))
 - 설치 문서에 Windows의 사용자 mod 차단 적용·되돌리기 절차와 시험 결과(VS Code 새 대화 포함)를 추가([Issue #290](https://github.com/yanos0218/AI/issues/290))
 - 웹용 합본 `dist/claude-md-web.md`의 첫 제목 뒤에 조사 규칙 요약(스타 수·소규모 표시, 확인 표시, 찾아본 범위)을 앞세움. 웹이 부록 끝의 규칙을 놓치는 일이 반복돼서이며 효과는 웹 재시험 전까지 미검증([Issue #310](https://github.com/yanos0218/AI/issues/310))

@@ -9,6 +9,7 @@ if command -v cygpath >/dev/null 2>&1; then tmp="$(cygpath -m "${tmp}")"; fi
 trap 'rm -rf "${tmp}"' EXIT
 export CLAUDE_CONFIG_DIR="${tmp}/home"   # 통과 기록(format-guard.log)을 시험 폴더에 쓴다
 mkdir -p "${CLAUDE_CONFIG_DIR}"
+: > "${CLAUDE_CONFIG_DIR}/eumseum-all"   # 아래 .md 사례는 모든 .md를 검사하는 기기 설정으로 시험한다(기본값은 뒤에서 따로)
 printf '%s\n' '## 결과' '' '- 수정 완료' '  - 시험 3건 통과함' > "${tmp}/good.md"
 printf '%s\n' '## 결과' '' '- `a.sh`: 설명이 한 줄에 길게 붙어 있어 목록 줄바꿈 규칙을 어긴 경우' > "${tmp}/bad.md"
 printf '%s\n' '## 결과' '' '- 버그를 수정했습니다' > "${tmp}/formal.md"
@@ -100,6 +101,16 @@ run 0 'git -c 키=값 status는 대상 아님' pre Bash "git -c user.name=a stat
 run 0 'git 옵션 낀 commit 글이 heredoc 데이터 안에 있으면 통과' pre Bash "$(printf '%s\n' "python - <<'EOF'" "print('git -c a=b commit -m x -m \"${BADBODY}\"')" 'EOF')"
 mkdir -p "${tmp}/off/.claude"&& : > "${tmp}/off/.claude/no-eumseum-check"
 RUN_CWD="${tmp}/off" run 0 '.claude/no-eumseum-check가 있으면 문장형 검사 끔' post Write "{\"file_path\": \"${tmp}/off/x.md\", \"content\": \"이 문단은 문장형으로 끝난다.\\n\"}"
+# Issue #326: 기기 설정이 없으면 릴리즈 노트만 문장형을 본다
+rm "${CLAUDE_CONFIG_DIR}/eumseum-all"
+SENT='"content": "이 문단은 문장형으로 끝난다.\n"'
+run 0 '기본값: 일반 .md 문장형 통과' post Write "{\"file_path\": \"${D}/x.md\", ${SENT}}"
+run 2 '기본값: release-notes 폴더는 검사' post Write "{\"file_path\": \"${D}/release-notes/v1.md\", ${SENT}}"
+run 2 '기본값: RELEASE_NOTES.md는 검사' post Write "{\"file_path\": \"${D}/RELEASE_NOTES.md\", ${SENT}}"
+mkdir -p "${tmp}/all/.claude" && : > "${tmp}/all/.claude/eumseum-all"
+RUN_CWD="${tmp}/all" run 2 '저장소 .claude/eumseum-all이 있으면 모든 .md 검사' post Write "{\"file_path\": \"${tmp}/all/x.md\", ${SENT}}"
+: > "${CLAUDE_CONFIG_DIR}/eumseum-all"
+
 # Issue #306: LC_ALL이 C·POSIX·없는 로캘이어도 한글 작업 폴더에서 검사한다(Linux의 파이썬 3.6에서만 수정 전 실패)
 mkdir -p "${tmp}/한글"
 for lc in C POSIX xx_XX.UTF-8; do

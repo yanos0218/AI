@@ -63,6 +63,18 @@ ver "${OLD}" "${OLD_TREE}";        expect alert 'upstream 없음, 낡음'
 # 원본 경로가 없음
 printf '%s\n' "${tmp}/nowhere" "${OLD}" > "${tmp}/home/.claude/.claude-config-version"; expect quiet '원본 경로 없음'
 
+# 저장소 표준 제안은 GitHub 원격이 있을 때만(Issue #326)
+git init -q "${tmp}/plain"
+suggest() { # $1=기대(yes|no) $2=설명
+  local out got=no
+  out="$(printf '{"cwd":"%s","transcript_path":""}' "${tmp}/plain" | HOME="${tmp}/home" CLAUDE_CONFIG_DIR='' bash "${hook}" 2>&1)"
+  [[ "${out}" == *"repo-setup"* ]] && got=yes
+  if [[ "${got}" == "${1}" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "실패: ${2} (기대 ${1}, 실제 ${got}) ${out}"; fi
+}
+suggest no '원격 없는 저장소는 제안 안 함'
+git -C "${tmp}/plain" remote add origin https://gitlab.com/o/r.git; suggest no 'GitHub이 아닌 원격은 제안 안 함'
+git -C "${tmp}/plain" remote set-url origin git@github.com:o/r.git; suggest yes 'GitHub 원격이면 제안'
+
 # fetch 주기 — FETCH_HEAD가 없으면 백그라운드로 받고, 하루 안에는 다시 받지 않음
 at origin/main; ver "${NEW}" "${MAIN_TREE}"
 rm -f "${tmp}/src/.git/FETCH_HEAD"; run >/dev/null

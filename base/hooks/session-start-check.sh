@@ -91,8 +91,8 @@ if [[ -f "${VER_FILE}" ]]; then
   fi
 fi
 
-# 2. 저장소 최소 표준 확인
-if REPO_ROOT="$(git -C "${CWD}" rev-parse --show-toplevel 2>/dev/null)"; then
+# 2. 저장소 최소 표준 확인 — GitHub 원격이 있을 때만(GitHub을 쓰지 않는 저장소에는 끼어들지 않는다, Issue #326)
+if REPO_ROOT="$(git -C "${CWD}" rev-parse --show-toplevel 2>/dev/null)" && [[ "$(git -C "${REPO_ROOT}" remote -v 2>/dev/null)" == *github.com* ]]; then
   if [[ ! -f "${REPO_ROOT}/CLAUDE.md" ]] && [[ ! -f "${REPO_ROOT}/.claude/.no-repo-setup-suggest" ]]; then
     echo "[claude-config] 이 저장소엔 CLAUDE.md가 없습니다. repo-setup 스킬로 최소 표준 확인을 이 세션에서 한 번 제안하세요. 사용자가 원치 않으면 \"${REPO_ROOT}/.claude/.no-repo-setup-suggest\"를 만들어 다음부턴 묻지 마세요."
   fi

@@ -65,7 +65,9 @@ TRAILER = re.compile(r'^(Refs|Closes|Fixes|Co-Authored-By|Signed-off-by|BREAKING
 
 
 def eumseum_applies(path, cwd):
-    """.md 파일의 문장형 검사 여부. 지침 문서 경로이거나 저장소가 .claude/no-eumseum-check로 끄면 검사하지 않는다."""
+    """.md 파일의 문장형 검사 여부. 배포 규칙(docs-format.md)의 대상인 릴리즈 노트만 본다.
+    모든 .md를 보려면 저장소의 .claude/eumseum-all 또는 기기의 ~/.claude/eumseum-all 파일을 둔다.
+    지침 문서 경로이거나 저장소가 .claude/no-eumseum-check로 끄면 검사하지 않는다(Issue #326)."""
     p = path.replace('\\', '/')
     base = (cwd or '').replace('\\', '/').rstrip('/')
     if base and p.startswith(base + '/'):
@@ -73,7 +75,14 @@ def eumseum_applies(path, cwd):
     parts = p.split('/')
     if parts[-1].lower() in EUM_EXEMPT_NAMES or EUM_EXEMPT_DIRS & set(parts[:-1]):
         return False
-    return not os.path.isfile(os.path.join(cwd or '.', '.claude', 'no-eumseum-check'))
+    repo = os.path.join(cwd or '.', '.claude')
+    if os.path.isfile(os.path.join(repo, 'no-eumseum-check')):
+        return False
+    home = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
+    if any(os.path.isfile(os.path.join(d, 'eumseum-all')) for d in (repo, home)):
+        return True
+    name = parts[-1].lower()
+    return 'release-notes' in parts[:-1] or name.startswith(('release-notes', 'release_notes'))
 
 
 def check_text(text, kind, cram, eum=False):
