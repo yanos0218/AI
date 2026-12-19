@@ -35,7 +35,8 @@ expect allow verifier-guard.sh Bash 'python -c "print(1 > 0)"' '따옴표 안 > 
 # Issue #323: 경로·앞 명령·따옴표 속 명령·find -delete
 for c in '/bin/rm a' 'ls | xargs rm' 'ls | xargs -0 -n 1 rm -f' 'find . -name x -delete' 'find . -exec rm {} \;' \
   'bash -c "rm -rf build"' "sh -c 'cd x && rm a'" 'eval "rm a"' 'env A=1 rm a' 'if true; then rm a; fi' 'git -c a=b push' 'git --no-pager commit -m x'; do
-  expect deny verifier-guard.sh Bash "${c}" "차단: ${c}"
+  # Git Bash는 /로 시작하는 값을 Windows 경로로 바꿔 넘기므로 변환을 끈다
+  MSYS2_ENV_CONV_EXCL=VAL expect deny verifier-guard.sh Bash "${c}" "차단: ${c}"
 done
 for c in 'grep -rn rm src' 'ls | xargs grep rm' 'find . -name "*.sh" | xargs shellcheck' '/usr/bin/env bash check.sh' 'bash -c "npm test"' 'git -c a=b status'; do
   expect allow verifier-guard.sh Bash "${c}" "통과: ${c}"
