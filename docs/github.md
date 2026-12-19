@@ -37,8 +37,8 @@ PR 습관(브랜치에서 작업 → `gh pr create` → merge)을 먼저 한 저
 | 이슈·마일스톤·라벨 | AI 저장소는 라벨로 이슈 관리, 릴리즈마다 마일스톤 배정(2026-09-17부터, `dev-release` §2 8번). 나머지 저장소는 이슈 0·마일스톤 0 | AI는 사용, 나머지는 보류 | AI는 할 일까지 Issue, `docs/PROGRESS.md`는 배포 표만. 마일스톤은 "이슈가 어느 릴리즈에 실제로 포함됐는지" 검색용([Issue #109](https://github.com/yanos0218/AI/issues/109)). 나머지 저장소는 `P-NN` 파일 하나가 아직 더 빠름 |
 | Projects(칸반) | 켜져 있으나 미사용 | 안 씀 | AI 저장소도 PROGRESS §0 표가 매트릭스 역할을 대신함, 토큰에 `read:project` 스코프도 없음 |
 | Wiki·Discussions·Pages | 꺼짐 | 불가/불필요 | Free 비공개 저장소는 Wiki·Pages 불가. 문서는 `docs/`, 서비스는 NAS |
-| 브랜치 보호·룰셋·CODEOWNERS | 없음 | **불가**(Pro 필요) | 대신 로컬 훅(`git-guardrails`)이 push 앞에서 확인. 두 번째 개발자가 오면 Pro($4/월) |
-| Secret scanning·Code scanning | 없음<br>AI 저장소는 2026-10-21에 비밀 스캔을 켬([Issue #198](https://github.com/yanos0218/AI/issues/198)) | 불가(Free 비공개)<br>AI 저장소는 공개라 가능 | 대신 `permissions.deny`로 `.env` 읽기·편집 차단, CLAUDE.md §7 |
+| 브랜치 보호·룰셋·CODEOWNERS | AI는 `main` 삭제·강제 push 차단 룰셋(2026-12-19, [Issue #318](https://github.com/yanos0218/AI/issues/318)) | AI는 사용<br>비공개 저장소는 불가(Pro 필요) | 비공개 저장소는 로컬 훅(`git-guardrails`)이 push 앞에서 확인 |
+| Secret scanning·Code scanning | 없음<br>AI 저장소는 2026-10-21에 비밀 스캔([Issue #198](https://github.com/yanos0218/AI/issues/198)), 2026-12-19에 push protection을 켬([Issue #318](https://github.com/yanos0218/AI/issues/318)) | 불가(Free 비공개)<br>AI 저장소는 공개라 가능 | 대신 `permissions.deny`로 `.env` 읽기·편집 차단, CLAUDE.md §7 |
 | Codespaces | 미사용(월 120시간 무료) | 안 씀 | 브라우저 개발 환경은 Claude Code on the web이 같은 자리 |
 | Copilot | 미사용 | 안 씀 | Claude가 그 역할 |
 | Packages·Gists | 미사용 | 안 씀 | 배포 산출물이 없음 |

@@ -43,7 +43,7 @@ readme = read('README.md')
 flow = read('docs/operating-flow.md')
 
 # 1. 존재 대조
-for f in names('tools/*.sh') + names('tests/*.sh'):
+for f in [f for p in ('tools/*.sh', 'tools/*.py', 'tools/*.ps1', 'tests/*.sh', 'tests/*.ps1') for f in names(p)]:
     if os.path.basename(f) not in readme:
         problems.append('README에 없음: %s (README 도구 표에 한 줄 추가)' % f)
 for f in names('base/hooks/*.sh'):

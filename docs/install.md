@@ -251,7 +251,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 **평소 동기화는 VS Code 내장 Settings Sync**(계정 메뉴 → *Backup and Sync Settings*, GitHub 계정)로 함. 설정·단축키·스니펫·확장·UI 상태·프로필이 계정 단위로 자동 반영되고, 경로 같은 기계 종속 설정은 알아서 제외됨. 커뮤니티에서도 개인 사용자는 Settings Sync, 팀·재현성이 필요하면 dotfiles 저장소를 쓰는 게 일반적임.
 
-이 저장소의 `base/vscode/`는 **Settings Sync를 보완**함.
+이 저장소의 `base/vscode/`는 **Settings Sync를 보완**함. 설치 스크립트는 `settings.json`이 이미 있으면 덮지 않으므로, 기준 설정의 새 키는 손으로 옮겨야 함.
 
 - `extensions.txt`
   - **선별한** 확장 목록. 새 기기 부트스트랩용이며, 손으로 관리함(`code --list-extensions` 결과를 그대로 덮어쓰지 않음).

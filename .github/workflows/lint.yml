@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # 주 1회 예약 시험: 커밋이 없어도 러너 환경이 바뀌어 깨지는 것을 잡는다(Issue #318). 월요일 06:17(KST)
+  schedule:
+    - cron: '17 21 * * 0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -112,6 +115,9 @@ jobs:
 
       - name: 웹용 지침 합본 시험
         run: bash tests/test-pack-web.sh
+
+      - name: 저장소 훅·gh 간격 훅 시험
+        run: bash tests/test-repo-hooks.sh
 
       # Mac용 설치기 시험(pwsh 7, Issue #304). Windows에서는 설치 동의 구간이 실제 설치를 시도할 수 있어 macOS에서만 돌린다.
       # 시험은 pwsh가 없으면 종료 코드 0(미검증)으로 끝나므로 먼저 있는지 확인해 건너뜀이 통과로 보이지 않게 한다

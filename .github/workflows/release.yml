@@ -1,0 +1,37 @@
+name: Release
+
+# 태그를 push하면 Release를 만든다(Issue #318). 노트는 태그 전에 커밋한 .github/release-notes/<태그>.md를 쓰고,
+# 첫 줄 "# 한국어 제목"이 Release 제목 "vX.Y.Z - 한국어 제목"이 된다. 첨부는 docs/versioning.md 절차 3과 같다.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Release 생성
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "이미 있는 Release라 건너뜀: ${TAG}"
+            exit 0
+          fi
+          notes=".github/release-notes/${TAG}.md"
+          [[ -f "${notes}" ]] || { echo "릴리즈 노트 파일이 없음: ${notes}"; exit 1; }
+          title="$(sed -n '1s/^# //p' "${notes}")"
+          [[ -n "${title}" ]] || { echo "노트 첫 줄이 '# 제목' 꼴이 아님"; exit 1; }
+          tail -n +2 "${notes}" > /tmp/notes.md
+          bash tools/pack.sh
+          gh issue list --state all --limit 500 --json number,title,state,labels,body,createdAt,closedAt > dist/issues-backup.json
+          gh release create "${TAG}" --verify-tag --title "${TAG} - ${title}" --notes-file /tmp/notes.md \
+            dist/*.zip dist/claude-md-web.md dist/issues-backup.json

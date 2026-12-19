@@ -40,6 +40,7 @@
 
 | 경로 | 무엇 |
 | --- | --- |
+| [docs/surfaces.md](docs/surfaces.md) | 표면(CLI·VS Code·웹)별로 스킬·CLAUDE.md·훅이 적용되는 방식 |
 | [docs/operating-flow.md](docs/operating-flow.md) | 구성 요소가 적용되는 곳, 훅이 도는 시점, 세션·자산·배포·릴리즈·점검 흐름 |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Claude가 새 대화를 시작할 때 읽는 입구<br>지금 상태, 작업 종류별 문서 지도, 핵심 원칙 |
 | [docs/decisions.md](docs/decisions.md) | 굳어진 결정 사항(주제별)<br>"다시 묻지 말 것" 목록 |
@@ -78,31 +79,25 @@
 | [tools/settings_merge.py](tools/settings_merge.py) | `install.sh`·`check-install.sh`가 쓰는 settings.json 병합·대조 규칙<br>사용자 값 보존, 변경 시 백업 |
 | [tests/test-install-merge.sh](tests/test-install-merge.sh) | 설치 병합 시험<br>임시 폴더에서 사용자 allow·훅·고친 스킬이 보존되고 백업되는지, 재실행·`--dry-run` 결과 확인 |
 | [tools/measure-model.sh](tools/measure-model.sh) | 모델별 구독 한도 소모 측정<br>같은 읽기 전용 작업을 모델마다 돌려 5시간·주간 한도 사용률과 정답률 비교, 한도를 쓰므로 실행 전 확인 |
+| [tools/eng-scan.py](tools/eng-scan.py) | 대화 기록에서 영어로 쓴 설명 비율 측정([docs/models.md](docs/models.md)) |
+| [tools/measure-model.py](tools/measure-model.py) | `measure-model.sh`가 부르는 측정 결과 집계 |
+| [tests/test-repo-hooks.sh](tests/test-repo-hooks.sh) | 저장소 훅 `pre-commit-check`·`session-end-check`와 `gh-throttle` 시험 |
 | [tools/fingerprint.sh](tools/fingerprint.sh) | 기기 지문<br>반응에 영향을 주는 값(설치 버전·설치본 최신 여부·모델·effort·CLI·확장·memory 수 등)을 줄마다 [공통](같아야 함)·[기기별](달라도 정상)로 표시해 출력<br>`--common`으로 [공통] 줄만 뽑아 기기끼리 `diff` |
 | [tests/test-hooks-py.sh](tests/test-hooks-py.sh)<br>[tests/test-python-pick.sh](tests/test-python-pick.sh)<br>[tests/test-pdf2md.sh](tests/test-pdf2md.sh) | 파이썬 본체 훅 시험<br>판정 사례, 파이썬 없음·깨진 입력 때 막는 훅은 막고 기록 훅은 통과하는지, 한글 기록<br>도구·스킬 스크립트의 파이썬 선택 시험, 이름만 보고 `python3`를 고르는 줄이 없는지와 가짜 스토어 별칭이 앞서도 도구가 도는지(Issue #255)<br>`pdf-extract`의 2단 판정과 깨진 쪽 선별 시험, 가짜 입력(Issue #297, Issue #298) |
 | [tests/test-session-start-check.sh](tests/test-session-start-check.sh) | 세션 시작 훅의 설정 낡음 판정 시험<br>원격 앞섬·문서만 바뀐 커밋·옛 버전 파일 형식·fetch 주기·패키지 설치의 최신 릴리즈 태그 비교 |
 | [tests/test-format-guard.sh](tests/test-format-guard.sh) | 형식 검사 훅 시험<br>명령 형태별(커밋·이슈·PowerShell·heredoc) 게시 전 판정과 `.md` 저장 후 판정 |
-| [tests/test-progress-stale-check.sh](tests/test-progress-stale-check.sh)<br>[tests/test-handoff-stale-check.sh](tests/test-handoff-stale-check.sh)<br>[tests/test-git-guardrails.sh](tests/test-git-guardrails.sh)<br>[tests/test-notify.sh](tests/test-notify.sh)<br>[tests/test-live-status.sh](tests/test-live-status.sh)<br>[tests/test-doc-drift.sh](tests/test-doc-drift.sh)<br>[tests/test-easy-explain.sh](tests/test-easy-explain.sh)<br>[tests/test-close-check.sh](tests/test-close-check.sh) | 저장소 훅·초안 시험<br>PROGRESS 낡음 알림 훅(설치 버전이 행에 없으면 알림)<br>HANDOFF 낡음 알림 훅(닫힌 이슈 참조 알림, 닫혔다고 밝힌 표기 제외)<br>git-guardrails 훅(판정 유지, 오류 때 전체 차단 대신 확인 창, `onFailure` 등록)<br>알림 훅 초안 `drafts/hooks/notify.sh`(세 운영체제 분기, 60초 임계, 주입 방지)<br>실시간 세션 현황 `base/skills/live-status`(상태 추적·HTTP·Host 검사·개인정보 비노출)<br>문서 낡음 알림 훅 `base/hooks/doc-drift-check.sh`(사라진 경로 참조·링크 대상·CHANGELOG 문구, 경고만)<br>이슈 닫기 검사 훅 `.claude/hooks/close-check.sh`(남은 미검증 절 형식) |
+| [tests/test-progress-stale-check.sh](tests/test-progress-stale-check.sh)<br>[tests/test-handoff-stale-check.sh](tests/test-handoff-stale-check.sh)<br>[tests/test-git-guardrails.sh](tests/test-git-guardrails.sh)<br>[tests/test-notify.sh](tests/test-notify.sh)<br>[tests/test-live-status.sh](tests/test-live-status.sh)<br>[tests/test-doc-drift.sh](tests/test-doc-drift.sh)<br>[tests/test-easy-explain.sh](tests/test-easy-explain.sh)<br>[tests/test-close-check.sh](tests/test-close-check.sh) | 저장소 훅·초안 시험<br>PROGRESS 낡음 알림 훅(설치 버전이 행에 없으면 알림)<br>HANDOFF 낡음 알림 훅(닫힌 이슈 참조 알림, 닫혔다고 밝힌 표기 제외)<br>git-guardrails 훅(판정 유지, 오류 때 전체 차단 대신 확인 창, `onFailure` 등록)<br>알림 훅 초안 `drafts/hooks/notify.sh`(세 운영체제 분기, 60초 임계, 주입 방지)<br>실시간 세션 현황 `base/skills/live-status`(상태 추적·HTTP·Host 검사·개인정보 비노출)<br>문서 낡음 알림 훅 `base/hooks/doc-drift-check.sh`(사라진 경로 참조·링크 대상·CHANGELOG 문구, 경고만)<br>이슈 닫기 검사 훅 `.claude/hooks/close-check.sh`(남은 미검증이 없을 때만 닫기) |
 | [tools/check-cram.sh](tools/check-cram.sh)·[base/hooks/check-cram.py](base/hooks/check-cram.py) | 목록 줄바꿈 규칙(콜론·em-dash 크램) 검사<br>한 단어 필드명 + 서술문 아닌 값은 필드 나열로 보고 통과<br>`--staged`로 커밋 전 자동 검사, `--add-exception`으로 오탐 예외 등록 |
-| [.claude/hooks/](.claude/hooks/) | 저장소 전용 훅<br>`baseline-guard.sh`+`baseline_guard.py`(`base/` 쓰기 확인, 공통 모듈은 `base/hooks/hooklib.py`), `close-check.sh`+`close_check.py`(이슈를 닫기 전 남은 미검증 절 확인, 없으면 차단, `한계` 항목은 확인 창), `pre-commit-check.sh`(이슈 번호·크램 검사로 커밋 차단, `base/`·`tools/` 변경에 CHANGELOG가 없으면 경고), `handoff-stale-check.sh`(세션 시작 때 HANDOFF가 닫힌 이슈를 가리키면 알림), `progress-stale-check.sh`(세션 시작 때 PROGRESS §0 이 기기 행에 설치 버전이 없으면 알림), `session-end-check.sh`(base/ 변경 시 PROGRESS §0 갱신, 그 외엔 관련 Issue 댓글·닫기 확인 안내) |
-| [.github/workflows/lint.yml](.github/workflows/lint.yml) | push마다 markdownlint·shellcheck·문서 상한 검사 |
+| [.claude/hooks/](.claude/hooks/) | 저장소 전용 훅<br>`baseline-guard.sh`+`baseline_guard.py`(`base/` 쓰기 확인, 공통 모듈은 `base/hooks/hooklib.py`), `close-check.sh`+`close_check.py`(남은 미검증이 `없음`일 때만 닫기 허용, `검증 제외` 항목은 확인 창), `pre-commit-check.sh`(이슈 번호·크램 검사로 커밋 차단, `base/`·`tools/` 변경에 CHANGELOG가 없으면 경고), `handoff-stale-check.sh`(세션 시작 때 HANDOFF가 닫힌 이슈를 가리키면 알림), `progress-stale-check.sh`(세션 시작 때 PROGRESS §0 이 기기 행에 설치 버전이 없으면 알림), `session-end-check.sh`(base/ 변경 시 PROGRESS §0 갱신, 그 외엔 관련 Issue 댓글·닫기 확인 안내) |
+| [.github/workflows/lint.yml](.github/workflows/lint.yml) | push마다(그리고 주 1회) markdownlint·shellcheck·문서 상한 검사와 세 운영체제 시험 |
 | [.github/workflows/issue-format-check.yml](.github/workflows/issue-format-check.yml) | 이슈 본문·댓글이 올라오면 라벨별 필수 헤딩과 목록 줄바꿈 규칙을 검사해 위반을 댓글과 라벨로 알림 |
+| [.github/workflows/close-verify.yml](.github/workflows/close-verify.yml) | 완료로 닫힌 이슈에 미검증이 남아 있으면 다시 엶 |
+| [.github/workflows/release.yml](.github/workflows/release.yml) | 태그 push 시 [.github/release-notes/](.github/release-notes/) 노트로 Release 생성 |
 | [.github/dependabot.yml](.github/dependabot.yml) | 워크플로가 쓰는 액션 버전 업데이트 |
 
 ## 어디서 무엇이 적용되나
 
-같은 SKILL.md가 모든 표면에서 통하지만, **넣는 방법과 지원 범위가 다르다.** 웹에 올린 스킬과 `~/.claude/skills/`는 서로 자동 동기화되지 않음.
-
-| 표면 | 스킬 | CLAUDE.md | 훅 | 비고 |
-| --- | --- | --- | --- | --- |
-| Claude Code CLI | `~/.claude/skills/` 복사 | `~/.claude/CLAUDE.md` | `~/.claude/settings.json` | 전부 지원 |
-| Claude Code VS Code 확장 | CLI와 동일 (`~/.claude` 공유) | 동일 | 동일 | 명령/스킬은 CLI의 부분집합(`/`로 확인). `!`·탭 완성 없음 |
-| Claude.ai 웹 · 데스크톱 채팅 | **Customize → Skills**에 zip 업로드(Pro 이상) | 없음 → 프로젝트 **Project instructions**에 붙여넣기 | 없음 | 계정 단위. 코드 실행 켜져 있어야 함 |
-| Cowork (데스크톱) | 계정에서 켠 스킬을 세션 시작 시 로드. `~/.claude/skills/`는 **안 읽음** | 없음 | 없음 | 로컬 전용 스킬을 쓰려면 웹에도 올리거나 저장소 `.claude/skills/`에 커밋 |
-| Claude Design (`claude.ai/design`) | 없음<br>디자인 시스템(스크린샷·자산·코드베이스) 첨부로 대체 | 없음 | 없음 | 결과를 Claude Code로 handoff 가능 |
-| 클라우드 세션 (claude.ai/code) | 계정 스킬 + 저장소 `.claude/skills/` | 저장소 `CLAUDE.md` | 저장소 settings | 개인 `~/.claude`는 전달 안 됨 |
-
-결론: **원본은 이 저장소, 배포는 두 갈래**다: (1) `~/.claude`에 복사(CLI·VS Code), (2) `pack.sh`로 zip 만들어 웹에 업로드(웹·데스크톱·Cowork). 웹에서 켠 스킬을 CLI로 끌어오는 `CLAUDE_CODE_SYNC_SKILLS=1 claude -p ...`도 있지만 비대화형 전용이라 이 저장소 방식이 더 단순함.
+CLI·VS Code·웹에서 스킬·지침·훅을 넣는 방법의 차이는 [docs/surfaces.md](docs/surfaces.md).
 
 ## 설치 (요약)
 

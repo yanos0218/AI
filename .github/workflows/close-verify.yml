@@ -1,0 +1,38 @@
+name: 닫힌 이슈 검증 확인
+
+# 웹 화면에서 닫으면 저장소 훅(close-check)이 못 보므로, 완료로 닫힌 이슈의 마지막 댓글을 같은 코드로 검사하고
+# 남은 미검증이 있으면 다시 연다(Issue #317). GITHUB_TOKEN으로 다시 열면 이 워크플로가 되돌아 돌지 않는다.
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    if: github.event.issue.state_reason == 'completed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 남은 미검증 확인
+        run: |
+          rc=0
+          python3 .claude/hooks/close_check.py --verify "${ISSUE_NUMBER}" > /tmp/reason.txt || rc=$?
+          cat /tmp/reason.txt
+          [[ "${rc}" -eq 0 ]] && exit 0
+          [[ "${rc}" -eq 2 ]] || exit 1
+          {
+            echo '<!-- close-verify format-check -->'
+            echo '## 남은 미검증이 있어 다시 엶'
+            echo
+            echo "- $(cat /tmp/reason.txt)"
+          } > /tmp/comment.md
+          gh issue reopen "${ISSUE_NUMBER}"
+          gh issue comment "${ISSUE_NUMBER}" --body-file /tmp/comment.md
