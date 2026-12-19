@@ -249,12 +249,19 @@ def read_file(path, cwd):
         return None
 
 
-def option_bodies(cmd, seg_start, seg_end, opts_text, opts_file, env, cwd):
+def option_bodies(cmd, seg_start, seg_end, opts_text, opts_file, env, cwd, cluster=False):
     """구간 안의 옵션들에서 본문 목록. 하나라도 못 읽으면 None(모름)."""
     bodies = []
-    pat = re.compile(r'(?<=\s)(' + '|'.join(re.escape(o) for o in opts_text + opts_file) + r')(?=[\s=])')
+    names = '|'.join(re.escape(o) for o in opts_text + opts_file)
+    tail = r'(?=[\s=])'
+    if cluster:   # git commit의 묶은 짧은 옵션(-am)과 붙여 쓴 값(-m"…")도 본다(Issue #324)
+        names = r'-[aesnqvpioz]*[mF]|' + names
+        tail = r'(?=[\s="\'])'
+    pat = re.compile(r'(?<=\s)(' + names + r')' + tail)
     for m in pat.finditer(cmd, seg_start, seg_end):
         opt = m.group(1)
+        if cluster and not opt.startswith('--'):
+            opt = '-' + opt[-1]
         # "$(cat <<'EOF' … EOF)" — 본문 안의 괄호·따옴표 때문에 따옴표 추적이 틀어지므로 끝 표시 줄로 바로 자른다
         hd = re.match(r'[\s=]*"?\$\(\s*cat\s+<<-?\s*[\'"]?([A-Za-z_]+)[\'"]?[^\n]*\n', cmd[m.end():])
         if hd and opt in opts_text:
@@ -325,7 +332,7 @@ def targets(cmd, cwd):
         if not real(m.start()):
             continue
         end = segment(cmd, m.start())
-        b = option_bodies(cmd, m.start(), end, ['-m', '--message'], ['-F', '--file'], env, cwd)
+        b = option_bodies(cmd, m.start(), end, ['-m', '--message'], ['-F', '--file'], env, cwd, cluster=True)
         if b is not None and b:
             b = ['\n\n'.join(b)]      # -m 여러 개는 문단으로 이어 붙는다
         out.append(('commit', b))
