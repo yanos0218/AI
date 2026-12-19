@@ -27,6 +27,7 @@
 - [ ] 9. 이슈 정리
   - 열린 Issue(`gh issue list --state open`) 우선순위 재검토. PROGRESS §0 표가 실제 배포 상태와 맞는지 확인
   - 파생 관계인데 sub-issue로 안 묶인 것 없는지도 함께: 본문에서 다른 이슈 번호(`#N`)를 파생 의미로 언급한 것 찾아 대조(`docs/issue-format.md` "이슈 수명 관리")
+  - 예약 실행 확인: `gh run list --workflow lint.yml --event schedule --limit 3`의 최근 실행이 2주 안인지 봄. GitHub 예약은 몇 시간 늦거나 건너뛸 수 있고, 공개 저장소는 60일간 활동이 없으면 꺼짐. 없으면 Actions 화면에서 워크플로 사용 상태부터 확인([Issue #318](https://github.com/yanos0218/AI/issues/318))
 - [ ] 10. 검토표 갱신
   - docs/review-vs-official.md에서 상태가 바뀐 행 갱신. 새로 발견한 문제·제안은 Issue로(`task`/`bug` 라벨, 2026-09-12부터 파일 대신). 새 기능은 조사 규칙대로 조사해 `research` 라벨 이슈로
 - [ ] 11. 릴리즈 판단

@@ -7,9 +7,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  # 주 1회 예약 시험: 커밋이 없어도 러너 환경이 바뀌어 깨지는 것을 잡는다(Issue #318). 월요일 06:17(KST)
+  # 주 1회 예약 시험: 커밋이 없어도 러너 환경이 바뀌어 깨지는 것을 잡는다(Issue #318). 월요일 00:00(KST). GitHub 예약은 몇 시간 늦게 시작할 수 있음
   schedule:
-    - cron: '17 21 * * 0'
+    - cron: '0 15 * * 0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
