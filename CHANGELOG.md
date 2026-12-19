@@ -26,6 +26,9 @@
 
 ### Fixed
 
+- `verifier-guard`가 `/bin/rm`·`xargs rm`·`find -delete`·`bash -c` 안의 삭제 등도 차단함([Issue #323](https://github.com/yanos0218/AI/issues/323))
+- 형식 검사가 `git commit -am` 같은 묶은 옵션의 메시지도 봄([Issue #324](https://github.com/yanos0218/AI/issues/324))
+- 컴팩션 스냅샷이 테스트 결과의 끝부분을 남기고, 한글 폴더 이름끼리 파일이 겹치지 않음([Issue #322](https://github.com/yanos0218/AI/issues/322))
 - `git-guardrails.sh`가 `rm -fr`·`rm -r -f`·`find -delete`·`git checkout .`·`git restore`·`git switch -f`·`git stash drop`·`gh release delete`·`gh pr merge`·`gh api -X DELETE`와 따옴표·옵션·`cd` 뒤의 스크립트 실행도 확인함([Issue #320](https://github.com/yanos0218/AI/issues/320))
 - `install.sh`가 고친 hooks·agents·rules·claude-md-details를 덮기 전에 `backups/`에 보관함([Issue #321](https://github.com/yanos0218/AI/issues/321))
 - `check-doc-sync.py`가 `.py`·`.ps1` 도구도 검사함([Issue #319](https://github.com/yanos0218/AI/issues/319))

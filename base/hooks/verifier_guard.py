@@ -6,11 +6,16 @@ import sys
 
 import hooklib as h
 
-A = r'(?:^|[;&|(`\n])\s*(?:sudo\s+)?'
+# 명령 자리: 문자열 처음·; & | ( ` { 뒤, then·do·else·-exec 뒤, bash -c·eval의 따옴표 안.
+# 그 뒤에 낀 sudo·env·xargs 같은 앞 명령, 변수 대입, /bin/ 같은 경로는 건너뛴다(Issue #323)
+A = (r'(?:^|[;&|(`{\n]|\b(?:then|do|else)\s|\s-exec(?:dir)?\s|\b(?:(?:ba|z|da)?sh\s+(?:-\w+\s+)*-\w*c|eval)\s+["\'])'
+     r'\s*(?:(?:(?:sudo|env|command|exec|nohup|time|nice|xargs)(?:\s+-[^\s;&|]+(?:\s+(?:\{\}|\d+))?)*|[A-Za-z_]\w*=[^\s;&|]*)\s+)*'
+     r'(?:[^\s;&|"\'=]*/)?')
 RULES = [
-    (A + r'git(?:\s+-C\s+\S+)?\s+(commit|push|reset|checkout|clean|rebase|merge|tag|stash|add|rm|mv|restore|switch|revert|'
+    (A + r'git(?:\s+(?:-[Cc]\s+\S+|--[\w-]+(?:=\S+)?))*\s+(commit|push|reset|checkout|clean|rebase|merge|tag|stash|add|rm|mv|restore|switch|revert|'
          r'cherry-pick|am|apply|branch|init|clone|pull|fetch)(\s|$)', 'git 상태를 바꾸는 명령'),
     (A + r'(rm|rmdir|mv|cp|chmod|chown|touch|mkdir|ln|dd|truncate|tee)(\s|$)', '파일을 만들거나 바꾸거나 지우는 명령'),
+    (r'\bfind\s[^;&|\n]*\s-delete\b', '파일을 만들거나 바꾸거나 지우는 명령'),
     (r'(sed|perl)\s+(-[a-zA-Z]*i|--in-place)', '파일을 제자리에서 고치는 명령'),
     (A + r'(npm|pnpm|yarn|bun|pip|pip3|uv|brew|apt|apt-get|dnf|yum|choco|winget)\s+(install|i|add|remove|uninstall|publish|update|upgrade)(\s|$)',
      '패키지 설치·배포 명령'),

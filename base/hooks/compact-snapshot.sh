@@ -37,7 +37,8 @@ TRANSCRIPT_PATH="$(get_field transcript_path)"
 SNAP_DIR="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/compact-snapshots"
 mkdir -p "${SNAP_DIR}" 2>/dev/null
 
-SLUG="$(printf '%s' "${CWD}" | tr -c 'A-Za-z0-9' '_')"
+# 한글 폴더 이름은 _로 바뀌어 겹칠 수 있어 경로의 검사합을 붙인다(Issue #322). compact-snapshot-show.sh와 같은 식
+SLUG="$(printf '%s' "${CWD}" | tr -c 'A-Za-z0-9' '_')_$(printf '%s' "${CWD}" | cksum | cut -d' ' -f1)"
 SNAP_FILE="${SNAP_DIR}/${SLUG}.md"
 
 {
@@ -103,7 +104,8 @@ try:
                         text = " ".join(b.get("text", "") for b in rc if isinstance(b, dict))
                     else:
                         text = str(rc or "")
-                    tool_results[tid] = text[:300]
+                    # 실패 건수는 보통 끝에 있어 앞뒤를 함께 남긴다(Issue #322)
+                    tool_results[tid] = text if len(text) <= 600 else text[:200] + " … " + text[-400:]
 except Exception:
     pass
 

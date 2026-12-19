@@ -30,7 +30,8 @@ CWD="$(get_field cwd)"
 [[ -n "${CWD}" ]] || exit 0
 
 SNAP_DIR="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/compact-snapshots"
-SLUG="$(printf '%s' "${CWD}" | tr -c 'A-Za-z0-9' '_')"
+# 한글 폴더 이름은 _로 바뀌어 겹칠 수 있어 경로의 검사합을 붙인다(Issue #322). compact-snapshot-show.sh와 같은 식
+SLUG="$(printf '%s' "${CWD}" | tr -c 'A-Za-z0-9' '_')_$(printf '%s' "${CWD}" | cksum | cut -d' ' -f1)"
 SNAP_FILE="${SNAP_DIR}/${SLUG}.md"
 
 if [[ -f "${SNAP_FILE}" ]]; then

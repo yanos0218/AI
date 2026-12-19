@@ -32,6 +32,14 @@ expect() { local got; got="$(decide "${2}" "${3}" "${4}")"; if [[ "${got}" == "$
 expect allow verifier-guard.sh Bash 'bash check.sh' '검사 명령 통과'
 expect deny  verifier-guard.sh Bash "$(printf 'cd x\ngit add a.txt')" '여러 줄 안의 git add 차단'
 expect allow verifier-guard.sh Bash 'python -c "print(1 > 0)"' '따옴표 안 > 는 쓰기 아님'
+# Issue #323: 경로·앞 명령·따옴표 속 명령·find -delete
+for c in '/bin/rm a' 'ls | xargs rm' 'ls | xargs -0 -n 1 rm -f' 'find . -name x -delete' 'find . -exec rm {} \;' \
+  'bash -c "rm -rf build"' "sh -c 'cd x && rm a'" 'eval "rm a"' 'env A=1 rm a' 'if true; then rm a; fi' 'git -c a=b push' 'git --no-pager commit -m x'; do
+  expect deny verifier-guard.sh Bash "${c}" "차단: ${c}"
+done
+for c in 'grep -rn rm src' 'ls | xargs grep rm' 'find . -name "*.sh" | xargs shellcheck' '/usr/bin/env bash check.sh' 'bash -c "npm test"' 'git -c a=b status'; do
+  expect allow verifier-guard.sh Bash "${c}" "통과: ${c}"
+done
 expect deny  verifier-guard.sh Bash 'echo hi > out.txt' '리다이렉션 차단'
 expect allow verifier-guard.sh Bash 'npm test 2>&1 | tail -5' '출력 합치기는 쓰기 아님'
 expect deny  verifier-guard.sh Bash 'x=$(rm -rf build)' '명령 치환 안의 rm 차단'
@@ -132,6 +140,20 @@ printf '{"cwd":"%s","transcript_path":"%s/transcript.jsonl"}' "${tmp}" "${tmp}" 
 snap="$(ls "${tmp}"/compact-snapshots/*.md 2>/dev/null | head -1)"
 grep -q '최근 테스트/빌드 명령' "${snap:-/nonexistent}" 2>/dev/null && ok || ng 'compact-snapshot 테스트 결과 절 기록(ASCII 출력)'
 grep -q '3 passed 한글 결과' "${snap:-/nonexistent}" 2>/dev/null && ok || ng 'compact-snapshot 한글 결과가 UTF-8로 남음'
+
+# Issue #322: 긴 결과의 끝(실패 건수)이 남고, 한글 폴더 이름끼리 파일이 겹치지 않는다
+long="$(printf 'x%.0s' $(seq 1 900))"
+printf '%s\n' \
+  '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"pytest tests/"}}]}}' \
+  "{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t2\",\"content\":\"${long} 7 failed\"}]}}" > "${tmp}/long.jsonl"
+rm -rf "${tmp}/compact-snapshots"
+for d in 가 나; do
+  printf '{"cwd":"%s/%s","transcript_path":"%s/long.jsonl"}' "${tmp}" "${d}" "${tmp}" | bash "$(hook compact-snapshot.sh)"
+done
+grep -q '7 failed' "${tmp}"/compact-snapshots/*.md && ok || ng 'compact-snapshot 긴 결과의 끝부분 보존'
+[[ "$(ls "${tmp}"/compact-snapshots/*.md | wc -l | tr -d ' ')" == 2 ]] && ok || ng 'compact-snapshot 한글 폴더 이름이 겹치지 않음'
+shown="$(printf '{"cwd":"%s/가"}' "${tmp}" | bash "$(hook compact-snapshot-show.sh)")"
+[[ "${shown}" == *'7 failed'* ]] && ok || ng 'compact-snapshot-show가 같은 파일을 찾음'
 
 echo "통과 ${pass} / 실패 ${fail}"
 [[ "${fail}" -eq 0 ]]
