@@ -38,10 +38,18 @@ IFS= read -r -d '' input || true
 cmd_re='"command"[[:space:]]*:[[:space:]]*"[[:space:]]*'
 
 script_path=""
-if [[ "${input}" =~ ${cmd_re}(bash|sh|source)[[:space:]]+([^\&\|\;\"[:space:]]+\.sh) ]]; then
-  script_path="${BASH_REMATCH[2]}"
-elif [[ "${input}" =~ ${cmd_re}(\./[^\&\|\;\"[:space:]]+\.sh) ]]; then
-  script_path="${BASH_REMATCH[1]}"
+# 명령 자리(문자열 처음, && ; | 뒤)의 bash·sh·source x.sh와 ./x.sh. bash 옵션(-x 등)과 따옴표를 허용한다(Issue #320)
+at="(${cmd_re}|[\;\&\|][[:space:]]*)"
+q="(\\\\\"|')?"
+p='([^][&|;"'"'"'\\[:space:]]+\.sh)'
+if [[ "${input}" =~ ${at}(bash|sh|source)[[:space:]]+(-[A-Za-z]+[[:space:]]+)*${q}${p} ]]; then
+  script_path="${BASH_REMATCH[5]}"
+elif [[ "${input}" =~ ${at}${q}(\./[^][\&\|\;\"\'\\[:space:]]+\.sh) ]]; then
+  script_path="${BASH_REMATCH[3]}"
+fi
+# cd 폴더 && bash x.sh: 상대 경로가 여기 없으면 옮겨 간 폴더에서 찾는다
+if [[ -n "${script_path}" && ! -f "${script_path}" && "${input}" =~ ${cmd_re}cd[[:space:]]+([^\&\;\"[:space:]]+) ]]; then
+  script_path="${BASH_REMATCH[1]}/${script_path}"
 fi
 
 script_content=""
@@ -67,9 +75,10 @@ gp="(^|[^[:alnum:]_]|\\\\[nrt])git(${s}${gopt}${s}${gval}|${s}-[^[:space:]]*)*${
 # 한 조각에 같은 하위 명령이 여러 번 나와도 모두 본다. 하나라도 참이면 0.
 seg='[^;&|]*'
 rest=""
-git_sub_any() {
-  local text="${search_text}" sub="${1}" pred="${2}" m
-  while [[ "${text}" =~ ${gp}${sub}(${seg}) ]]; do
+# $1 = 명령 앞부분 패턴, $2 = 하위 명령(또는 명령 이름) 낱말, $3 = 판정 함수
+sub_any() {
+  local text="${search_text}" pre="${1}" sub="${2}" pred="${3}" m
+  while [[ "${text}" =~ ${pre}${sub}(${seg}) ]]; do
     m="${BASH_REMATCH[0]}"
     rest="${m#*"${sub}"}"
     "${pred}" && return 0
@@ -77,14 +86,41 @@ git_sub_any() {
   done
   return 1
 }
+git_sub_any() { sub_any "${gp}" "${1}" "${2}"; }
+# 낱말 끝: 공백, 문자열 끝, JSON의 닫는 따옴표나 이스케이프
+e='($|[[:space:]]|"|\\)'
+# git이 아닌 명령의 앞 경계(term, confirm 같은 낱말의 끝은 제외)
+wb='(^|[^[:alnum:]_-]|\\[nrt])'
+ghp="${wb}gh(${s}(-R|--repo)(${s}|=)[^[:space:]]+)?${s}"
+p_true()     { return 0; }
 p_reset()    { [[ "${rest}" =~ ${s}--hard ]]; }
 p_clean()    { [[ "${rest}" =~ ${s}(-[A-Za-z]*f|--force) ]]; }
-p_checkout() { [[ "${rest}" =~ ${s}--(${s}|$) ]]; }
+p_checkout() {
+  [[ "${rest}" =~ ${s}--(${s}|$) ]] && return 0
+  [[ "${rest}" =~ ${s}\./?${e} ]] && return 0
+  [[ "${rest}" =~ ${s}(-[A-Za-z]*f[A-Za-z]*|--force)${e} ]]
+}
+p_switch()   { [[ "${rest}" =~ ${s}(-[A-Za-z]*f[A-Za-z]*|--force|--discard-changes)${e} ]]; }
+# 스테이징만 되돌리는 것(--staged, -S)은 작업 파일이 남으므로 제외
+p_restore()  {
+  [[ "${rest}" =~ ^${s} ]] || return 1
+  [[ "${rest}" =~ ${s}(--staged|-S)${e} ]] || return 0
+  [[ "${rest}" =~ ${s}(--worktree|-W)${e} ]]
+}
+p_stash()    { [[ "${rest}" =~ ^${s}(drop|clear)${e} ]]; }
 p_tag()      { [[ "${rest}" =~ ${s}(-[A-Za-z]*d|--delete) ]]; }
 p_branch() {
   [[ "${rest}" =~ ${s}-[A-Za-z]*D ]] && return 0
   [[ "${rest}" =~ ${s}(-[A-Za-z]*d|--delete) ]] && [[ "${rest}" =~ ${s}(-[A-Za-z]*f|--force) ]]
 }
+# rm은 재귀(-r, -R, --recursive)와 강제(-f, --force)가 순서·묶음과 상관없이 함께 있을 때
+p_rm() {
+  [[ "${rest}" =~ ^${s} ]] || return 1
+  [[ "${rest}" =~ ${s}(-[A-Za-z]*[rR][A-Za-z]*|--recursive)${e} ]] && [[ "${rest}" =~ ${s}(-[A-Za-z]*f[A-Za-z]*|--force)${e} ]]
+}
+p_find()     { [[ "${rest}" =~ ${s}-delete${e} ]]; }
+p_ri()       { [[ "${rest}" =~ ${s}-[Rr](e(c(u(r(s(e)?)?)?)?)?)?${e} ]]; }
+p_api()      { [[ "${rest}" =~ (${s}-X|${s}--method)(${s}|=)?[\"\'\\]*[Dd][Ee][Ll][Ee][Tt][Ee] ]]; }
 reason=""
 # push 뒤 경계(Issue #277): push-to-checkout, pushall처럼 push로 시작하는 다른 낱말은 제외한다.
 if [[ "${search_text}" =~ ${gp}push($|[^[:alnum:]_-]) ]]; then
@@ -107,8 +143,10 @@ elif git_sub_any clean p_clean; then
   reason="git clean -f -- untracked 파일이 복구 불가능하게 삭제됩니다."
 elif git_sub_any branch p_branch; then
   reason="git branch -D -- 병합 안 된 커밋이 있어도 강제로 브랜치가 삭제됩니다."
-elif git_sub_any checkout p_checkout || [[ "${search_text}" =~ ${gp}restore${s}\. ]]; then
-  reason="git checkout -- / restore . -- 커밋 안 된 로컬 변경이 되돌려집니다."
+elif git_sub_any checkout p_checkout || git_sub_any restore p_restore || git_sub_any switch p_switch; then
+  reason="git checkout / restore / switch -f -- 커밋 안 된 로컬 변경이 되돌려집니다."
+elif git_sub_any stash p_stash; then
+  reason="git stash drop / clear -- 보관해 둔 변경이 삭제됩니다."
 elif git_sub_any tag p_tag; then
   reason="git tag -d -- 로컬 태그가 삭제됩니다(원격 태그는 별도로 지워야 함)."
 elif [[ "${search_text}" == *--no-verify* ]]; then
@@ -119,8 +157,16 @@ elif [[ "${search_text}" =~ gh${s}release${s}create ]]; then
   reason="gh release create -- GitHub Release가 공개로 생성됩니다."
 elif [[ "${search_text}" =~ gh${s}repo${s}delete ]]; then
   reason="gh repo delete -- 저장소가 영구 삭제됩니다."
-elif [[ "${search_text}" =~ rm${s}-[A-Za-z]*r[A-Za-z]*f|Remove-Item[^\|]*-Recurse ]]; then
+elif sub_any "${ghp}" "release${s}delete" p_true; then
+  reason="gh release delete -- GitHub Release가 삭제됩니다."
+elif sub_any "${ghp}" "pr${s}merge" p_true; then
+  reason="gh pr merge -- 원격 브랜치에 병합됩니다."
+elif sub_any "${ghp}" api p_api; then
+  reason="gh api DELETE -- 원격의 대상이 삭제됩니다."
+elif sub_any "${wb}" rm p_rm || sub_any "${wb}" Remove-Item p_ri || [[ "${search_text}" =~ Remove-Item[^\|]*-Recurse ]]; then
   reason="rm -rf / Remove-Item -Recurse -- 파일이 복구 불가능하게 삭제됩니다."
+elif sub_any "${wb}" find p_find; then
+  reason="find -delete -- 찾은 파일이 복구 불가능하게 삭제됩니다."
 fi
 
 if [[ -n "${reason}" ]]; then

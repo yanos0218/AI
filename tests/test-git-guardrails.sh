@@ -181,6 +181,39 @@ do
 done
 printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
 
+run_hook_at() { printf '{"tool_input":{"command":"%s"}}' "$1" | bash "${abs_hook}"; }
+echo "== 7. 흔한 변형 삭제·되돌리기 명령(Issue #320)"
+n_ask=0; n_pass=0
+for c in \
+  'rm -fr /tmp/x' 'rm -r -f /tmp/x' 'rm -f -r /tmp/x' 'rm -Rf /tmp/x' 'rm --recursive --force /tmp/x' '/bin/rm -rf x' 'rm x -rf' \
+  'find . -name a -delete' 'Remove-Item x -r -fo' 'Remove-Item -Recurse x' \
+  'git checkout .' 'git checkout -f main' 'git checkout -- a.txt' 'git restore file.txt' 'git restore -SW a' 'git restore --staged --worktree a' \
+  'git switch -f main' 'git switch --discard-changes main' 'git stash drop' 'git stash clear' \
+  'gh release delete v1 -y' 'gh -R o/r release delete v1' 'gh api -X DELETE repos/o/r' 'gh api --method=delete repos/o/r' 'gh pr merge 3'
+do
+  out="$(run_hook "${c}")"
+  n_ask=$((n_ask + 1))
+  chk "ask: ${c}" 'grep -q "\"permissionDecision\":\"ask\"" <<<"${out}" && ! grep -q "예상 밖 오류" <<<"${out}"'
+done
+for c in \
+  'rm file.txt' 'rm -f file.txt' 'rm -r emptydir' 'docker rm -f c1' 'echo confirm -rf' 'find . -name a' 'Remove-Item x -Force' \
+  'git checkout .gitignore' 'git checkout ./src/a.txt' 'git checkout -b fix' 'git restore --staged a.txt' 'git switch main' 'git switch -c new' \
+  'git stash' 'git stash pop' 'git stash list' 'gh release view v1' 'gh pr view 3' 'gh api repos/o/r'
+do
+  out="$(run_hook "${c}")"
+  n_pass=$((n_pass + 1))
+  chk "통과(출력 없음): ${c}" '[[ -z "${out}" ]]'
+done
+printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
+
+echo "== 8. 스크립트로 감싼 형태(Issue #320)"
+printf 'rm -rf /tmp/zzz\n' > "${T}/evil.sh"; chmod +x "${T}/evil.sh"
+abs_hook="$(pwd)/${HOOK}"; [[ "${HOOK}" == /* ]] && abs_hook="${HOOK}"
+for c in 'bash evil.sh' 'bash \"evil.sh\"' 'bash -x ./evil.sh' 'cd . && bash evil.sh' 'echo a; sh evil.sh' './evil.sh'; do
+  out="$(cd "${T}" && run_hook_at "${c}")"
+  chk "ask: ${c}" 'grep -q "evil.sh 안에서" <<<"${out}"'
+done
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"

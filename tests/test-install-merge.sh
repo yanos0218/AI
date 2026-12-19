@@ -340,6 +340,19 @@ else
   echo "  건너뜀  이 환경은 심볼릭 링크를 만들지 못함"
 fi
 
+echo "== 17. 고친 hooks·agents·rules·claude-md-details는 덮기 전에 보관(Issue #321)"
+H17="${T}/home17"; mkdir -p "${H17}/hooks" "${H17}/agents" "${H17}/rules" "${H17}/claude-md-details"
+for f in hooks/git-guardrails.sh agents/verifier.md rules/docs-format.md claude-md-details/research.md; do echo "내가 고침 ${f}" > "${H17}/${f}"; done
+CLAUDE_CONFIG_DIR="${H17}" bash tools/install.sh >"${T}/out17.txt" 2>&1
+n17=0
+for f in hooks/git-guardrails.sh agents/verifier.md rules/docs-format.md claude-md-details/research.md; do
+  bk="$(find "${H17}/backups/claude-config" -path "*/${f}" 2>/dev/null | head -1)"
+  chk "${f} 보관본에 고친 내용"            '[[ -n "${bk}" ]] && grep -q "내가 고침" "${bk}"'
+  chk "${f} 원본으로 교체"                 'cmp -s "base/${f}" "${H17}/${f}"'
+  n17=$((n17 + 1))
+done
+printf '  대조한 파일: %s개\n' "${n17}"
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"

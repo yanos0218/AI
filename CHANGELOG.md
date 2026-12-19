@@ -9,15 +9,21 @@
 
 ### Added
 
+- 완료로 닫힌 이슈에 미검증이 남으면 다시 여는 `close-verify.yml`, 태그 push로 Release를 만드는 `release.yml`, `lint.yml` 주 1회 예약 실행([Issue #317](https://github.com/yanos0218/AI/issues/317), [Issue #318](https://github.com/yanos0218/AI/issues/318))
+- 훅 3개 시험 `tests/test-repo-hooks.sh`([Issue #319](https://github.com/yanos0218/AI/issues/319))
 - `tools/pack.sh`가 웹 Project instructions용 합본 `dist/claude-md-web.md`를 만듦. 전역 지침 뒤에 `claude-md-details/` 내용을 부록으로 붙이고 본문의 `~/.claude/...` 안내를 부록 안내로 바꿈. 시험 `tests/test-pack-web.sh`를 CI에 추가([Issue #243](https://github.com/yanos0218/AI/issues/243))
 
 ### Changed
 
+- 이 저장소의 이슈는 남은 미검증이 `없음`일 때만 닫음. `후속`·`한계`로 닫는 것을 없애고, 확인할 방법이 없는 항목만 `검증 제외`로 사용자 승인([Issue #317](https://github.com/yanos0218/AI/issues/317))
 - 설치 문서에 Windows의 사용자 mod 차단 적용·되돌리기 절차와 시험 결과(VS Code 새 대화 포함)를 추가([Issue #290](https://github.com/yanos0218/AI/issues/290))
 - 웹용 합본 `dist/claude-md-web.md`의 첫 제목 뒤에 조사 규칙 요약(스타 수·소규모 표시, 확인 표시, 찾아본 범위)을 앞세움. 웹이 부록 끝의 규칙을 놓치는 일이 반복돼서이며 효과는 웹 재시험 전까지 미검증([Issue #310](https://github.com/yanos0218/AI/issues/310))
 
 ### Fixed
 
+- `git-guardrails.sh`가 `rm -fr`·`rm -r -f`·`find -delete`·`git checkout .`·`git restore`·`git switch -f`·`git stash drop`·`gh release delete`·`gh pr merge`·`gh api -X DELETE`와 따옴표·옵션·`cd` 뒤의 스크립트 실행도 확인함([Issue #320](https://github.com/yanos0218/AI/issues/320))
+- `install.sh`가 고친 hooks·agents·rules·claude-md-details를 덮기 전에 `backups/`에 보관함([Issue #321](https://github.com/yanos0218/AI/issues/321))
+- `check-doc-sync.py`가 `.py`·`.ps1` 도구도 검사함([Issue #319](https://github.com/yanos0218/AI/issues/319))
 - `pdf-extract` 스킬이 PDF를 내려받을 때 변환 결과와 같은 폴더에 받게 함. `pdf-extract-out`에 원본만 받으면 `.gitignore`가 생기지 않아 커밋될 수 있었음([Issue #315](https://github.com/yanos0218/AI/issues/315))
 - 이 저장소의 `close-check.sh`가 클라우드 세션의 댓글 끝 서명 줄을 "남은 미검증" 목록 위반으로 판정해 닫기를 막던 문제를 고침([Issue #314](https://github.com/yanos0218/AI/issues/314))
 - `tools/eng-scan.py`가 `LC_ALL=C` 등 한글을 지원하지 않는 출력 설정에서 `UnicodeEncodeError`로 끝나던 문제를 고침([Issue #292](https://github.com/yanos0218/AI/issues/292))

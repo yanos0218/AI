@@ -4,7 +4,7 @@
 #   bash tools/install.sh --dry-run  무엇이 바뀔지만 보여주고 손대지 않음
 # 하는 일: CLAUDE.md·hooks·skills·agents 복사, settings.json에 base 값을 병합(규칙은 tools/settings_merge.py, 그 밖의 기기별 키는 유지).
 # 하지 않는 일: 사용자 값을 백업 없이 지우지 않는다(Issue #194).
-#   CLAUDE.md·settings.json은 다르면 .bak.<시각>으로 백업, 내용이 다른 스킬은 ~/.claude/backups/claude-config/<시각>/에 보관한 뒤 교체.
+#   CLAUDE.md·settings.json은 다르면 .bak.<시각>으로 백업, 내용이 다른 hooks·agents·rules·claude-md-details·스킬은 ~/.claude/backups/claude-config/<시각>/에 보관한 뒤 교체.
 #   settings.json의 permissions 목록은 합집합, 사용자가 직접 넣은 훅은 남긴다.
 #   이 도구가 만든 백업(.bak.<14자리>, backups/claude-config/<14자리>)은 종류별 최근 3개만 남기고 자동 정리(직접 만든 이름은 그대로, Issue #196).
 set -u
@@ -26,6 +26,16 @@ SRC_ABS="$(pwd)"
 say "== 대상: ${CLAUDE_HOME}  (base 버전: ${BASE_VER})"
 run mkdir -p "${CLAUDE_HOME}/hooks" "${CLAUDE_HOME}/skills" "${CLAUDE_HOME}/agents"
 
+# 사용자가 고친 파일을 덮기 전에 backups/로 보관한다(Issue #321). $1=원본 $2=대상 $3=보관 하위 폴더
+copy_keep() {
+  local bdir="${CLAUDE_HOME}/backups/claude-config/${TS}/$3"
+  if [[ -f "$2" ]] && ! cmp -s "$1" "$2"; then
+    say "  $3/$(basename "$2") 다름 → 기존 파일을 ${bdir}/ 에 보관하고 교체"
+    run mkdir -p "${bdir}"; run cp "$2" "${bdir}/"
+  fi
+  run cp "$1" "$2"
+}
+
 # 1. CLAUDE.md — 다르면 백업 후 교체
 src=base/claude-md/CLAUDE.md; dst="${CLAUDE_HOME}/CLAUDE.md"
 if [[ -f "${dst}" ]] && ! diff -q "${src}" "${dst}" >/dev/null; then
@@ -37,7 +47,7 @@ run cp "${src}" "${dst}"; say "  CLAUDE.md 설치"
 
 # 2. hooks
 # 셸 입구(*.sh)와 파이썬 본체·공통 모듈(*.py, Issue #144)을 같은 폴더에 둔다
-for f in base/hooks/*.sh base/hooks/*.py; do run cp "${f}" "${CLAUDE_HOME}/hooks/"; done
+for f in base/hooks/*.sh base/hooks/*.py; do copy_keep "${f}" "${CLAUDE_HOME}/hooks/${f##*/}" hooks; done
 run chmod +x "${CLAUDE_HOME}"/hooks/*.sh 2>/dev/null
 say "  hooks 설치: $(cd base/hooks && echo *.sh *.py)"
 
@@ -55,21 +65,21 @@ for d in base/skills/*/; do
 done
 
 # 3a. agents (서브에이전트 정의) — base/agents/*.md → ~/.claude/agents/. 폴더를 처음 만든 뒤에는 새 세션부터 인식됨
-for f in base/agents/*.md; do run cp "${f}" "${CLAUDE_HOME}/agents/"; done
+for f in base/agents/*.md; do copy_keep "${f}" "${CLAUDE_HOME}/agents/${f##*/}" agents; done
 say "  agents 설치: $(ls base/agents | tr '
 ' ' ')"
 
 # 3b. rules (모듈 규칙) — base/rules/*.md → ~/.claude/rules/
 if ls base/rules/*.md >/dev/null 2>&1; then
   run mkdir -p "${CLAUDE_HOME}/rules"
-  for f in base/rules/*.md; do run cp "${f}" "${CLAUDE_HOME}/rules/"; done
+  for f in base/rules/*.md; do copy_keep "${f}" "${CLAUDE_HOME}/rules/${f##*/}" rules; done
   say "  rules 설치: $(ls base/rules | tr '\n' ' ')"
 fi
 
 # 3c. claude-md-details (CLAUDE.md가 경로로 가리키는 세부 규칙, 필요할 때만 읽힘) — base/claude-md-details/*.md → ~/.claude/claude-md-details/
 if ls base/claude-md-details/*.md >/dev/null 2>&1; then
   run mkdir -p "${CLAUDE_HOME}/claude-md-details"
-  for f in base/claude-md-details/*.md; do run cp "${f}" "${CLAUDE_HOME}/claude-md-details/"; done
+  for f in base/claude-md-details/*.md; do copy_keep "${f}" "${CLAUDE_HOME}/claude-md-details/${f##*/}" claude-md-details; done
   say "  claude-md-details 설치: $(ls base/claude-md-details | tr '\n' ' ')"
 fi
 
