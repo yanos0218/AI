@@ -7,7 +7,9 @@ set -u
 cd "$(dirname "${0}")/.." || exit 1
 # python3·python 중 실제로 실행되는 것을 고른다(Windows 스토어 별칭 python3는 이름만 있고 실행하면 실패, Issue #255)
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
-SK="base/skills/live-status"
+# 초안을 시험할 때는 LIVE_SKILL_DIR로 바꾼다(Issue #335)
+SK="${LIVE_SKILL_DIR:-base/skills/live-status}"
+export LIVE_SKILL_DIR="${SK}" LIVE_FORCE=1     # 화면 없는 CI에서도 서버 시험을 돌린다
 T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT
 fail=0
 ok()  { printf '  ok    %s\n' "$1"; }
@@ -18,7 +20,7 @@ IS_WIN=0; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) IS_WIN=1;; esac
 # 파이썬 쪽 확인은 ASCII 키=0|1 줄로만 출력한다(Windows 파이프의 cp1252에서 한글 출력이 죽는 것을 피함)
 pyout="$(IS_WIN="${IS_WIN}" "${PY}" -I - <<'PYEOF' 2>&1
 import sys, os, json, time, threading, http.client, tempfile, stat
-sys.path.insert(0, 'base/skills/live-status/scripts')
+sys.path.insert(0, os.environ['LIVE_SKILL_DIR'] + '/scripts')
 import live
 
 def r(key, val):

@@ -9,6 +9,7 @@
 
 ### Added
 
+- 초안 2건(배포되지 않음). 실시간 현황 서버 자동 종료와 화면 없는 환경 안내([Issue #335](https://github.com/yanos0218/AI/issues/335)), 상태줄 5시간·7일 한도 사용률([Issue #336](https://github.com/yanos0218/AI/issues/336))
 - 초안 2건(배포되지 않음). 남은 작업에 이슈 번호가 없는 댓글을 거절하는 훅([Issue #332](https://github.com/yanos0218/AI/issues/332)), `repo-setup` 라이선스 점검 항목([Issue #333](https://github.com/yanos0218/AI/issues/333))
 - 완료로 닫힌 이슈에 미검증이 남으면 다시 여는 `close-verify.yml`, 태그 push로 Release를 만드는 `release.yml`, `lint.yml` 주 1회 예약 실행([Issue #317](https://github.com/yanos0218/AI/issues/317), [Issue #318](https://github.com/yanos0218/AI/issues/318))
 - 훅 3개 시험 `tests/test-repo-hooks.sh`([Issue #319](https://github.com/yanos0218/AI/issues/319))
