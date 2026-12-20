@@ -224,16 +224,3 @@ jobs:
 
       - name: install.ps1 시험
         run: .\tests\test-install-ps1.ps1
-
-  # 임시 측정 job(Issue #330). 결과를 받은 뒤 .github/tmp-measure.py와 함께 지운다
-  measure:
-    name: 임시 측정 (windows)
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: 훅 실행 시간 측정
-        shell: bash
-        run: MEASURE_BASH="$(cygpath -w "$BASH")" PYTHONIOENCODING=utf-8 python .github/tmp-measure.py
