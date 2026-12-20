@@ -191,16 +191,22 @@ Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run2-projects -Recurse 
 
 ## 3회차: VS Code가 열려 있는 상태(#248, #258, #344)
 
-[vscode.wsb](vscode.wsb)를 두 번 클릭함. 설치는 자동이고, 로그인과 대화 입력만 직접 함.
+[vscode.wsb](vscode.wsb)를 두 번 클릭함. 프로그램 준비는 자동이고, 로그인과 대화 입력만 직접 함.
+
+먼저 **실제 PC**의 저장소 폴더에서 이 PC에 설치된 VS Code, 확장, Claude Code를 복사해 둠(내려받지 않음).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\sandbox\fetch-cache.ps1
+```
 
 ### 3-1. 자동 준비
 
-- PowerShell 창이 저절로 뜨고 VS Code, Claude Code, 확장을 설치함.
+- PowerShell 창이 저절로 뜨고 VS Code, Claude Code, 확장을 복사함(설치 과정 없음).
   - "준비 끝"이 나올 때까지 기다림. Git과 Python은 설치하지 않음.
 
 ### 3-2. Git 없이 대화 두 개 열기
 
-1. 시작 메뉴에서 VS Code를 열고 `C:\work` 폴더를 연 뒤, Claude 패널에서 로그인함.
+1. 바탕 화면의 `VS Code` 바로 가기를 열고 `C:\work` 폴더를 연 뒤, Claude 패널에서 로그인함.
 2. VS Code 대화에 `PowerShell 도구로 Get-Date 를 실행해줘.`를 입력함.
 3. **창 B**(PowerShell)를 새로 열어 `cd C:\work; claude`를 실행하고 같은 문장을 입력함.
 

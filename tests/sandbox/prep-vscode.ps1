@@ -4,27 +4,30 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 if ($env:USERNAME -ne 'WDAGUtilityAccount') { Write-Host 'Windows Sandbox 전용 스크립트라 실행하지 않음'; return }
 try {
-  Write-Host '1/3 VS Code 내려받아 설치 중...'
-  $exe = Join-Path $env:TEMP 'vscode-setup.exe'
-  # Invoke-WebRequest는 진행 표시 없이 느려서, 진행 막대가 나오는 curl.exe를 쓴다
-  & curl.exe -L --fail -o $exe 'https://code.visualstudio.com/sha/download?build=stable&os=win32-x64'
-  if ($LASTEXITCODE -ne 0) { throw "VS Code 내려받기 실패(curl 종료 코드 $LASTEXITCODE)" }
-  Write-Host ('  내려받기 끝({0}MB). 설치 중이며 몇 분 걸릴 수 있음' -f [int]((Get-Item $exe).Length / 1MB))
-  $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/MERGETASKS=!runcode,addtopath' -PassThru
-  $null = $p.Handle
-  $sw = [Diagnostics.Stopwatch]::StartNew()
-  while (-not $p.WaitForExit(30000)) { Write-Host ('  설치 중... ({0}초 지남)' -f [int]$sw.Elapsed.TotalSeconds) }
-  if ($p.ExitCode -ne 0) { throw "VS Code 설치 실패(종료 코드 $($p.ExitCode))" }
+  # 실제 PC에서 fetch-cache.ps1로 복사해 둔 프로그램을 그대로 옮긴다(내려받기·설치 없음)
+  $cache = Join-Path $PSScriptRoot 'cache'
+  foreach ($n in @('vscode\Code.exe', 'claude.exe', 'extensions')) {
+    if (-not (Test-Path (Join-Path $cache $n))) { throw "cache\$n 이 없음. 실제 PC에서 fetch-cache.ps1을 먼저 실행해 주세요." }
+  }
 
-  Write-Host '2/3 Claude Code 설치 중...'
-  Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+  Write-Host '1/3 VS Code 복사 중... (몇 분 걸릴 수 있음)'
+  $code = Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code'
+  & robocopy.exe (Join-Path $cache 'vscode') $code /E /NFL /NDL /NJH /NJS /NP
+  if ($LASTEXITCODE -ge 8) { throw "VS Code 복사 실패(robocopy 종료 코드 $LASTEXITCODE)" }
+  $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'VS Code.lnk'))
+  $link.TargetPath = Join-Path $code 'Code.exe'
+  $link.Save()
+
+  Write-Host '2/3 Claude Code 복사 중...'
   $bin = Join-Path $env:USERPROFILE '.local\bin'
+  New-Item -ItemType Directory -Force -Path $bin | Out-Null
+  Copy-Item (Join-Path $cache 'claude.exe') $bin -Force
   $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
   if (($userPath -split ';') -notcontains $bin) { [Environment]::SetEnvironmentVariable('Path', "$userPath;$bin", 'User') }
 
-  Write-Host '3/3 VS Code 확장 설치 중...'
-  & "$env:ProgramFiles\Microsoft VS Code\bin\code.cmd" --install-extension anthropic.claude-code
-  if ($LASTEXITCODE -ne 0) { throw "확장 설치 실패(종료 코드 $LASTEXITCODE)" }
+  Write-Host '3/3 VS Code 확장 복사 중...'
+  & robocopy.exe (Join-Path $cache 'extensions') (Join-Path $env:USERPROFILE '.vscode\extensions') /E /NFL /NDL /NJH /NJS /NP
+  if ($LASTEXITCODE -ge 8) { throw "확장 복사 실패(robocopy 종료 코드 $LASTEXITCODE)" }
 
   New-Item -ItemType Directory -Force -Path C:\work | Out-Null
   Write-Host '준비 끝. 순서표의 3회차 2번부터 진행해 주세요.'
