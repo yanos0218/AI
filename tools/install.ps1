@@ -183,7 +183,7 @@ function Install-ClaudeConfig {
       Say '  sha256 일치 확인'
     }
     Say "  $name 설치 중(권한 창이 뜨면 화면에서 선택해 주세요)..."
-    Say '  10분 넘게 걸릴 수 있음. 이 창을 닫거나 설치를 다시 실행하지 말고 기다려 주세요.'
+    Say '  몇 분 이상 걸릴 수 있음. 이 창을 닫거나 설치를 다시 실행하지 말고 기다려 주세요.'
     try {
       $pr = Start-Process -FilePath $exe -ArgumentList $installArgs -PassThru
       # Windows PowerShell 5.1은 Handle을 미리 읽어 두지 않으면 끝난 뒤 ExitCode가 비어 있다
