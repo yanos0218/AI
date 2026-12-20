@@ -252,6 +252,14 @@ n_pass=$((n_pass + 1))
 chk "통과(출력 없음): 스크립트의 다른 두 줄" '[[ -z "${out}" ]]'
 printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
 
+printf 'ls\n' > "${T}/clean.sh"
+out="$(cd "${T}" && run_hook_at 'git push && bash clean.sh')"
+chk "원인이 명령이면 스크립트 표시 없음"      'grep -q "git push" <<<"${out}" && ! grep -q "안에서 발견" <<<"${out}"'
+out="$(cd "${T}" && run_hook_at 'git push && bash evil.sh')"
+chk "명령과 스크립트 둘 다 위험: 명령 사유"   'grep -q "git push" <<<"${out}" && ! grep -q "안에서 발견" <<<"${out}"'
+out="$(cd "${T}" && run_hook_at 'ls && bash evil.sh')"
+chk "원인이 스크립트면 표시 있음"             'grep -q "evil.sh 안에서 발견" <<<"${out}"'
+
 echo "== 10. 실행되지 않는 본문의 문구는 거절, 실행될 수 있으면 확인 유지(Issue #325)"
 n_deny=0; n_ask=0
 W='rm -rf /tmp/x'

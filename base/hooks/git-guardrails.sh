@@ -68,8 +68,6 @@ if [[ -n "${script_path}" && -f "${script_path}" ]]; then
   done < "${script_path}"
 fi
 
-search_text="${input}
-${script_content}"
 
 s='[[:space:]]+'
 # git과 하위 명령 사이에 낀 전역 옵션을 건너뛰는 접두 패턴(Issue #268).
@@ -145,6 +143,9 @@ p_rm() {
 p_find()     { [[ "${rest}" =~ ${s}-delete${e} ]]; }
 p_ri()       { [[ "${rest}" =~ ${s}-[Rr](e(c(u(r(s(e)?)?)?)?)?)?${e} ]]; }
 p_api()      { [[ "${rest}" =~ (${s}-X|${s}--method)(${s}|=)?[\"\'\\]*[Dd][Ee][Ll][Ee][Tt][Ee] ]]; }
+# 명령만 먼저 판정하고, 걸리는 것이 없을 때만 스크립트 내용까지 본다. 그래야 "스크립트 안에서 발견" 표시가
+# 원인이 실제로 스크립트일 때만 붙는다(Issue #329).
+judge() {
 reason=""
 # push 뒤 경계(Issue #277): push-to-checkout, pushall처럼 push로 시작하는 다른 낱말은 제외한다.
 if [[ "${search_text}" =~ ${gp}push($|[^[:alnum:]_-]) ]]; then
@@ -192,6 +193,19 @@ elif sub_any "${wb}" rm p_rm || sub_any "${wb}" Remove-Item p_ri || [[ "${search
 elif sub_any "${wb}" find p_find; then
   reason="find -delete -- 찾은 파일이 복구 불가능하게 삭제됩니다."
 fi
+}
+
+full_script="${script_content}"
+script_content="" from_script=""
+search_text="${input}"
+judge
+if [[ -z "${reason}" && -n "${full_script}" ]]; then
+  script_content="${full_script}"
+  search_text="${input}
+${script_content}"
+  judge
+  from_script=1
+fi
 
 # 2차 판별: 실행되지 않는 본문을 지우고 다시 판정해 위험이 사라지면 거절한다.
 # 파이썬이 없거나 실패하면 아래의 확인 창으로 간다. GUARD_SECOND는 다시 판정할 때 무한 반복을 막는다.
@@ -217,7 +231,7 @@ if [[ -n "${reason}" ]] && second_pass; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "${msg}"
 elif [[ -n "${reason}" ]]; then
   via=""
-  if [[ -n "${script_content}" ]]; then
+  if [[ -n "${from_script}" ]]; then
     via="(스크립트 ${script_path} 안에서 발견) "
   fi
   msg="되돌리기 어려운 명령입니다 (git-guardrails). ${via}${reason}"
