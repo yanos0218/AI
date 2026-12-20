@@ -87,6 +87,8 @@ gp="(^|[^[:alnum:]_]|\\\\[nrt])git(${s}${gopt}${s}${gval}|${s}-[^[:space:]]*)*${
 #   jl은 줄 이음(역슬래시·백틱 뒤 줄바꿈)과 글자 그대로의 \n(JSON에서는 \\n)은 넘어간다. 따옴표 안의 실제 줄바꿈에서도 끊긴다.
 #   일괄 치환(${var//a/b})은 bash 3.2에서 긴 입력에 수십 분이 걸려 쓰지 않는다.
 seg=$'[^;&|\n]*'
+# 1이면 줄바꿈에서 끊지 않는다(judge_loose)
+loose=""
 jl='^([^\\]|\\\\\\n|`\\n|\\[^n])*'
 rest=""
 # $1 = 명령 앞부분 패턴, $2 = 하위 명령(또는 명령 이름) 낱말, $3 = 판정 함수
@@ -97,7 +99,7 @@ scan_part() {
   while [[ "${text}" =~ ${pre}${sub}(${seg}) ]]; do
     m="${BASH_REMATCH[0]}"
     rest="${m#*"${sub}"}"
-    if [[ "${json}" = 1 && "${rest}" =~ ${jl} ]]; then
+    if [[ -z "${loose}" && "${json}" = 1 && "${rest}" =~ ${jl} ]]; then
       tail="${rest:${#BASH_REMATCH[0]}}"
       rest="${BASH_REMATCH[0]}"
       m="${m%"${tail}"}"
@@ -212,14 +214,24 @@ find_py() {
 
 # 따옴표 안에서 줄을 바꾼 인자 뒤의 옵션은 줄바꿈에서 끊겨 안 보인다. 처음에 걸리는 것이 없을 때만
 # 그 줄바꿈을 공백으로 바꿔 다시 판정한다(Issue #338). 파이썬은 따옴표가 있는 여러 줄 글에 아래 낱말이
-# 있을 때만 띄운다. 조각을 잘라 보는 규칙(scan_part)은 모두 이 중 하나를 요구하므로, 그런 규칙을 더하면 여기에도 넣는다.
+# 있을 때만 띄운다. 파이썬이 없거나 실패하면 따옴표를 가리지 않고 줄바꿈을 무시해 판정한다(judge_loose).
+# 조각을 잘라 보는 규칙(scan_part)은 모두 이 중 하나를 요구하므로, 그런 규칙을 더하면 여기에도 넣는다.
 cut_words='(reset|clean|branch|checkout|restore|switch|stash|tag|api|delete|merge|rm|Remove-Item|find)'
+# 확인 창이 더 뜨는 쪽으로만 틀린다. 일괄 치환은 쓰지 않고(위 seg 설명) 끊는 조건만 끈다
+judge_loose() {
+  local keep="${seg}"
+  loose=1 seg='[^;&|]*'
+  judge
+  loose="" seg="${keep}"
+}
 judge_joined_input() {
   local joined original="${input}"
   [[ "${input}" == *'\n'* ]] && [[ "${input}" == *'\"'* || "${input}" == *"'"* ]] || return 0
   [[ "${input}" =~ ${wb}${cut_words}${e} ]] || return 0
-  find_py || return 0
-  joined="$(printf '%s' "${input}" | "${py}" "${here}/guard_text.py" join 2>/dev/null)" || return 0
+  if ! { find_py && joined="$(printf '%s' "${input}" | "${py}" "${here}/guard_text.py" join 2>/dev/null)"; }; then
+    judge_loose
+    return 0
+  fi
   [[ -n "${joined}" ]] || return 0
   input="${joined}"
   search_text="${input}"
@@ -230,8 +242,10 @@ judge_joined_script() {
   local joined
   [[ "${script_content}" == *'"'* || "${script_content}" == *"'"* ]] || return 0
   [[ "${script_content}" =~ ${cut_words} ]] || return 0
-  find_py || return 0
-  joined="$(printf '%s' "${script_content}" | "${py}" "${here}/guard_text.py" join-text 2>/dev/null)" || return 0
+  if ! { find_py && joined="$(printf '%s' "${script_content}" | "${py}" "${here}/guard_text.py" join-text 2>/dev/null)"; }; then
+    judge_loose
+    return 0
+  fi
   [[ -n "${joined}" ]] || return 0
   script_content="${joined}"
   search_text="${input}

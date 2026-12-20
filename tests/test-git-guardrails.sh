@@ -326,6 +326,25 @@ n_ask=$((n_ask + 1))
 chk "ask: 스크립트 안의 여러 줄 따옴표(표시 포함)" 'grep -q "multi.sh 안에서 발견" <<<"${out}"'
 printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
 
+echo "== 12. 파이썬 보조가 없거나 실패하면 줄바꿈을 무시하고 판정(Issue #338)"
+# guard_text.py 없는 복사본(실패)과 find_py가 항상 실패하는 복사본(파이썬 없음)
+awk '{print} /^find_py\(\) \{$/ {print "  return 1"}' "${HOOK}" >"${T}/nopy.sh"
+n_ask=0; n_pass=0
+for h in alone nopy; do
+  for c in 'gh api repos/o/r -f body=\"a\nb\" -X DELETE' 'git reset \"a\nb\" --hard' 'rm \"a\nb\" -rf'; do
+    out="$(printf '{"tool_input":{"command":"%s"}}' "${c}" | bash "${T}/${h}.sh")"
+    n_ask=$((n_ask + 1))
+    chk "ask(${h}): ${c}" 'grep -q "\"permissionDecision\":\"ask\"" <<<"${out}"'
+  done
+  out="$(printf '{"tool_input":{"command":"%s"}}' 'git commit -m \"a\n\nb\"' | bash "${T}/${h}.sh")"
+  n_pass=$((n_pass + 1))
+  chk "통과(${h}): 여러 줄 커밋 메시지" '[[ -z "${out}" ]]'
+  out="$(cd "${T}" && printf '{"tool_input":{"command":"bash multi.sh"}}' | bash "${T}/${h}.sh")"
+  n_ask=$((n_ask + 1))
+  chk "ask(${h}): 스크립트 안의 여러 줄 따옴표" 'grep -q "multi.sh 안에서 발견" <<<"${out}"'
+done
+printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"
