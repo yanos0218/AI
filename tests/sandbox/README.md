@@ -84,6 +84,8 @@ irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
 ```
 
 - 권한 창이 뜨면 허용함.
+- Python 설치는 10분 넘게 걸릴 수 있고 그동안 화면에 변화가 없음. **끝날 때까지 기다림.**
+  - 명령을 다시 실행하거나 설치 파일을 직접 열면 설치끼리 부딪쳐 실패함(2026-12-20 Sandbox 관측).
 - 기대
   - "끝. 훅까지 설치됨"이 나옴.
 
