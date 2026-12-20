@@ -296,6 +296,36 @@ n_ask=$((n_ask + 1))
 chk "ask: 2차 판별 파일이 없음" 'grep -q "\"permissionDecision\":\"ask\"" <<<"${out}"'
 printf '  시험 건수: deny %s건, ask %s건\n' "${n_deny}" "${n_ask}"
 
+echo "== 11. 따옴표 안에서 줄을 바꾼 인자 뒤의 위험 옵션(Issue #338)"
+n_ask=0; n_pass=0
+for c in \
+  'gh api repos/o/r/issues/1 -f body=\"a\nb\" -X DELETE' \
+  'git reset \"a\nb\" --hard' \
+  'rm \"a\nb\" -rf' \
+  "git branch 'a\nb' -D" \
+  "echo hi # don't\ngit reset \\\"a\nb\\\" --hard" \
+  "cat <<'EOF'\ndon't\nEOF\nrm \\\"a\nb\\\" -rf"
+do
+  out="$(decision "${c}")"
+  n_ask=$((n_ask + 1))
+  chk "ask: ${c}" '[[ "${out}" = ask ]]'
+done
+for c in \
+  'gh api repos/o/r/issues/1 -f body=\"a\nb\" -X PATCH' \
+  'git commit -m \"a\n\nb\"' \
+  "rm -f a # don't\nread -r line" \
+  'echo \"a\nb\"\nrm -f c\nls -r'
+do
+  out="$(decision "${c}")"
+  n_pass=$((n_pass + 1))
+  chk "통과: ${c}" '[[ -z "${out}" ]]'
+done
+printf 'gh api repos/o/r/issues/1 -f body="a\nb" -X DELETE\n' > "${T}/multi.sh"
+out="$(cd "${T}" && run_hook_at 'bash multi.sh')"
+n_ask=$((n_ask + 1))
+chk "ask: 스크립트 안의 여러 줄 따옴표(표시 포함)" 'grep -q "multi.sh 안에서 발견" <<<"${out}"'
+printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"

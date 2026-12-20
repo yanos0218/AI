@@ -195,31 +195,70 @@ elif sub_any "${wb}" find p_find; then
 fi
 }
 
-full_script="${script_content}"
-script_content="" from_script=""
-search_text="${input}"
-judge
-if [[ -z "${reason}" && -n "${full_script}" ]]; then
-  script_content="${full_script}"
-  search_text="${input}
-${script_content}"
-  judge
-  from_script=1
-fi
-
-# 2차 판별: 실행되지 않는 본문을 지우고 다시 판정해 위험이 사라지면 거절한다.
-# 파이썬이 없거나 실패하면 아래의 확인 창으로 간다. GUARD_SECOND는 다시 판정할 때 무한 반복을 막는다.
-second_pass() {
-  local py="" c here=. stripped again
-  [[ -z "${GUARD_SECOND:-}" && "${input}" == *"<<"* ]] || return 1
+# 파이썬 보조(guard_text.py)를 부를 준비. py와 here를 채우고, 파이썬이 없으면 1
+py="" here=.
+find_py() {
+  local c
+  [[ -n "${py}" ]] && return 0
   # Windows 스토어 별칭(WindowsApps)은 있어도 실행하면 실패해 그 경로만 돌려 본다(Issue #303)
   for c in python python3; do
     hash "${c}" 2>/dev/null || continue
     [[ "$(command -v "${c}")" == */WindowsApps/* ]] && ! "${c}" -c '' >/dev/null 2>&1 && continue
     py="${c}"; break
   done
-  [[ -n "${py}" ]] || return 1
   [[ "${0}" == */* ]] && here="${0%/*}"
+  [[ -n "${py}" ]]
+}
+
+# 따옴표 안에서 줄을 바꾼 인자 뒤의 옵션은 줄바꿈에서 끊겨 안 보인다. 처음에 걸리는 것이 없을 때만
+# 그 줄바꿈을 공백으로 바꿔 다시 판정한다(Issue #338). 파이썬은 따옴표가 있는 여러 줄 글에 아래 낱말이
+# 있을 때만 띄운다. 조각을 잘라 보는 규칙(scan_part)은 모두 이 중 하나를 요구하므로, 그런 규칙을 더하면 여기에도 넣는다.
+cut_words='(reset|clean|branch|checkout|restore|switch|stash|tag|api|delete|merge|rm|Remove-Item|find)'
+judge_joined_input() {
+  local joined original="${input}"
+  [[ "${input}" == *'\n'* ]] && [[ "${input}" == *'\"'* || "${input}" == *"'"* ]] || return 0
+  [[ "${input}" =~ ${wb}${cut_words}${e} ]] || return 0
+  find_py || return 0
+  joined="$(printf '%s' "${input}" | "${py}" "${here}/guard_text.py" join 2>/dev/null)" || return 0
+  [[ -n "${joined}" ]] || return 0
+  input="${joined}"
+  search_text="${input}"
+  judge
+  [[ -n "${reason}" ]] || input="${original}"
+}
+judge_joined_script() {
+  local joined
+  [[ "${script_content}" == *'"'* || "${script_content}" == *"'"* ]] || return 0
+  [[ "${script_content}" =~ ${cut_words} ]] || return 0
+  find_py || return 0
+  joined="$(printf '%s' "${script_content}" | "${py}" "${here}/guard_text.py" join-text 2>/dev/null)" || return 0
+  [[ -n "${joined}" ]] || return 0
+  script_content="${joined}"
+  search_text="${input}
+${script_content}"
+  judge
+}
+
+full_script="${script_content}"
+script_content="" from_script=""
+search_text="${input}"
+judge
+[[ -n "${reason}" ]] || judge_joined_input
+if [[ -z "${reason}" && -n "${full_script}" ]]; then
+  script_content="${full_script}"
+  search_text="${input}
+${script_content}"
+  judge
+  [[ -n "${reason}" ]] || judge_joined_script
+  from_script=1
+fi
+
+# 2차 판별: 실행되지 않는 본문을 지우고 다시 판정해 위험이 사라지면 거절한다.
+# 파이썬이 없거나 실패하면 아래의 확인 창으로 간다. GUARD_SECOND는 다시 판정할 때 무한 반복을 막는다.
+second_pass() {
+  local stripped again
+  [[ -z "${GUARD_SECOND:-}" && "${input}" == *"<<"* ]] || return 1
+  find_py || return 1
   stripped="$(printf '%s' "${input}" | "${py}" "${here}/guard_text.py" 2>/dev/null)" || return 1
   [[ -n "${stripped}" ]] || return 1
   again="$(printf '%s' "${stripped}" | GUARD_SECOND=1 bash "${0}")" || return 1
