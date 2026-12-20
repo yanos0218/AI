@@ -177,6 +177,10 @@ jobs:
         if: matrix.group != 'install'
         run: bash tests/test-close-check.sh
 
+      - name: 남은 작업 이슈 번호 검사 훅(초안) 시험
+        if: matrix.group != 'install'
+        run: bash tests/test-subissue-check.sh
+
       - name: 웹용 지침 합본 시험
         if: matrix.group != 'hooks'
         run: bash tests/test-pack-web.sh
