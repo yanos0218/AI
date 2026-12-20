@@ -3,7 +3,8 @@
 깨끗한 Windows가 필요한 [Issue #290](https://github.com/yanos0218/AI/issues/290) 확인 항목을 Sandbox에서 돌리는 순서.
 
 - 시작
-  - 실제 PC에서 [clean.wsb](clean.wsb)를 두 번 클릭함. 이 문서가 Sandbox의 메모장으로 열림.
+  - 실제 PC에서 [clean.wsb](clean.wsb)를 두 번 클릭함. Sandbox에 `C:\kit` 폴더 창이 뜸.
+  - 이 문서는 **실제 PC에서** 열어 두고, 명령을 복사해 Sandbox 창에 붙여넣음. Sandbox에는 메모장이 없을 수 있음.
   - 저장소 위치가 `C:\Git\AI`가 아니면 `clean.wsb`의 경로 두 곳을 고침.
 - 폴더
   - `C:\kit`은 이 폴더(읽기 전용), `C:\results`는 결과를 남기는 폴더. 실제 PC의 `tests\sandbox\results`에 남음.
@@ -115,7 +116,7 @@ claude
 - 적을 것
   - 1번이 실행되는지 차단되는지.
   - 2번에서 "Python을 찾지 못해 형식 검사를 건너뜀" 같은 알림이 화면에 보이는지.
-  - 화면 아래 상태줄에 무엇이 보이는지(화면 캡처 권장: `Win+Shift+S`).
+  - 화면 아래 상태줄에 무엇이 보이는지(실제 PC에서 Sandbox 창을 `Win+Shift+S`로 캡처 권장).
 
 ### 1-6. 결과 남기기
 
@@ -126,7 +127,7 @@ Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run1-projects -Recurse 
 Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Out-File C:\results\run1-env.txt
 ```
 
-- 화면에서 본 것은 `C:\results\run1-notes.txt`에 메모장으로 적음.
+- 화면에서 본 것은 실제 PC에 적어 두었다가 Claude에게 알려 줌.
 - Sandbox를 닫음.
 
 ## 2회차: Git만 있고 Python이 없는 PC(#339)
@@ -167,7 +168,7 @@ claude
 Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run2-projects -Recurse -Force
 ```
 
-- 본 것은 `C:\results\run2-notes.txt`에 적고 Sandbox를 닫음.
+- 본 것은 실제 PC에 적어 두고 Sandbox를 닫음.
 
 ## 끝난 뒤
 

@@ -13,6 +13,6 @@
     </MappedFolder>
   </MappedFolders>
   <LogonCommand>
-    <Command>notepad.exe C:\kit\README.md</Command>
+    <Command>explorer.exe C:\kit</Command>
   </LogonCommand>
 </Configuration>
