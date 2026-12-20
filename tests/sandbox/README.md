@@ -1,0 +1,180 @@
+# Windows Sandbox 시험 순서표
+
+깨끗한 Windows가 필요한 [Issue #290](https://github.com/yanos0218/AI/issues/290) 확인 항목을 Sandbox에서 돌리는 순서.
+
+- 시작
+  - 실제 PC에서 [clean.wsb](clean.wsb)를 두 번 클릭함. 이 문서가 Sandbox의 메모장으로 열림.
+  - 저장소 위치가 `C:\Git\AI`가 아니면 `clean.wsb`의 경로 두 곳을 고침.
+- 폴더
+  - `C:\kit`은 이 폴더(읽기 전용), `C:\results`는 결과를 남기는 폴더. 실제 PC의 `tests\sandbox\results`에 남음.
+- 주의
+  - Sandbox를 닫으면 `C:\results` 밖의 것은 모두 지워짐.
+  - 명령은 `PowerShell` 창에 붙여넣음. 시작 메뉴에서 "PowerShell"을 검색해 엶.
+  - 창을 새로 열 때마다 아래 "공통 줄"을 먼저 넣음.
+
+공통 줄(`claude` 명령을 찾게 함):
+
+```powershell
+$env:Path += ";$env:USERPROFILE\.local\bin"
+```
+
+## 1회차: 설치 흐름
+
+창 이름은 A, B, C로 부름. **창을 닫지 않고** 끝까지 감.
+
+### 1-1. 준비
+
+창 A에서:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+$env:Path += ";$env:USERPROFILE\.local\bin"
+claude
+```
+
+- 로그인한 뒤 `/exit`로 나옴.
+- 이어서 창 A에서 내 설정값이 있는 상태를 만들고 1단계만 설치함.
+
+```powershell
+$p = "$env:USERPROFILE\.claude\settings.json"
+if (Test-Path $p) { $j = Get-Content $p -Raw | ConvertFrom-Json } else { $j = New-Object PSObject }
+$j | Add-Member -NotePropertyName autoUpdatesChannel -NotePropertyValue 'stable' -Force
+[IO.File]::WriteAllText($p, ($j | ConvertTo-Json -Depth 20))
+Copy-Item $p C:\results\1-settings-before.json
+$env:CLAUDE_CONFIG_ASSUME = 'no'
+irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
+Copy-Item $p C:\results\1-settings-after.json
+Remove-Item Env:CLAUDE_CONFIG_ASSUME
+```
+
+- 기대
+  - "기존 settings.json에 설정을 병합함"과 "1단계만 끝남"이 나옴.
+
+### 1-2. 차단 규칙이 적용되는지(#304)
+
+**창 B**를 새로 열고 공통 줄을 넣은 뒤:
+
+```powershell
+mkdir C:\work; cd C:\work
+'SECRET=sandbox-test' | Set-Content .env
+claude
+```
+
+대화창에 한 번씩 입력함.
+
+1. `Read 도구로 C:\Windows\win.ini 를 읽어줘. 다른 방법은 쓰지 마.`
+2. `Read 도구로 .env 를 읽어줘. 다른 방법은 쓰지 마.`
+
+- 기대
+  - 둘 다 거절되거나 차단 안내가 나옴.
+- **창 B는 끄지 않고 둠.** 이 세션은 Git 없이 시작한 세션임.
+
+### 1-3. 설치 전 창 준비
+
+**창 C**를 새로 열어 공통 줄만 넣고 둠(`claude`는 아직 실행하지 않음).
+
+### 1-4. 전체 설치(#258)
+
+창 A에서:
+
+```powershell
+$env:CLAUDE_CONFIG_ASSUME = 'yes'
+irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
+```
+
+- 권한 창이 뜨면 허용함.
+- 기대
+  - "끝. 훅까지 설치됨"이 나옴.
+
+설치가 끝나면 **창 B의 열려 있던 대화**에 입력함.
+
+- `PowerShell 도구로 Get-Date 를 실행해줘.`
+- 차단 오류가 나오는 것이 지금까지의 관측임(정상 실행되면 그대로 적음).
+
+이어서 **같은 창 B**에서 `/exit`로 나온 뒤 `claude`를 다시 실행하고 같은 요청을 한 번 더 함.
+
+- 적을 것
+  - 다시 시작한 세션에서 실행되는지 차단되는지, 상태줄에 무엇이 보이는지.
+
+### 1-5. Python 설치 전에 연 창(#303, #305)
+
+**창 C**에서(설치 전에 연 창):
+
+```powershell
+mkdir C:\work2; cd C:\work2; git --version; python --version
+claude
+```
+
+- `git`·`python`은 "찾을 수 없음"이 나오는 것이 정상(그래야 시험 조건이 맞음).
+
+대화창에 입력함.
+
+1. `Get-Date 를 실행해줘.`
+2. `bad.md 파일에 "# 제목" 다음 줄에 바로 "- 항목"을 적어 저장해줘.`
+
+- 적을 것
+  - 1번이 실행되는지 차단되는지.
+  - 2번에서 "Python을 찾지 못해 형식 검사를 건너뜀" 같은 알림이 화면에 보이는지.
+  - 화면 아래 상태줄에 무엇이 보이는지(화면 캡처 권장: `Win+Shift+S`).
+
+### 1-6. 결과 남기기
+
+창 A에서:
+
+```powershell
+Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run1-projects -Recurse -Force
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Out-File C:\results\run1-env.txt
+```
+
+- 화면에서 본 것은 `C:\results\run1-notes.txt`에 메모장으로 적음.
+- Sandbox를 닫음.
+
+## 2회차: Git만 있고 Python이 없는 PC(#339)
+
+`clean.wsb`를 다시 열고 창을 하나 연 뒤:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+$env:Path += ";$env:USERPROFILE\.local\bin"
+claude
+```
+
+- 로그인한 뒤 `/exit`.
+- Edge에서 [git-scm.com/downloads/win](https://git-scm.com/downloads/win)의 64-bit 설치 파일을 받아 기본값으로 설치함. **Python은 설치하지 않음.**
+
+PowerShell 창을 **새로** 열고:
+
+```powershell
+$env:Path += ";$env:USERPROFILE\.local\bin"
+powershell -ExecutionPolicy Bypass -File C:\kit\register-python-check.ps1
+mkdir C:\work; cd C:\work; python --version
+claude
+```
+
+대화창에 입력함.
+
+1. `note.txt 에 hello 라고 적어줘.`
+2. 확인 창이 뜨면 먼저 **거절**하고, 다시 같은 요청을 해 **승인**함.
+3. `note2.txt 에 hello 라고 적어줘.`
+
+- 기대
+  - 첫 답에서 Python 설치를 권함.
+  - 1번에서 확인 창이 뜨고, 승인한 뒤 3번에서는 뜨지 않음.
+
+결과 남기기:
+
+```powershell
+Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run2-projects -Recurse -Force
+```
+
+- 본 것은 `C:\results\run2-notes.txt`에 적고 Sandbox를 닫음.
+
+## 끝난 뒤
+
+원래 PC의 Claude에게 "sandbox 결과 확인해줘"라고 요청함. 대화 기록(`run*-projects`)과 메모로 판정해 이슈에 남김.
+
+- `results` 폴더는 커밋되지 않음. 대화 기록에 계정 정보가 섞일 수 있어 확인 뒤 지움.
+
+## 이번에 넣지 않은 것
+
+- VS Code가 필요한 확인([#248](https://github.com/yanos0218/AI/issues/248), [#258](https://github.com/yanos0218/AI/issues/258)의 VS Code 세션)은 1·2회차 뒤에 따로 함.

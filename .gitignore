@@ -4,3 +4,6 @@ __pycache__/
 bash.exe.stackdump
 .env
 .env.*
+
+# Sandbox 시험 결과(대화 기록 포함)는 커밋하지 않음
+tests/sandbox/results/

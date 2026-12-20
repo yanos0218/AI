@@ -9,6 +9,8 @@
 
 ### Added
 
+- 깨끗한 Windows 확인용 Sandbox 설정 파일과 순서표
+  - [tests/sandbox/](tests/sandbox/README.md), Python 확인 훅 초안을 등록하는 시험용 스크립트 포함([#290](https://github.com/yanos0218/AI/issues/290))
 - 초안(배포되지 않음). 파이썬이 없으면 설치를 권하고, 설치 없이 진행할지 첫 명령·파일 수정 앞에서 확인하는 훅([Issue #339](https://github.com/yanos0218/AI/issues/339))
 - 상태줄에 5시간·7일 한도 사용률을 표시함. 70% 노랑, 85% 빨강과 `/usage` 확인 표시([Issue #336](https://github.com/yanos0218/AI/issues/336))
 - 초안(배포되지 않음). 실시간 현황 서버 자동 종료와 화면 없는 환경 안내([Issue #335](https://github.com/yanos0218/AI/issues/335))
