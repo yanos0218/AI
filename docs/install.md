@@ -111,6 +111,7 @@ PowerShell에서 `bash`가 `CommandNotFoundException`("'bash' 용어가 cmdlet, 
   - `Bash`의 폴더 밖 읽기는 권한 모드에 따라 다름(2026-12-20 Mac 2.1.353, `-p` 시험).
     - `default` 모드는 `cat`·`sed` 모두 차단됨. 대화형 화면의 확인 창은 2.1.353에서 확인하지 않음(2.1.332에서는 확인 창이 떴음).
     - `auto` 모드는 `cat`·`sed` 모두 읽힘. 2.1.349부터 분류기가 판단함.
+    - Windows VS Code 2.1.353의 `auto` 모드도 `cat`·`sed`·PowerShell `Get-Content`·`python -c`가 승인 창 없이 읽힘(2026-12-20, 방법당 1회, [Issue #342](https://github.com/yanos0218/AI/issues/342)). `default` 모드는 Windows에서 확인하지 않음.
   - 격리 수단으로 보지 않음([Issue #228](https://github.com/yanos0218/AI/issues/228), [Issue #342](https://github.com/yanos0218/AI/issues/342), [review-vs-official.md](review-vs-official.md)).
   - 설치가 `~/.claude`와 원본 저장소 경로를 계산해 `permissions.additionalDirectories`에 합집합으로 넣음. 그래야 다른 저장소에서도 `config-update`가 버전 파일과 원본 저장소를 읽음([Issue #205](https://github.com/yanos0218/AI/issues/205)).
   - 다른 저장소에서 원본에 실행하는 `git -C` 명령은 스킬의 `allowed-tools` 규칙이 있어야 묻지 않음. 2.1.332(Mac, `-p`)에서 `config-update`는 `default`·`auto` 모드 모두 거부 없이 끝났고, 허용 규칙 없는 `git -C <원본> status`는 승인을 요구함(2026-11-28, [Issue #210](https://github.com/yanos0218/AI/issues/210)).
