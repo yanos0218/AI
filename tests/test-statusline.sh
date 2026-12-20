@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 상태줄 초안의 한도 사용률 표시 시험(Issue #336). jq·python·node 세 갈래를 PATH를 좁혀 각각 확인한다.
+# 상태줄의 한도 사용률 표시 시험(Issue #336). jq·python·node 세 갈래를 PATH를 좁혀 각각 확인한다.
 #   bash tests/test-statusline.sh
 set -u
 cd "$(dirname "${0}")/.." || exit 1
@@ -17,7 +17,7 @@ only() {
   done
   printf '%s' "${d}"
 }
-run() { printf '{%s}' "${base}$1" | PATH="${dir}" "${BASH}" "${root}/drafts/hooks/statusline.sh" 2>&1 | sed $'s/\e\\[[0-9;]*m//g'; }
+run() { printf '{%s}' "${base}$1" | PATH="${dir}" "${BASH}" "${root}/base/hooks/statusline.sh" 2>&1 | sed $'s/\e\\[[0-9;]*m//g'; }
 check() { # 이름, 입력 뒤붙임, 기대 끝부분
   local out; out="$(run "$2")"
   if [[ "${out}" == *"$3" ]]; then pass=$((pass + 1)); else echo "  FAIL [${kind}] $1: ${out}"; fail=$((fail + 1)); fi
