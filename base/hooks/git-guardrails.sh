@@ -3,6 +3,8 @@
 # 되돌리기 어려운 명령은 auto 모드에서도 반드시 사용자 확인 프롬프트를 띄우게 한다.
 # CLAUDE.md의 "확인 후 진행" 목록을 문장이 아니라 실행 시점에 강제하는 장치.
 # 차단(deny)이 아니라 확인(ask)이므로, 사용자가 승인하면 그대로 실행된다.
+# 예외(Issue #325): 위험 문구가 실행되지 않는 heredoc 본문(python3에 넘기는 것, 문서 저장)에만 있으면
+# 거절(deny)하고 Claude에게 전용 도구를 쓰라고 안내한다. 실행되지 않으므로 확인 없이 통과하는 일은 없다.
 #
 # 명령을 스크립트 파일로 감싸면(bash x.sh) 문자열 매칭이 뚫리는 우회가 실제
 # 사고(Issue #71)로 확인돼, 그런 형태면 스크립트 내용까지 같이 검사한다
@@ -20,7 +22,7 @@
 # 모든 Bash 호출마다 도는 훅이라 판정은 bash 내장 기능([[ =~ ]], read)만으로 한다. 예전처럼 grep·sed를
 # 20번 넘게 띄우면 Windows Git Bash가 느린 시각에 9.5초가 걸려 제한 시간(5초)을 넘겼고, 제한 시간을 넘긴
 # 훅은 막지 못하는 오류로 처리돼 확인 창 없이 통과될 수 있었다(Issue #142, 2026-09-28). 하위 프로세스는
-# git push일 때 문서 목록을 만드는 git 명령뿐이다.
+# git push일 때 문서 목록을 만드는 git 명령과, 확인 창을 띄우기 직전의 2차 판별(guard_text.py)뿐이다.
 #
 # 설정에서 onFailure "block"을 켰으므로(Issue #211) 이 스크립트가 시작 실패, 시간 초과, 종료 코드 0·2 이외로 끝나면
 # 모든 Bash·PowerShell 명령이 막힌다. 시간 초과는 스크립트 안에서 못 잡아 막히는 대로 둔다. 그 밖의 예상 밖 종료
@@ -191,7 +193,29 @@ elif sub_any "${wb}" find p_find; then
   reason="find -delete -- 찾은 파일이 복구 불가능하게 삭제됩니다."
 fi
 
-if [[ -n "${reason}" ]]; then
+# 2차 판별: 실행되지 않는 본문을 지우고 다시 판정해 위험이 사라지면 거절한다.
+# 파이썬이 없거나 실패하면 아래의 확인 창으로 간다. GUARD_SECOND는 다시 판정할 때 무한 반복을 막는다.
+second_pass() {
+  local py="" c here=. stripped again
+  [[ -z "${GUARD_SECOND:-}" && "${input}" == *"<<"* ]] || return 1
+  # Windows 스토어 별칭(WindowsApps)은 있어도 실행하면 실패해 그 경로만 돌려 본다(Issue #303)
+  for c in python python3; do
+    hash "${c}" 2>/dev/null || continue
+    [[ "$(command -v "${c}")" == */WindowsApps/* ]] && ! "${c}" -c '' >/dev/null 2>&1 && continue
+    py="${c}"; break
+  done
+  [[ -n "${py}" ]] || return 1
+  [[ "${0}" == */* ]] && here="${0%/*}"
+  stripped="$(printf '%s' "${input}" | "${py}" "${here}/guard_text.py" 2>/dev/null)" || return 1
+  [[ -n "${stripped}" ]] || return 1
+  again="$(printf '%s' "${stripped}" | GUARD_SECOND=1 bash "${0}")" || return 1
+  [[ -z "${again}" ]]
+}
+
+if [[ -n "${reason}" ]] && second_pass; then
+  msg="git-guardrails: 위험 명령 문구가 실행되지 않는 본문(python3 또는 문서 저장)에만 있어 실행하지 않음. 파일을 만들거나 고치는 것이면 Write·Edit 도구로 대상 파일을 직접 고치고, 계산·분석 코드면 Write로 .py 파일을 만들어 실행할 것. 같은 명령을 다시 보내지 말 것."
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "${msg}"
+elif [[ -n "${reason}" ]]; then
   via=""
   if [[ -n "${script_content}" ]]; then
     via="(스크립트 ${script_path} 안에서 발견) "

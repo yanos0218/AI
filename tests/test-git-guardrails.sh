@@ -252,6 +252,42 @@ n_pass=$((n_pass + 1))
 chk "통과(출력 없음): 스크립트의 다른 두 줄" '[[ -z "${out}" ]]'
 printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
 
+echo "== 10. 실행되지 않는 본문의 문구는 거절, 실행될 수 있으면 확인 유지(Issue #325)"
+n_deny=0; n_ask=0
+W='rm -rf /tmp/x'
+decision() { run_hook "$1" | sed -n 's/.*"permissionDecision":"\([a-z]*\)".*/\1/p'; }
+for c in \
+  "python3 - <<'EOF'\ns = '${W}'\nEOF" \
+  "cd /a && python3 -I - <<'EOF'\nprint('git push origin')\nEOF" \
+  "cat > n.md <<'EOF'\n${W}\nEOF\nls" \
+  "gh issue comment 1 --body-file - <<'EOF'\n${W}\nEOF"
+do
+  out="$(decision "${c}")"
+  n_deny=$((n_deny + 1))
+  chk "deny: ${c}" '[[ "${out}" = deny ]]'
+done
+for c in \
+  "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('${W}', shell=True)\nEOF" \
+  "python3 - <<'EOF'\nimport shutil  # ${W}\nEOF" \
+  "python3 - <<'EOF'\ns = '${W}'\nEOF\n${W}" \
+  "python3 - <<'EOF'; ${W}\npass\nEOF" \
+  "python3 - <<EOF\n\$(${W})\nEOF" \
+  "sh <<'EOF'\n${W}\nEOF" \
+  "cat > x.sh <<'EOF'\n${W}\nEOF" \
+  "cat > n.md <<'EOF' | sh\n${W}\nEOF" \
+  "echo '${W}'"
+do
+  out="$(decision "${c}")"
+  n_ask=$((n_ask + 1))
+  chk "ask: ${c}" '[[ "${out}" = ask ]]'
+done
+# guard_text.py가 없으면(파이썬 실패와 같음) 확인 창으로 남는다
+cp "${HOOK}" "${T}/alone.sh"
+out="$(printf '{"tool_input":{"command":"%s"}}' "python3 - <<'EOF'\ns = '${W}'\nEOF" | bash "${T}/alone.sh")"
+n_ask=$((n_ask + 1))
+chk "ask: 2차 판별 파일이 없음" 'grep -q "\"permissionDecision\":\"ask\"" <<<"${out}"'
+printf '  시험 건수: deny %s건, ask %s건\n' "${n_deny}" "${n_ask}"
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"

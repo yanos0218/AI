@@ -15,6 +15,7 @@
 
 ### Changed
 
+- 위험 명령 문구가 실행되지 않는 본문(`python3`에 넘기는 heredoc, 문서 저장)에만 있으면 삭제 확인 훅이 확인 창 대신 거절하고 전용 도구를 쓰라고 안내함. 2차 판별은 `guard_text.py`가 맡고 실패하면 확인 창으로 남음. 전역 지침에 파일 편집·검색은 전용 도구를 쓰라는 줄을 추가([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - 전역 지침의 "세션 시작 때 문서를 순서대로 읽기"를 필요할 때 읽기로 바꿈([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - 삭제 확인 훅이 `git branch -f`·`-M`·`-C`·`--force`도 확인함([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - `.md` 저장 검사의 음슴체·번호 인접 대상을 배포 규칙에 맞춰 릴리즈 노트로 좁힘. 모든 `.md`를 계속 검사하려면 `~/.claude/eumseum-all`(기기) 또는 `.claude/eumseum-all`(저장소) 빈 파일을 둠([Issue #326](https://github.com/yanos0218/AI/issues/326))
