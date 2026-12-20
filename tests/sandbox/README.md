@@ -242,6 +242,22 @@ powershell -ExecutionPolicy Bypass -File C:\kit\run-install.ps1
 powershell -ExecutionPolicy Bypass -File C:\kit\check.ps1
 ```
 
+## 겹침 감지 자동 확인(#344)
+
+로그인과 입력 없이 끝까지 자동으로 돎.
+
+1. 실제 PC의 저장소 폴더에서 설치 파일을 받아 둠(한 번만).
+
+    ```powershell
+    powershell -ExecutionPolicy Bypass -File tests\sandbox\fetch-installers.ps1
+    ```
+
+2. [busy.wsb](busy.wsb)를 두 번 클릭함.
+    - Git 설치, Python 설치 시작, 설치기 실행을 차례로 하고 2분 뒤 스스로 꺼짐.
+    - 결과는 `results\busy.txt`와 `results\install.txt`.
+
+기대하는 결과는 "안내 후 멈춤: True", "설치기가 Python을 내려받음: False"임.
+
 ## 끝난 뒤
 
 원래 PC의 Claude에게 "sandbox 결과 확인해줘"라고 요청함. 대화 기록(`run*-projects`)과 메모로 판정해 이슈에 남김.
