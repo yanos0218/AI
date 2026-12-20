@@ -39,7 +39,7 @@ claude
 ```powershell
 $p = "$env:USERPROFILE\.claude\settings.json"
 if (Test-Path $p) { $j = Get-Content $p -Raw | ConvertFrom-Json } else { $j = New-Object PSObject }
-$j | Add-Member -NotePropertyName autoUpdatesChannel -NotePropertyValue 'stable' -Force
+$j | Add-Member -NotePropertyName cleanupPeriodDays -NotePropertyValue 45 -Force
 [IO.File]::WriteAllText($p, ($j | ConvertTo-Json -Depth 20))
 Copy-Item $p C:\results\1-settings-before.json
 $env:CLAUDE_CONFIG_ASSUME = 'no'
@@ -125,6 +125,14 @@ claude
 ```powershell
 Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run1-projects -Recurse -Force
 Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Out-File C:\results\run1-env.txt
+$d = "$env:USERPROFILE\.claude"
+Copy-Item "$d\settings.json" C:\results\run1-settings-final.json
+Copy-Item "$d\.claude-config-version" C:\results\run1-version.txt
+& {
+  Get-Command git, python, python3, winget -ErrorAction SilentlyContinue | Format-List Name, Source
+  "git bash: " + (Test-Path "$env:ProgramFiles\Git\bin\bash.exe")
+  Get-ChildItem "$env:LOCALAPPDATA\Programs\Python" -ErrorAction SilentlyContinue | Select-Object Name
+} | Out-File C:\results\run1-tools.txt
 ```
 
 - 화면에서 본 것은 실제 PC에 적어 두었다가 Claude에게 알려 줌.
