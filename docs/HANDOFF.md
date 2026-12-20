@@ -11,7 +11,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 - 최신 릴리즈는 v0.18.6(2026-11-30), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`에 쌓임. 기기별 설치 버전과 갱신 상태는 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본(여기엔 적지 않음).
 - 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·Linux·WSL [#292](https://github.com/yanos0218/AI/issues/292)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표. 사용자 mod 차단은 Mac mini와 Windows 개발 PC에 적용, 다른 기기는 [install.md](install.md) "사용자 mod 차단"을 따름.
 - 웹(Claude.ai)은 `bash tools/pack.sh`가 만드는 합본 `dist/claude-md-web.md`(조사 규칙 요약·전역 지침·분리 파일 부록)를 Project instructions에 붙여 씀. 시험 결과는 PROGRESS §0 웹 행.
-- 대기: [#318](https://github.com/yanos0218/AI/issues/318)(예약 실행은 2026-12-22 이후 확인, Release 생성은 다음 태그 push), 하위 과제 [#331](https://github.com/yanos0218/AI/issues/331), 승격 대기 초안은 PROGRESS §0, 효과 확인 [#222](https://github.com/yanos0218/AI/issues/222), 후보·보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
+- 대기: [#344](https://github.com/yanos0218/AI/issues/344)(겹침 감지 실제 확인), [#318](https://github.com/yanos0218/AI/issues/318)(예약 실행은 2026-12-22 이후 확인, Release 생성은 다음 태그 push), 하위 과제 [#331](https://github.com/yanos0218/AI/issues/331), 승격 대기 초안은 PROGRESS §0, 효과 확인 [#222](https://github.com/yanos0218/AI/issues/222), 후보·보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
 - 다음 세션 첫 행동은 `gh issue list --state open`으로 최신 상태 확인(이 요약보다 이슈 최신 댓글이 정확), 새 달 첫 세션이면 월 점검 제안([monthly-check.md](monthly-check.md)).
 
 ## 문서 지도 (작업 종류 → 읽을 문서)
@@ -25,7 +25,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 | 릴리즈 컷·버전 | [versioning.md](versioning.md), `dev-release` 스킬 |
 | 기기 설치·갱신·웹 | [install.md](install.md), [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태) |
 | 모델·effort, 기기 간 반응 차이, 운영체제별 차이 | [models.md](models.md), [os-differences.md](os-differences.md), `tools/fingerprint.sh` |
-| 검사·시험 방법 | [testing.md](testing.md) |
+| 검사·시험 방법 | [testing.md](testing.md), [Sandbox](../tests/sandbox/README.md) |
 | 월 점검 | [monthly-check.md](monthly-check.md) |
 | GitHub 사용·다른 저장소 표준 | [github.md](github.md), [repo-standard.md](repo-standard.md) |
 | 전체 구조·설정 이력·외부 도구 | [operating-flow.md](operating-flow.md), [config-lifecycle.md](config-lifecycle.md), [tool-catalog.md](tool-catalog.md) |
