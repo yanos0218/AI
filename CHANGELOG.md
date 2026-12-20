@@ -15,6 +15,8 @@
 
 ### Changed
 
+- `config-update`·`dev-release`·`pdf-extract` 스킬과 `researcher` 에이전트에서 이 저장소의 이슈 링크·날짜를 빼고 근거는 `docs/decisions.md`로 옮김([Issue #325](https://github.com/yanos0218/AI/issues/325))
+- CI의 시험 작업을 두 묶음으로 나눠 동시에 실행함([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - 위험 명령 문구가 실행되지 않는 본문(`python3`에 넘기는 heredoc, 문서 저장)에만 있으면 삭제 확인 훅이 확인 창 대신 거절하고 전용 도구를 쓰라고 안내함. 2차 판별은 `guard_text.py`가 맡고 실패하면 확인 창으로 남음. 전역 지침에 파일 편집·검색은 전용 도구를 쓰라는 줄을 추가([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - 전역 지침의 "세션 시작 때 문서를 순서대로 읽기"를 필요할 때 읽기로 바꿈([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - 삭제 확인 훅이 `git branch -f`·`-M`·`-C`·`--force`도 확인함([Issue #325](https://github.com/yanos0218/AI/issues/325))

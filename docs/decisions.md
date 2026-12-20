@@ -80,6 +80,20 @@
 - VS Code 동기화는 내장 Settings Sync가 주, `base/vscode/`는 부트스트랩·백업. Prettier/ESLint/GitLens는 저장소에 설정 파일이 생길 때까지 보류. (2026-09-09) 기본 목록 밖에 추가 설치된 확장은 문제없으면 지우지 않음. Mac은 VS Code만 쓰고 Xcode 안 씀.
 - (2026-10-21) 개발 작업 기본은 Sonnet 5.5·effort medium, 어려운 설계·디버깅만 `/model opus`. 모델은 전체 ID로 고정하고 설치마다 원본 값으로 덮어씀([Issue #187](https://github.com/yanos0218/AI/issues/187), [models.md](models.md)).
 
+## 배포 자산에서 뺀 근거 이력
+
+2026-12-20에 배포되는 스킬·에이전트 본문에서 이 저장소의 이슈 링크·날짜를 빼고 여기에 옮김([Issue #325](https://github.com/yanos0218/AI/issues/325)).
+
+- `config-update`
+  - 패키지 설치 판정은 [Issue #248](https://github.com/yanos0218/AI/issues/248), 원본 저장소를 고치지 않는 규칙과 비대화형 거부 보고는 [Issue #181](https://github.com/yanos0218/AI/issues/181)(2026-10-22 Linux `-p` 세션에서 Bash 거부 2회, 거부된 명령의 원문은 확인하지 못함), `base/` 트리 비교는 [Issue #150](https://github.com/yanos0218/AI/issues/150)
+  - 원본 저장소에 관여하지 않는 규칙은 2026-09-26 다른 기기 세션이 관여하려던 사례가 근거임([Issue #125](https://github.com/yanos0218/AI/issues/125))
+- `dev-release`
+  - 릴리즈 제목 확인은 2026-10-26 v0.14.0·v0.13.1 제목 누락, 마일스톤을 마지막에 닫는 순서는 2026-11-05 v0.18.4가 근거임
+- `pdf-extract`
+  - 표의 값을 변환하지 않는 규칙은 2026-11-29 실측, `pages`와 표 칸 합쳐짐은 2026-09-26 실측이 근거임
+- `researcher` 에이전트
+  - 긴 문서 잘림 표시는 2026-09-27 시험에서 문서 마지막 절을 틀리게 보고한 것, 로컬 우회 검색 금지는 2026-09-28 시험에서 토큰 약 12만을 쓴 것이 근거임([Issue #139](https://github.com/yanos0218/AI/issues/139))
+
 ## 작업 방식·보류
 
 - 에이전트 팀·샌드박스(Windows 미지원)·LSP 플러그인·알림 훅은 보류. 병렬 작업은 설정이 아니라 습관 항목.
