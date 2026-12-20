@@ -191,6 +191,10 @@ jobs:
         if: matrix.group != 'install'
         run: bash tests/test-subissue-check.sh
 
+      - name: 파이썬 부재 안내 훅(초안) 시험
+        if: matrix.group != 'install'
+        run: bash tests/test-python-check.sh
+
       - name: 웹용 지침 합본 시험
         if: matrix.group != 'hooks'
         run: bash tests/test-pack-web.sh
