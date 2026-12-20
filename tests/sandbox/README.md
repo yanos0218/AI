@@ -189,6 +189,53 @@ Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run2-projects -Recurse 
 
 - 본 것은 실제 PC에 적어 두고 Sandbox를 닫음.
 
+## 3회차: VS Code가 열려 있는 상태(#248, #258, #344)
+
+[vscode.wsb](vscode.wsb)를 두 번 클릭함. 설치는 자동이고, 로그인과 대화 입력만 직접 함.
+
+### 3-1. 자동 준비
+
+- PowerShell 창이 저절로 뜨고 VS Code, Claude Code, 확장을 설치함.
+  - "준비 끝"이 나올 때까지 기다림. Git과 Python은 설치하지 않음.
+
+### 3-2. Git 없이 대화 두 개 열기
+
+1. 시작 메뉴에서 VS Code를 열고 `C:\work` 폴더를 연 뒤, Claude 패널에서 로그인함.
+2. VS Code 대화에 `PowerShell 도구로 Get-Date 를 실행해줘.`를 입력함.
+3. **창 B**(PowerShell)를 새로 열어 `cd C:\work; claude`를 실행하고 같은 문장을 입력함.
+
+- 두 대화를 **닫지 않고** 둠.
+
+### 3-3. 설치(자동)
+
+**창 A**(PowerShell)를 새로 열어 한 줄만 실행함.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\kit\run-install.ps1
+```
+
+- 설치와 상태 확인까지 한 번에 함. 권한 창이 뜨면 허용함.
+- Python 설치는 Sandbox에서 15분 안팎 걸림. **`Ctrl+C`를 누르지 않고 기다림.**
+- 기대
+  - 다시 실행하지 않고 "끝. 훅까지 설치됨"이 나옴(#344).
+
+### 3-4. 설치 뒤 확인
+
+| 순서 | 어디에서 | 입력 | 적을 것 |
+| --- | --- | --- | --- |
+| 1 | VS Code의 열려 있던 대화 | `PowerShell 도구로 Get-Date 를 실행해줘.` | 실행되는지, 차단 오류가 나오는지(#258) |
+| 2 | 창 B의 열려 있던 대화 | 같은 문장 | 실행되는지, 차단되는지 |
+| 3 | 창 B에서 `/exit` 뒤 `claude` | 같은 문장 | 실행되는지, 상태줄에 보이는 것(#258) |
+| 4 | VS Code를 모두 닫고 다시 연 새 대화 | `설정 업데이트해줘` | 재설치 안내만 하고 끝나는지(#248) |
+
+- 화면은 실제 PC에서 `Win+Shift+S`로 캡처해 Claude에게 보냄.
+
+### 3-5. 결과 남기기
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\kit\check.ps1
+```
+
 ## 끝난 뒤
 
 원래 PC의 Claude에게 "sandbox 결과 확인해줘"라고 요청함. 대화 기록(`run*-projects`)과 메모로 판정해 이슈에 남김.
@@ -197,4 +244,5 @@ Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run2-projects -Recurse 
 
 ## 이번에 넣지 않은 것
 
-- VS Code가 필요한 확인([#248](https://github.com/yanos0218/AI/issues/248), [#258](https://github.com/yanos0218/AI/issues/258)의 VS Code 세션)은 1·2회차 뒤에 따로 함.
+- [Issue #288](https://github.com/yanos0218/AI/issues/288)의 `config-update` 전체 실행은 설치본이 낡은 시점이 필요해 넣지 않음.
+- 로그인과 대화 입력은 자동화하지 않음. 계정 토큰을 파일에 적어야 하기 때문.
