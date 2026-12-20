@@ -124,7 +124,7 @@ jobs:
         run: bash tests/test-format-guard.sh
 
       - name: 세션 시작 훅 설정 낡음 판정 시험
-        if: matrix.group != 'install'
+        if: matrix.group != 'hooks'
         run: bash tests/test-session-start-check.sh
 
       - name: 이슈 닫기 검사 훅 시험
