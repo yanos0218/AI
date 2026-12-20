@@ -8,12 +8,14 @@ cd "$(dirname "${0}")/.." || exit 1
 root="$(pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT
 export TMPDIR="${T}"
+PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
 pass=0; fail=0
 chk() { if eval "$2"; then pass=$((pass+1)); else fail=$((fail+1)); printf '  FAIL %s\n' "$1"; fi; }
 
 R="${T}/repo"
 mkdir -p "${R}/.claude/hooks" "${R}/tools" "${R}/base" "${R}/docs"
-cp .claude/hooks/pre-commit-check.sh .claude/hooks/session-end-check.sh "${R}/.claude/hooks/"
+cp .claude/hooks/pre-commit-check.sh .claude/hooks/pre_commit_check.py .claude/hooks/session-end-check.sh "${R}/.claude/hooks/"
+mkdir -p "${R}/base/hooks"; cp base/hooks/hooklib.py "${R}/base/hooks/"
 echo old > "${R}/docs/PROGRESS.md"
 printf '#!/usr/bin/env bash\nexit "${DOCS_RC:-0}"\n' > "${R}/tools/check-docs.sh"
 git -C "${R}" init -q
@@ -26,6 +28,12 @@ out="$(precommit 'ls -la')"
 chk '커밋이 아니면 출력 없음'                 '[[ -z "${out}" ]]'
 out="$(DOCS_RC=1 precommit 'git commit -m x')"
 chk '문서 검사가 실패하면 커밋 차단'          '[[ "${out}" == *\"deny\"* ]]'
+# 검사 출력에 역슬래시·탭·따옴표가 있어도 응답이 올바른 JSON이어야 차단된다(Issue #334)
+cp "${R}/tools/check-docs.sh" "${T}/check-docs.orig"
+printf '%s\n' "printf '%s\\t%s\\n' 'FAIL \\d+' '\"x\"'; exit 1" > "${R}/tools/check-docs.sh"
+out="$(precommit 'git commit -m x')"
+chk '특수문자 출력에도 차단 응답이 JSON'     'printf "%s" "${out}" | "${PY}" -c "import json,sys; sys.exit(0 if json.loads(sys.stdin.buffer.read().decode(\"utf-8\"))[\"hookSpecificOutput\"][\"permissionDecision\"]==\"deny\" else 1)"'
+cp "${T}/check-docs.orig" "${R}/tools/check-docs.sh"
 echo 'x=1' > "${R}/base/a.conf"; git -C "${R}" add base/a.conf
 out="$(precommit 'git commit -m \"feat: x\"')"
 chk 'base 변경에 이슈 번호가 없으면 확인'     '[[ "${out}" == *\"ask\"* ]]'

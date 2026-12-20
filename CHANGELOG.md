@@ -31,6 +31,7 @@
 
 ### Fixed
 
+- 커밋 검사 훅(이 저장소 전용)의 본체를 파이썬으로 옮겨, 검사 출력에 역슬래시·탭이 있으면 차단 응답이 깨지던 문제를 고침([Issue #334](https://github.com/yanos0218/AI/issues/334))
 - 삭제 확인 창의 "스크립트 안에서 발견" 표시가 원인이 명령 자체일 때도 붙던 문제를 고침([Issue #329](https://github.com/yanos0218/AI/issues/329))
 - 삭제 확인 훅이 다른 줄의 옵션을 합쳐 읽어 `rm -f` 다음 줄의 `read -r`을 `rm -rf`로 판정하던 문제를 고침. 이어 쓴 줄은 한 명령으로 판정함([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - `verifier-guard`가 `/bin/rm`·`xargs rm`·`find -delete`·`bash -c` 안의 삭제 등도 차단함([Issue #323](https://github.com/yanos0218/AI/issues/323))
