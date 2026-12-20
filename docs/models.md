@@ -60,4 +60,4 @@
   - Sonnet 5.5는 v2.1.284, Opus 5.5는 v2.1.280, Haiku 5.5는 v2.1.293 이상
   - 구버전 기기는 `fingerprint.sh`의 CLI 버전 줄로 확인하고 CLI를 올림
 - 서브에이전트 모델은 이 설정과 별개
-  - 각 에이전트 파일의 `model`이 정하고, 전역 지침 §5가 그 밖의 서브에이전트는 Sonnet으로 정함
+  - 각 에이전트 파일의 `model`이 정하고, 그 밖의 서브에이전트는 [subagents.md](../base/claude-md-details/subagents.md)가 Sonnet으로 정함

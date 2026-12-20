@@ -11,16 +11,11 @@ bash tools/install.sh --dry-run   # 무엇이 바뀔지 확인
 bash tools/install.sh             # 설치 + check-install.sh 대조
 ```
 
-기존 `~/.claude/CLAUDE.md`가 다르면 `.bak.<시각>`으로 백업한 뒤 교체하고 diff 명령을 알려 줌(Mac처럼 이미 다른 내용이 있을 수 있는 기기용). 손으로 하려면 아래와 같음.
+기존 `~/.claude/CLAUDE.md`가 다르면 `.bak.<시각>`으로 백업한 뒤 교체하고 diff 명령을 알려 줌(Mac처럼 이미 다른 내용이 있을 수 있는 기기용).
 
-```bash
-cp -r base/skills/<이름> ~/.claude/skills/
-cp base/claude-md/CLAUDE.md ~/.claude/CLAUDE.md
-mkdir -p ~/.claude/hooks && cp base/hooks/*.sh ~/.claude/hooks/
-mkdir -p ~/.claude/agents && cp base/agents/*.md ~/.claude/agents/
-```
-
-스킬 목록은 세션 시작 시 고정되므로 복사 후 **새 세션**에서 확인 필요.
+- 손으로 파일을 복사하지 않고 위 스크립트를 씀
+  - 훅 본체(`.py`)·규칙·설정 병합까지 함께 설치해야 해서 일부만 복사하면 훅이 동작하지 않음
+- 스킬 목록은 세션 시작 시 고정되므로 설치 후 **새 세션**에서 확인 필요
 
 ### Windows 처음 설치 (PowerShell 한 줄)
 
