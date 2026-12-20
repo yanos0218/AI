@@ -191,6 +191,10 @@ jobs:
         if: matrix.group != 'install'
         run: bash tests/test-subissue-check.sh
 
+      - name: 비밀 파일 읽기 확인 훅(초안) 시험
+        if: matrix.group != 'install'
+        run: bash tests/test-secret-read-check.sh
+
       - name: 파이썬 부재 안내 훅(초안) 시험
         if: matrix.group != 'install'
         run: bash tests/test-python-check.sh

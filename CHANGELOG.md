@@ -15,6 +15,7 @@
 - 상태줄에 5시간·7일 한도 사용률을 표시함. 70% 노랑, 85% 빨강과 `/usage` 확인 표시([Issue #336](https://github.com/yanos0218/AI/issues/336))
 - 초안(배포되지 않음). 실시간 현황 서버 자동 종료와 화면 없는 환경 안내([Issue #335](https://github.com/yanos0218/AI/issues/335))
 - `repo-setup` 스킬에 10번 항목 "라이선스"를 추가함. 공개 저장소만 판정하고 종류는 사용자가 고름([Issue #333](https://github.com/yanos0218/AI/issues/333))
+- 초안(배포되지 않음). `python3 -c` 처럼 코드를 직접 넘겨 비밀 파일을 읽는 명령에 확인 창을 띄우는 훅([Issue #347](https://github.com/yanos0218/AI/issues/347))
 - 저장소 전용 훅 `subissue-check`. 남은 작업에 이슈 번호가 없는 이슈 댓글을 거절함([Issue #332](https://github.com/yanos0218/AI/issues/332))
 - 완료로 닫힌 이슈에 미검증이 남으면 다시 여는 `close-verify.yml`, 태그 push로 Release를 만드는 `release.yml`, `lint.yml` 주 1회 예약 실행([Issue #317](https://github.com/yanos0218/AI/issues/317), [Issue #318](https://github.com/yanos0218/AI/issues/318))
 - 훅 3개 시험 `tests/test-repo-hooks.sh`([Issue #319](https://github.com/yanos0218/AI/issues/319))
