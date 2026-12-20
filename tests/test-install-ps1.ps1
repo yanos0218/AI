@@ -156,6 +156,38 @@ if ([Environment]::OSVersion.Platform -eq 'Win32NT') {
   Write-Host '== B: skipped (not Windows)'
 }
 
+if ([Environment]::OSVersion.Platform -eq 'Win32NT') {
+  Write-Host '== E: busy detection and installer exit codes (Issue #344)'
+  # take only the two functions from install.ps1; nothing is downloaded or installed
+  $ast = [System.Management.Automation.Language.Parser]::ParseInput($installer, [ref]$null, [ref]$null)
+  $fns = $ast.FindAll({ param($n) ($n -is [System.Management.Automation.Language.FunctionDefinitionAst]) -and (@('Install-Exe', 'Test-InstallBusy') -contains $n.Name) }, $true)
+  Check (@($fns).Count -eq 2) 'Install-Exe and Test-InstallBusy found'
+  foreach ($fn in $fns) { Invoke-Expression $fn.Extent.Text }
+  $script:said = @()
+  function Say($m) { $script:said += $m }
+  $ts = 'test'
+
+  Check (-not (Test-InstallBusy)) 'idle machine is not busy'
+  $holder = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "`$m = New-Object Threading.Mutex(`$true, 'Global\_MSIExecute'); Start-Sleep 60"
+  $busy = $false
+  for ($i = 0; ($i -lt 100) -and (-not $busy); $i++) { Start-Sleep -Milliseconds 200; $busy = Test-InstallBusy }
+  Check $busy 'another installation is detected'
+  Stop-Process -Id $holder.Id -Force
+  $holder.WaitForExit()
+
+  function Invoke-WebRequest { param($Uri, $OutFile, [switch]$UseBasicParsing, $UserAgent) [IO.File]::WriteAllText($OutFile, $script:fake) }
+  $script:fake = "@exit /b 0`r`n"
+  Check ((Install-Exe 'Python 3' 'http://test/fake.cmd' $null @('x')) -eq $true) 'exit code 0 is success'
+  $script:fake = "@exit /b 1618`r`n"
+  $script:said = @()
+  Check (((Install-Exe 'Python 3' 'http://test/fake.cmd' $null @('x')) -eq $false) -and (($script:said -join ' ') -match '1618')) 'exit code 1618 is failure and reported'
+  # longer than one 30s wait, so the progress line must appear
+  $script:fake = "@ping -n 35 127.0.0.1 >nul`r`n@exit /b 0`r`n"
+  $script:said = @()
+  Check ((Install-Exe 'Python 3' 'http://test/fake.cmd' $null @('x')) -eq $true) 'long install is waited for'
+  Check ($script:said.Count -ge 4) 'progress line printed while waiting'
+}
+
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "result: $($script:pass) passed, $($script:fail) failed"
 if ($script:fail -gt 0) { exit 1 }

@@ -22,6 +22,8 @@
 
 ### Changed
 
+- Windows 설치기가 직접 설치하는 동안 대기 안내와 경과 시간을 표시함
+  - 다른 설치가 진행 중이면 Python 설치를 시작하지 않고, 실패하면 원인이나 로그 위치를 알려 줌([#344](https://github.com/yanos0218/AI/issues/344))
 - `config-update`·`dev-release`·`pdf-extract` 스킬과 `researcher` 에이전트에서 이 저장소의 이슈 링크·날짜를 빼고 근거는 `docs/decisions.md`로 옮김([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - `docs/`와 루트 `.md`만 바뀐 push·PR은 CI의 설치·훅 시험을 건너뜀([Issue #325](https://github.com/yanos0218/AI/issues/325))
 - CI의 시험 작업을 두 묶음으로 나눠 동시에 실행함([Issue #325](https://github.com/yanos0218/AI/issues/325))

@@ -183,9 +183,37 @@ function Install-ClaudeConfig {
       Say '  sha256 일치 확인'
     }
     Say "  $name 설치 중(권한 창이 뜨면 화면에서 선택해 주세요)..."
-    try { $pr = Start-Process -FilePath $exe -ArgumentList $installArgs -Wait -PassThru } catch { Say "  $name 설치를 시작하지 못함(권한 창을 거절했거나 실행이 막힘)"; return $false } finally { Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue }
-    if ($pr.ExitCode -ne 0) { Say "  $name 설치 실패(종료 코드 $($pr.ExitCode))"; return $false }
+    Say '  10분 넘게 걸릴 수 있음. 이 창을 닫거나 설치를 다시 실행하지 말고 기다려 주세요.'
+    try {
+      $pr = Start-Process -FilePath $exe -ArgumentList $installArgs -PassThru
+      # Windows PowerShell 5.1은 Handle을 미리 읽어 두지 않으면 끝난 뒤 ExitCode가 비어 있다
+      $null = $pr.Handle
+      $sw = [Diagnostics.Stopwatch]::StartNew()
+      while (-not $pr.WaitForExit(30000)) { Say ('  {0} 설치 중... ({1}분 {2}초 지남)' -f $name, [int][Math]::Floor($sw.Elapsed.TotalMinutes), $sw.Elapsed.Seconds) }
+    } catch { Say "  $name 설치를 시작하지 못함(권한 창을 거절했거나 실행이 막힘)"; return $false } finally { Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue }
+    if ($pr.ExitCode -eq 1618) { Say "  $name 설치 실패: 다른 설치가 진행 중임(종료 코드 1618). 그 설치가 끝난 뒤 같은 명령을 다시 실행해 주세요."; return $false }
+    if ($pr.ExitCode -ne 0) {
+      Say "  $name 설치 실패(종료 코드 $($pr.ExitCode))"
+      if ($name -like 'Python*') { Say "  설치 기록: $([IO.Path]::GetTempPath())Python*.log" }
+      return $false
+    }
     return $true
+  }
+
+  # Python 설치는 다른 설치(MSI)나 먼저 시작한 Python 설치와 겹치면 실패한다(Issue #344)
+  function Test-InstallBusy {
+    try {
+      $m = [Threading.Mutex]::OpenExisting('Global\_MSIExecute')
+      try {
+        if (-not $m.WaitOne(0)) { return $true }
+        $m.ReleaseMutex()
+      } catch [System.Threading.AbandonedMutexException] {
+        $m.ReleaseMutex()
+      } finally { $m.Dispose() }
+    } catch [System.UnauthorizedAccessException] {
+      return $true
+    } catch {}
+    return [bool](Get-Process -Name 'python-*-amd64' -ErrorAction SilentlyContinue)
   }
 
   function Install-Direct($kind) {
@@ -204,6 +232,10 @@ function Install-ClaudeConfig {
   # winget이 되면 쓰고, 안 되면 직접 내려받아 설치한다
   function Install-Program($wingetId, $name, $kind) {
     # 함수 안 외부 프로그램 출력이 반환값에 섞이므로 결과는 -eq $true로만 판정한다
+    if ($kind -eq 'python' -and (Test-InstallBusy)) {
+      Say "  다른 설치가 진행 중이라 $name 설치를 시작하지 않음. 그 설치가 끝난 뒤 같은 명령을 다시 실행해 주세요."
+      return $false
+    }
     if ((Install-WithWinget $wingetId $name) -eq $true) { Update-SessionPath; return $true }
     Say "  winget을 쓸 수 없어 $name 설치 파일을 직접 받음"
     try { $ok = Install-Direct $kind } catch { Say "  직접 설치 실패($($_.Exception.Message))"; $ok = $false }

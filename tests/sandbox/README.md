@@ -7,6 +7,7 @@
   - 이 문서는 **실제 PC에서** 열어 두고, 명령을 복사해 Sandbox 창에 붙여넣음. Sandbox에는 메모장이 없을 수 있음.
   - 저장소 위치가 `C:\Git\AI`가 아니면 `clean.wsb`의 경로 두 곳을 고침.
 - 폴더
+  - `C:\tools`는 저장소의 [tools/](../../tools/)(읽기 전용). push하기 전의 설치기를 시험함.
   - `C:\kit`은 이 폴더(읽기 전용), `C:\results`는 결과를 남기는 폴더. 실제 PC의 `tests\sandbox\results`에 남음.
 - 주의
   - Sandbox를 닫으면 `C:\results` 밖의 것은 모두 지워짐.
@@ -43,7 +44,7 @@ $j | Add-Member -NotePropertyName cleanupPeriodDays -NotePropertyValue 45 -Force
 [IO.File]::WriteAllText($p, ($j | ConvertTo-Json -Depth 20))
 Copy-Item $p C:\results\1-settings-before.json
 $env:CLAUDE_CONFIG_ASSUME = 'no'
-irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
+Get-Content C:\tools\install.ps1 -Raw -Encoding UTF8 | iex
 Copy-Item $p C:\results\1-settings-after.json
 Remove-Item Env:CLAUDE_CONFIG_ASSUME
 ```
@@ -74,20 +75,36 @@ claude
 
 **창 C**를 새로 열어 공통 줄만 넣고 둠(`claude`는 아직 실행하지 않음).
 
-### 1-4. 전체 설치(#258)
+### 1-4. 전체 설치(#344, #258)
+
+**겹침 확인.** 창 D를 새로 열어 "다른 설치가 진행 중" 상태를 흉내 냄.
+
+```powershell
+$m = New-Object Threading.Mutex($true, 'Global\_MSIExecute')
+```
 
 창 A에서:
 
 ```powershell
+Start-Transcript C:\results\install.txt
 $env:CLAUDE_CONFIG_ASSUME = 'yes'
-irm https://raw.githubusercontent.com/yanos0218/AI/main/tools/install.ps1 | iex
+Get-Content C:\tools\install.ps1 -Raw -Encoding UTF8 | iex
+```
+
+- 기대
+  - Git은 설치되고, Python은 "다른 설치가 진행 중이라 ... 시작하지 않음"이 나오며 1단계에서 끝남.
+
+**실제 설치.** 창 D를 닫고 창 A에서:
+
+```powershell
+Get-Content C:\tools\install.ps1 -Raw -Encoding UTF8 | iex
+Stop-Transcript
 ```
 
 - 권한 창이 뜨면 허용함.
-- Python 설치는 10분 넘게 걸릴 수 있고 그동안 화면에 변화가 없음. **끝날 때까지 기다림.**
-  - 명령을 다시 실행하거나 설치 파일을 직접 열면 설치끼리 부딪쳐 실패함(2026-12-20 Sandbox 관측).
+- Python 설치는 10분 넘게 걸릴 수 있음. **끝날 때까지 기다림.**
 - 기대
-  - "끝. 훅까지 설치됨"이 나옴.
+  - 기다리라는 안내와 30초마다 지난 시간이 보이고, "끝. 훅까지 설치됨"이 나옴.
 
 설치가 끝나면 **창 B의 열려 있던 대화**에 입력함.
 
@@ -122,23 +139,15 @@ claude
 
 ### 1-6. 결과 남기기
 
-창 A에서:
+창 A에서 한 줄만 실행함.
 
 ```powershell
-Copy-Item "$env:USERPROFILE\.claude\projects" C:\results\run1-projects -Recurse -Force
-Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Out-File C:\results\run1-env.txt
-$d = "$env:USERPROFILE\.claude"
-Copy-Item "$d\settings.json" C:\results\run1-settings-final.json
-Copy-Item "$d\.claude-config-version" C:\results\run1-version.txt
-& {
-  Get-Command git, python, python3, winget -ErrorAction SilentlyContinue | Format-List Name, Source
-  "git bash: " + (Test-Path "$env:ProgramFiles\Git\bin\bash.exe")
-  Get-ChildItem "$env:LOCALAPPDATA\Programs\Python" -ErrorAction SilentlyContinue | Select-Object Name
-} | Out-File C:\results\run1-tools.txt
+powershell -ExecutionPolicy Bypass -File C:\kit\check.ps1
 ```
 
-- 화면에서 본 것은 실제 PC에 적어 두었다가 Claude에게 알려 줌.
-- Sandbox를 닫음.
+- 설치 상태가 화면에 표로 나오고, 대화 기록과 설치 로그까지 `C:\results`에 저장됨.
+- 화면에서만 보이는 것(알림, 상태줄)은 실제 PC에 적어 두었다가 Claude에게 알려 줌.
+- Sandbox를 닫기 전에도 Claude에게 "확인해줘"라고 할 수 있음.
 
 ## 2회차: Git만 있고 Python이 없는 PC(#339)
 

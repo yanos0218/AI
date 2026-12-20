@@ -11,6 +11,11 @@
       <SandboxFolder>C:\results</SandboxFolder>
       <ReadOnly>false</ReadOnly>
     </MappedFolder>
+    <MappedFolder>
+      <HostFolder>C:\Git\AI\tools</HostFolder>
+      <SandboxFolder>C:\tools</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
   </MappedFolders>
   <LogonCommand>
     <Command>explorer.exe C:\kit</Command>
