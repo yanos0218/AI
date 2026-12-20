@@ -15,6 +15,7 @@
 | 7 | Dependabot 알림 | 무료, 클릭 1회 | Settings → Security → Dependabot alerts |
 | 8 | 비밀 정보 차단 | `.env`·토큰 커밋 방지 | `.gitignore` + 전역 `permissions.deny` |
 | 9 | Actions 한도 방지 | 비공개 저장소 월 2,000분·아티팩트 500MB·API 시간당 1,000회 | 경로 필터, `concurrency`, `timeout-minutes`, main만 push 트리거, 폴링은 스크립트로. 상세는 [github.md](github.md) "Actions 제한과 방지" |
+| 10 | 라이선스 | 공개 저장소에 없으면 다른 사람이 써도 되는 범위가 정해지지 않음 | `LICENSE`. 종류는 사용자가 고름. 비공개 저장소는 해당 없음 |
 
 ## 현황 (2026-09-13)
 
