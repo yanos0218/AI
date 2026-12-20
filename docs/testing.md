@@ -26,6 +26,10 @@
 - CI의 시험 작업은 `install`·`hooks` 두 묶음으로 나눠 동시에 돎([Issue #325](https://github.com/yanos0218/AI/issues/325))
   - [lint.yml](../.github/workflows/lint.yml)에 시험 단계를 더할 때 `if: matrix.group != '<다른 묶음>'`을 붙임, 빠뜨리면 두 묶음에서 모두 돎
   - 한쪽이 눈에 띄게 길어지면 단계를 옮겨 맞춤
+- `docs/`와 저장소 루트의 `.md`만 바뀐 push·PR은 설치·훅 시험을 건너뜀
+  - 판정은 [tools/ci-scope.sh](../tools/ci-scope.sh), 시험은 [tests/test-ci-scope.sh](../tests/test-ci-scope.sh)
+  - push는 마지막으로 성공한 push 실행과 비교하고, 판단할 수 없으면 실행함, 주 1회 예약 실행은 항상 전부 돎
+  - 시험이 문서 내용에 기대게 되면 이 조건을 다시 봄
 - 스킬 발동 시험은 같은 세션 안에서 스킬을 직접 부르는 것으로 대신하지 않음
   - 세션이 "했다"고 말한 것과 실제 파일 변경을 대조함.
 - 검사가 실제로 몇 개를 봤는지 확인함

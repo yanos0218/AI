@@ -37,6 +37,9 @@ jobs:
           shopt -s nullglob
           shellcheck -S warning base/hooks/*.sh base/vscode/install.sh base/skills/*/scripts/*.sh tools/*.sh tests/*.sh .claude/hooks/*.sh drafts/hooks/*.sh
 
+      - name: 시험 생략 판정 시험
+        run: bash tests/test-ci-scope.sh
+
       # 줄 수 상한·필수 파일·문서 형식(목록 줄바꿈·음슴체)을 한 스크립트가 검사한다. 형식 검사 대상 목록은 check-docs.sh가 유일한 정의다(Issue #274)
       - name: 문서 상한·필수 파일·형식
         run: bash tools/check-docs.sh
@@ -49,11 +52,54 @@ jobs:
           shopt -s nullglob
           vermin --no-tips --target=3.6- --violations base/hooks/*.py tools/*.py tests/*.py drafts/hooks/*.py .claude/hooks/*.py
 
+  # 문서만 바뀐 push·PR은 설치·훅 시험을 건너뛴다(Issue #325). 판정은 tools/ci-scope.sh, 예약 실행은 항상 전부 돈다.
+  # push는 직전 push가 아니라 마지막으로 성공한 push 실행과 비교한다. 직전과 비교하면 concurrency로 취소되거나
+  # 실패한 코드 변경이 다음 문서 push에서 시험 없이 통과로 보인다
+  scope:
+    name: 시험 범위 판정
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tests: ${{ steps.judge.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 바뀐 파일 판정
+        id: judge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=""
+          range=".."
+          if [[ "${EVENT}" == pull_request ]]; then
+            base="${PR_BASE}"
+            range="..."
+          elif [[ "${EVENT}" == push ]]; then
+            base="$(gh run list --workflow lint.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')"
+          fi
+          tests=run
+          if [[ -n "${base}" ]] && files="$(git diff --name-only --no-renames "${base}${range}HEAD")"; then
+            tests="$(printf '%s\n' "${files}" | bash tools/ci-scope.sh)"
+          fi
+          echo "비교 기준: ${base:-없음}, 설치·훅 시험: ${tests}"
+          printf '%s\n' "${files:-}"
+          echo "tests=${tests}" >> "${GITHUB_OUTPUT}"
+
   # 같은 저장소를 Windows·Mac에서 쓰므로 세 운영체제에서 같은 시험을 돌린다(Issue #197).
   # 임시 CLAUDE_CONFIG_DIR만 써서 러너의 홈은 건드리지 않는다(Issue #194).
   # 공개 저장소라 표준 러너 분이 무료다. 비공개로 바꾸면 Windows 2배·macOS 10배라 다시 검토한다.
   install-test:
     name: 시험 (${{ matrix.os }}, ${{ matrix.group }})
+    needs: scope
+    # 판정 작업이 실패하면 출력이 비어 시험을 실행한다
+    if: ${{ !cancelled() && needs.scope.outputs.tests != 'skip' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     strategy:
@@ -152,6 +198,8 @@ jobs:
   # winget·직접 내려받기 설치는 러너에서 흉내 낼 수 없어 범위 밖이다(실제 PC 시험, docs/testing.md).
   install-ps-test:
     name: 설치기 PowerShell 5.1 시험 (windows-latest)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.tests != 'skip' }}
     runs-on: windows-latest
     timeout-minutes: 5
     defaults:
