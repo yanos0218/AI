@@ -6,8 +6,14 @@ if ($env:USERNAME -ne 'WDAGUtilityAccount') { Write-Host 'Windows Sandbox 전용
 try {
   Write-Host '1/3 VS Code 내려받아 설치 중...'
   $exe = Join-Path $env:TEMP 'vscode-setup.exe'
-  Invoke-WebRequest -Uri 'https://code.visualstudio.com/sha/download?build=stable&os=win32-x64' -OutFile $exe -UseBasicParsing
-  $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/MERGETASKS=!runcode,addtopath' -Wait -PassThru
+  # Invoke-WebRequest는 진행 표시 없이 느려서, 진행 막대가 나오는 curl.exe를 쓴다
+  & curl.exe -L --fail -o $exe 'https://code.visualstudio.com/sha/download?build=stable&os=win32-x64'
+  if ($LASTEXITCODE -ne 0) { throw "VS Code 내려받기 실패(curl 종료 코드 $LASTEXITCODE)" }
+  Write-Host ('  내려받기 끝({0}MB). 설치 중이며 몇 분 걸릴 수 있음' -f [int]((Get-Item $exe).Length / 1MB))
+  $p = Start-Process -FilePath $exe -ArgumentList '/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/MERGETASKS=!runcode,addtopath' -PassThru
+  $null = $p.Handle
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while (-not $p.WaitForExit(30000)) { Write-Host ('  설치 중... ({0}초 지남)' -f [int]$sw.Elapsed.TotalSeconds) }
   if ($p.ExitCode -ne 0) { throw "VS Code 설치 실패(종료 코드 $($p.ExitCode))" }
 
   Write-Host '2/3 Claude Code 설치 중...'
