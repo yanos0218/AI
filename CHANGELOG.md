@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.18.7] - 2026-12-20
+
 ### Added
 
 - 깨끗한 Windows 확인용 Sandbox 설정 파일과 순서표
@@ -160,20 +162,3 @@
 - `dev-release` 스킬의 마일스톤 절차 보강([Issue #267](https://github.com/yanos0218/AI/issues/267))
   - 이슈 배정이 모두 끝난 뒤 마지막에 마일스톤을 닫도록 순서를 명시함(닫힌 마일스톤은 `gh issue edit`이 못 찾아 실패)
   - 앞 릴리즈에 이미 배정된 이슈는 옮기지 않고, 이미 닫았을 때 다시 여는 방법과 zsh 반복문 주의를 추가함
-
-## [0.18.4] - 2026-11-05
-
-### Added
-
-- 형식 검사 훅(`format_check.py`)에 이슈 번호 인접 검사 추가([Issue #264](https://github.com/yanos0218/AI/issues/264))
-  - `#242는`처럼 번호 바로 뒤에 한글·영문이 붙으면 GitHub이 링크로 바꾸지 않아, 이슈·PR·릴리즈·커밋 본문과 음슴체 대상 `.md`에서 막음
-  - 링크 주소·URL·백틱·따옴표 속 글자는 보지 않음, 과거 이슈 본문 35건과 커밋 11줄은 그대로 둠
-
-### Changed
-
-- `tools/eng-scan.py`가 파일 줄 번호 목록과 `file://` 안내 문장을 영어 설명으로 세던 오탐을 제거함([Issue #266](https://github.com/yanos0218/AI/issues/266))
-  - 영어 우세 24건이 20건으로 줄고 비율은 1.8%에서 1.5%로 정정됨
-- 전역 지침 `base/claude-md/CLAUDE.md`를 10,734바이트에서 9,292바이트로 줄임([Issue #242](https://github.com/yanos0218/AI/issues/242))
-  - 사고 날짜·이슈 근거 괄호 9곳과 §8 사례 줄을 덜어냄(규칙 문장은 그대로, 이유는 `docs/decisions.md`와 이슈에 있음)
-  - §5 서브에이전트 세부(전용 에이전트·모델 값, Sonnet 지정, 병렬 위임 파일 분리)를 `base/claude-md-details/subagents.md`로 분리하고 본문에는 읽으라는 한 문장만 둠
-  - 목록 항목 두 개가 줄바꿈 없이 붙어 있던 4곳을 분리

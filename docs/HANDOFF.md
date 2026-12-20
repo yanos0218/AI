@@ -8,7 +8,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 
 ## 지금 (2026-12-20) · 마지막 월 점검 2026-11-28([#281](https://github.com/yanos0218/AI/issues/281), 12월분 앞당김, 7·8번은 생략)
 
-- 최신 릴리즈는 v0.18.6(2026-11-30), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`에 쌓임. 기기별 설치 버전과 갱신 상태는 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본(여기엔 적지 않음).
+- 최신 릴리즈는 v0.18.7(2026-12-20), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`에 쌓임. 기기별 설치 버전과 갱신 상태는 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본(여기엔 적지 않음).
 - 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·Linux·WSL [#292](https://github.com/yanos0218/AI/issues/292)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표. 사용자 mod 차단은 Mac mini와 Windows 개발 PC에 적용, 다른 기기는 [install.md](install.md) "사용자 mod 차단"을 따름.
 - 웹(Claude.ai)은 `bash tools/pack.sh` 합본을 Project instructions에 붙임(PROGRESS §0 웹 행).
 - **auto 모드는 `.env`가 읽힐 수 있음**([#342](https://github.com/yanos0218/AI/issues/342)). 거부 규칙·훅 초안 [#347](https://github.com/yanos0218/AI/issues/347)은 대화형 확인 창 미검증이라 반영 보류.
