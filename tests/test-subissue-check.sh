@@ -35,6 +35,11 @@ file table.md '## 남은 제안\n\n| 제안 | 상태 |\n| --- | --- |\n| 표시 
 file tableok.md '## 남은 제안\n\n| 제안 | 상태 |\n| --- | --- |\n| 표시 수정 | #329 |\n'
 file fence.md '## 결과\n\n```text\n## 남은 작업\n- 예시\n```\n'
 file prose.md '## 남은 일\n\n나중에 확인 필요\n'
+file review.md '## 남은 제안 검토 (2026-12-19)\n\n- 보류를 추천함\n'
+file done.md '## 2026-10-24 후속 작업 완료, 조사 마무리\n\n- 처리함\n'
+file dated.md '## 후속 (2026-10-17)\n\n- push 뒤 확인함\n'
+file paren.md '## 남은 제안 (2026-12-20)\n\n- 정리\n'
+file joined.md '## 문서 정정과 남은 일\n\n- 정리\n'
 
 check '번호 없는 항목' deny 'gh issue comment 1 --body-file bare.md'
 check '항목마다 번호 있음(하위 줄 URL 포함)' pass 'gh issue comment 1 --body-file linked.md'
@@ -53,6 +58,11 @@ check '없는 파일은 확인 창' ask 'gh issue comment 1 --body-file nofile.m
 check '$( ) 본문은 확인 창' ask 'gh issue comment 1 --body "$(cat bare.md)"'
 check '따옴표 안 문구는 명령 아님' pass 'echo "gh issue comment 1 --body-file bare.md"'
 check '다른 gh 명령' pass 'gh issue view 1 --comments'
+check '검토 결과 절은 대상 아님' pass 'gh issue comment 1 --body-file review.md'
+check '후속 작업 완료 보고는 대상 아님' pass 'gh issue comment 1 --body-file done.md'
+check '날짜 붙은 후속 보고는 대상 아님' pass 'gh issue comment 1 --body-file dated.md'
+check '제목 뒤 괄호는 대상' deny 'gh issue comment 1 --body-file paren.md'
+check '남은 일로 끝나는 제목은 대상' deny 'gh issue comment 1 --body-file joined.md'
 
 echo "결과: pass=${pass} fail=${fail}"
 [[ "${fail}" -eq 0 ]]
