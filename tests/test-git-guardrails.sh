@@ -223,6 +223,35 @@ for c in 'bash evil.sh' 'bash \"evil.sh\"' 'bash -x ./evil.sh' 'cd . && bash evi
   chk "ask: ${c}" 'grep -q "evil.sh 안에서" <<<"${out}"'
 done
 
+echo "== 9. 다른 줄의 옵션을 합쳐 읽지 않고, 이어 쓴 줄은 한 명령으로 판정(Issue #325)"
+n_ask=0; n_pass=0
+# 명령 문자열은 JSON 안의 모양 그대로다(\n은 줄바꿈, \\\n은 줄 이음, \\n은 글자 그대로의 \n)
+for c in \
+  'rm -f a\nrm -rf b' 'git status\ngit reset --hard' 'rm -r \\\n -f x' 'find . -name a \\\n -delete' \
+  'Remove-Item x `\n -Recurse' 'rm -r a\\nb -f'
+do
+  out="$(run_hook "${c}")"
+  n_ask=$((n_ask + 1))
+  chk "ask: ${c}" 'grep -q "\"permissionDecision\":\"ask\"" <<<"${out}" && ! grep -q "예상 밖 오류" <<<"${out}"'
+done
+for c in 'rm -f a.txt\nread -r line' 'rm -r dir\ncp -f a b' 'git reset HEAD\necho --hard' 'git checkout main\nls .' 'git branch\nls -f'; do
+  out="$(run_hook "${c}")"
+  n_pass=$((n_pass + 1))
+  chk "통과(출력 없음): ${c}" '[[ -z "${out}" ]]'
+done
+printf 'rm -f a\nread -r line\n' > "${T}/two.sh"
+printf 'rm -r \\\n  -f /tmp/zzz\n' > "${T}/cont.sh"
+printf 'rm -r \\\r\n  -f /tmp/zzz\r\n' > "${T}/crlf.sh"
+for f in cont.sh crlf.sh; do
+  out="$(cd "${T}" && run_hook_at "bash ${f}")"
+  n_ask=$((n_ask + 1))
+  chk "ask: 스크립트의 줄 이음(${f})" 'grep -q "\"permissionDecision\":\"ask\"" <<<"${out}"'
+done
+out="$(cd "${T}" && run_hook_at 'bash two.sh')"
+n_pass=$((n_pass + 1))
+chk "통과(출력 없음): 스크립트의 다른 두 줄" '[[ -z "${out}" ]]'
+printf '  시험 건수: ask %s건, 통과 %s건\n' "${n_ask}" "${n_pass}"
+
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"
 exit "${fail}"

@@ -54,7 +54,16 @@ fi
 
 script_content=""
 if [[ -n "${script_path}" && -f "${script_path}" ]]; then
-  script_content="$(<"${script_path}")"
+  # 역슬래시로 이은 줄은 한 줄로 붙인다. CRLF 스크립트의 줄 끝 CR은 먼저 뗀다
+  bs='\'
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    line="${line%$'\r'}"
+    if [[ "${line}" == *"${bs}" ]]; then
+      script_content+="${line%?} "
+    else
+      script_content+="${line}"$'\n'
+    fi
+  done < "${script_path}"
 fi
 
 search_text="${input}
@@ -71,16 +80,28 @@ gval='(\\"[^"]*\\"|'"'"'[^'"'"']*'"'"'|[^[:space:]]+)'
 gp="(^|[^[:alnum:]_]|\\\\[nrt])git(${s}${gopt}${s}${gval}|${s}-[^[:space:]]*)*${s}"
 
 # 하위 명령 뒤에 다른 인자가 끼거나 긴 옵션(--delete 등)을 써도 판정하기 위한 장치(Issue #269).
-# 하위 명령($1)이 나올 때마다 그 뒤 같은 명령 조각(; & | 전까지)의 인자를 rest에 담고 판정 함수($2)를 부른다.
+# 하위 명령($1)이 나올 때마다 그 뒤 같은 명령 조각(; & | 줄바꿈 전까지)의 인자를 rest에 담고 판정 함수($2)를 부른다.
 # 한 조각에 같은 하위 명령이 여러 번 나와도 모두 본다. 하나라도 참이면 0.
-seg='[^;&|]*'
+# 줄바꿈에서 끊지 않으면 윗줄의 rm -f와 아랫줄의 read -r이 rm -rf로 합쳐 읽힌다(Issue #325).
+#   스크립트 내용의 줄바꿈은 실제 글자라 seg에서 제외한다. 명령(JSON)의 줄바꿈은 \n 두 글자라 jl로 그 앞까지만 남긴다.
+#   jl은 줄 이음(역슬래시·백틱 뒤 줄바꿈)과 글자 그대로의 \n(JSON에서는 \\n)은 넘어간다. 따옴표 안의 실제 줄바꿈에서도 끊긴다.
+#   일괄 치환(${var//a/b})은 bash 3.2에서 긴 입력에 수십 분이 걸려 쓰지 않는다.
+seg=$'[^;&|\n]*'
+jl='^([^\\]|\\\\\\n|`\\n|\\[^n])*'
 rest=""
 # $1 = 명령 앞부분 패턴, $2 = 하위 명령(또는 명령 이름) 낱말, $3 = 판정 함수
-sub_any() {
-  local text="${search_text}" pre="${1}" sub="${2}" pred="${3}" m
+sub_any() { scan_part "${input}" 1 "$@" || scan_part "${script_content}" 0 "$@"; }
+# $1 = 볼 글, $2 = JSON이면 1, 나머지는 sub_any와 같음
+scan_part() {
+  local text="${1}" json="${2}" pre="${3}" sub="${4}" pred="${5}" m tail
   while [[ "${text}" =~ ${pre}${sub}(${seg}) ]]; do
     m="${BASH_REMATCH[0]}"
     rest="${m#*"${sub}"}"
+    if [[ "${json}" = 1 && "${rest}" =~ ${jl} ]]; then
+      tail="${rest:${#BASH_REMATCH[0]}}"
+      rest="${BASH_REMATCH[0]}"
+      m="${m%"${tail}"}"
+    fi
     "${pred}" && return 0
     text="${text#*"${m}"}"
   done
