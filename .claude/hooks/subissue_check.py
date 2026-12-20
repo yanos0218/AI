@@ -1,17 +1,15 @@
-"""subissue-check 본체(초안, Issue #332). 남은 작업을 댓글에만 쌓지 않게 한다.
+"""subissue-check 본체(Issue #332). 남은 작업을 댓글에만 쌓지 않게 한다.
 gh issue comment 본문의 '남은 작업·남은 제안·남은 과제·후속 작업' 등으로 끝나는 제목의 절에 이슈 번호가 없는 항목이 있으면 deny.
 '없음' 한 줄은 통과. '남은 미검증' 절은 close-check가 맡으므로 보지 않는다. 본문을 읽지 못하면 ask.
 훅이 못 보는 것: 다른 이름의 절, 웹 화면에서 단 댓글, 댓글 수정 API.
-명령 나누기는 close_check.py를 그대로 쓴다. .claude/hooks/로 옮길 때 아래 경로 두 줄을 지운다."""
+명령 나누기는 close_check.py를 그대로 쓴다."""
 import io
 import os
 import re
 import shlex
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', '..', '.claude', 'hooks'))
-sys.path.insert(0, os.path.join(HERE, '..', '..', 'base', 'hooks'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'base', 'hooks'))
 import close_check as c  # noqa: E402
 import hooklib as h  # noqa: E402
 

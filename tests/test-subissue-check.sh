@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# drafts/hooks/subissue-check.sh 시험(Issue #332). GitHub에 접속하지 않는다.
+# .claude/hooks/subissue-check.sh 시험(Issue #332). GitHub에 접속하지 않는다.
 #   bash tests/test-subissue-check.sh
 set -u
 cd "$(dirname "${0}")/.." || exit 1
@@ -11,7 +11,7 @@ pass=0; fail=0
 
 run() { # $1: 명령
   PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"cwd":sys.argv[2]}))' "$1" "${W}" |
-    bash drafts/hooks/subissue-check.sh
+    bash .claude/hooks/subissue-check.sh
 }
 check() { # $1: 이름, $2: 기대(deny|ask|pass), $3: 명령
   local out got=pass

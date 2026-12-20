@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# subissue-check 셸 입구(초안, Issue #332). 이슈 댓글을 올리는 명령일 때만 파이썬 본체(subissue_check.py)를 부른다.
+# subissue-check 셸 입구(Issue #332). 이슈 댓글을 올리는 명령일 때만 파이썬 본체(subissue_check.py)를 부른다.
 # 확인이 목적인 훅이라 판정에 실패하면 확인 창을 띄운다(fail-closed).
 set -u
 IFS= read -r -d '' input || true
