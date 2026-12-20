@@ -16,7 +16,7 @@ import sys
 HEREDOC = re.compile(r"^(?P<head>[^\n]*<<\s*'(?P<tag>\w+)'[^\n]*)\n(?P<body>.*?)^(?P=tag)$", re.S | re.M)
 PYTHON = re.compile(r"(^|[;&|]\s*)python3?(\s+-[A-Za-z]+)*(\s+-)?\s*<<")
 DOCUMENT = re.compile(
-    r"(^|[;&|]\s*)cat\s*>\s*[^\s;&|]+\.(md|txt|json)\s*<<"
+    r"(^|[;&|]\s*)cat\s*>\s*(\"[^\"\n]*\.(md|txt|json)\"|'[^'\n]*\.(md|txt|json)'|[^\s;&|]+\.(md|txt|json))\s*<<"
     r"|--body-file\s+-\s*<<"
     r"|git commit[^\n;&|]*-F\s+-\s*<<")
 # 본문이 다른 명령을 실행하거나 파일을 지울 수 있으면 지우지 않는다(확인 창 유지)

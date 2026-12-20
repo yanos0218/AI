@@ -268,6 +268,8 @@ for c in \
   "python3 - <<'EOF'\ns = '${W}'\nEOF" \
   "cd /a && python3 -I - <<'EOF'\nprint('git push origin')\nEOF" \
   "cat > n.md <<'EOF'\n${W}\nEOF\nls" \
+  "cat > \\\"C:/a b/n.md\\\" <<'EOF'\n${W}\nEOF" \
+  "cat > '/tmp/n.txt' <<'EOF'\n${W}\nEOF" \
   "gh issue comment 1 --body-file - <<'EOF'\n${W}\nEOF"
 do
   out="$(decision "${c}")"
@@ -283,6 +285,9 @@ for c in \
   "sh <<'EOF'\n${W}\nEOF" \
   "cat > x.sh <<'EOF'\n${W}\nEOF" \
   "cat > n.md <<'EOF' | sh\n${W}\nEOF" \
+  "cat > \\\"x.sh\\\" <<'EOF'\n${W}\nEOF" \
+  "cat > \\\"n.md\\\" <<'EOF' | sh\n${W}\nEOF" \
+  "cat > \\\"\$(${W}).md\\\" <<'EOF'\nx\nEOF" \
   "echo '${W}'"
 do
   out="$(decision "${c}")"
