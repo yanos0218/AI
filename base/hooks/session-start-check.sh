@@ -27,7 +27,24 @@ for c in python python3; do
 done
 [[ -n "${PY}" ]] || PY="$(command -v python || command -v python3 || true)"
 
+# jq도 실행되는 파이썬도 없으면 bash로 읽는다. 그러지 않으면 cwd가 비어 아래 알림이 전부 꺼진다(Issue #340).
+# 문자열 값 하나만 읽고, 이스케이프는 Windows 경로의 \\와 \"만 되돌린다.
+read_field() {
+  local re="\"${1}\"[[:space:]]*:[[:space:]]*\"(([^\"\\]|\\\\.)*)\"" value bs='\'
+  [[ "${input}" =~ ${re} ]] || return 0
+  value="${BASH_REMATCH[1]}"
+  value="${value//"${bs}${bs}"/${bs}}"
+  printf '%s' "${value//"${bs}\""/\"}"
+}
+
 get_field() {
+  local out
+  out="$(parse_field "${1}")"
+  [[ -n "${out}" ]] || out="$(read_field "${1}")"
+  printf '%s' "${out}"
+}
+
+parse_field() {
   if command -v jq >/dev/null 2>&1; then
     printf '%s' "${input}" | jq -r ".${1} // empty" 2>/dev/null
   elif [[ -n "${PY}" ]]; then

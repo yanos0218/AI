@@ -146,5 +146,21 @@ FAKE
   fi
 fi
 
+# 파이썬도 jq도 없는 PC(Issue #340). 필요한 명령만 감싼 폴더를 PATH로 써서 흉내 낸다.
+mkdir -p "${tmp}/nopy"
+for name in cat git find wc sed head sort tail grep tr dirname ls curl; do
+  real="$(command -v "${name}")" || continue
+  printf '#!%s\nexec "%s" "$@"\n' "${BASH}" "${real}" > "${tmp}/nopy/${name}"
+  chmod +x "${tmp}/nopy/${name}"
+done
+at origin/main; ver "${OLD}" "${OLD_TREE}"
+bare() { printf '%s' "$1" | HOME="${tmp}/home" CLAUDE_CONFIG_DIR='' PATH="${tmp}/nopy" "${BASH}" "${hook}" 2>&1; }
+out="$(bare "$(printf '{"session_id":"s","transcript_path":"","cwd":"%s"}' "${tmp}")")"
+if [[ "${out}" == *"낡았습니다"* ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "실패: 파이썬·jq 없이 낡음 알림이 나와야 함 ${out}"; fi
+# cwd의 이스케이프(Windows 경로의 \\)를 되돌려 저장소를 찾는다
+git init -q "${tmp}/q\"d"; git -C "${tmp}/q\"d" remote add origin git@github.com:o/r.git
+out="$(bare "$(printf '{"cwd":"%s/q\\"d","transcript_path":""}' "${tmp}")")"
+if [[ "${out}" == *"repo-setup"* ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "실패: 파이썬·jq 없이 이스케이프가 든 cwd를 읽어야 함 ${out}"; fi
+
 echo "통과 ${pass} / 실패 ${fail}"
 [[ "${fail}" -eq 0 ]]

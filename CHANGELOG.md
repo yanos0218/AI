@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- 파이썬과 `jq`가 둘 다 없으면 세션 시작 알림(설정 낡음, 저장소 표준, 점검)이 모두 꺼지던 문제를 고침([Issue #340](https://github.com/yanos0218/AI/issues/340))
 - 삭제 확인 훅이, 따옴표 안에서 줄을 바꾼 인자 뒤의 위험 옵션(`-X DELETE`, `--hard`, `-rf` 등)도 확인함. 전에는 확인 창 없이 통과함. 파이썬이 없거나 실패하는 PC에서는 줄바꿈을 무시하고 판정해 확인 창을 띄움([Issue #338](https://github.com/yanos0218/AI/issues/338))
 - 커밋 검사가 아직 `git add` 전인 새 `.md`의 형식 위반을 놓치던 문제를 고침([Issue #337](https://github.com/yanos0218/AI/issues/337))
 - 커밋 검사 훅(이 저장소 전용)의 본체를 파이썬으로 옮겨, 검사 출력에 역슬래시·탭이 있으면 차단 응답이 깨지던 문제를 고침([Issue #334](https://github.com/yanos0218/AI/issues/334))
