@@ -53,13 +53,16 @@ jobs:
   # 임시 CLAUDE_CONFIG_DIR만 써서 러너의 홈은 건드리지 않는다(Issue #194).
   # 공개 저장소라 표준 러너 분이 무료다. 비공개로 바꾸면 Windows 2배·macOS 10배라 다시 검토한다.
   install-test:
-    name: 설치 병합 시험 (${{ matrix.os }})
+    name: 시험 (${{ matrix.os }}, ${{ matrix.group }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     strategy:
       fail-fast: false   # 한 운영체제가 실패해도 나머지 결과를 끝까지 본다
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        # 직렬로 돌리면 Windows가 제한 시간 5분에 닿아 두 묶음으로 나눠 동시에 돌린다(Issue #325).
+        # 새 단계에는 if를 붙인다. 빠뜨리면 두 묶음에서 모두 돌 뿐 건너뛰지는 않는다
+        group: [install, hooks]
     defaults:
       run:
         shell: bash      # Windows는 Git Bash
@@ -69,60 +72,77 @@ jobs:
           fetch-depth: 0   # 세션 시작 훅 시험이 옛 태그(v0.11.4)와 전체 이력을 쓴다(Issue #279)
 
       - name: 설치 병합 시험
+        if: matrix.group != 'hooks'
         run: bash tests/test-install-merge.sh
 
       - name: PROGRESS 낡음 알림 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-progress-stale-check.sh
 
       - name: HANDOFF 낡음 알림 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-handoff-stale-check.sh
 
       - name: git-guardrails 오류 안전망 시험
+        if: matrix.group != 'install'
         run: bash tests/test-git-guardrails.sh
 
       - name: 알림 훅 초안 시험
+        if: matrix.group != 'hooks'
         run: bash tests/test-notify.sh
 
       - name: 실시간 현황 초안 시험
+        if: matrix.group != 'hooks'
         run: bash tests/test-live-status.sh
 
       - name: 문서 낡음 알림 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-doc-drift.sh
 
       - name: 쉬운 설명 지침 훅 초안 시험
+        if: matrix.group != 'install'
         run: bash tests/test-easy-explain.sh
 
       - name: CI 결과 확인 스크립트 시험
+        if: matrix.group != 'install'
         run: bash tests/test-ci-wait.sh
 
       - name: 도구 파이썬 선택 시험
+        if: matrix.group != 'install'
         run: bash tests/test-python-pick.sh
 
       - name: PDF 변환 판정 시험
+        if: matrix.group != 'install'
         run: bash tests/test-pdf2md.sh
 
       - name: 파이썬 본체 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-hooks-py.sh
 
       - name: 형식 검사 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-format-guard.sh
 
       - name: 세션 시작 훅 설정 낡음 판정 시험
+        if: matrix.group != 'install'
         run: bash tests/test-session-start-check.sh
 
       - name: 이슈 닫기 검사 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-close-check.sh
 
       - name: 웹용 지침 합본 시험
+        if: matrix.group != 'hooks'
         run: bash tests/test-pack-web.sh
 
       - name: 저장소 훅·gh 간격 훅 시험
+        if: matrix.group != 'install'
         run: bash tests/test-repo-hooks.sh
 
       # Mac용 설치기 시험(pwsh 7, Issue #304). Windows에서는 설치 동의 구간이 실제 설치를 시도할 수 있어 macOS에서만 돌린다.
       # 시험은 pwsh가 없으면 종료 코드 0(미검증)으로 끝나므로 먼저 있는지 확인해 건너뜀이 통과로 보이지 않게 한다
       - name: 설치기 pwsh 시험 (macOS)
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && matrix.group != 'hooks'
         run: |
           command -v pwsh
           bash tests/test-install-ps1.sh

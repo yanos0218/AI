@@ -23,6 +23,9 @@
 | 기기 간 차이 | [tools/fingerprint.sh](../tools/fingerprint.sh) | 반응이 달라 보일 때 먼저 각 기기의 `설치본 = 최신` 줄을 확인하고([Issue #203](https://github.com/yanos0218/AI/issues/203)) `--common` 출력을 기기끼리 `diff --strip-trailing-cr`, 비어 있으면 일치. Windows는 PowerShell이 아니라 Git Bash에서 실행(PowerShell의 `bash`는 WSL, [os-differences.md](os-differences.md))([Issue #186](https://github.com/yanos0218/AI/issues/186), [Issue #197](https://github.com/yanos0218/AI/issues/197))<br>세 러너 CI가 한글 출력·표지 동작을 시험함<br>사례 기록 양식은 [issue-format.md](issue-format.md) "반응 차이 사례"<br>자동 실행하지 않음 |
 | 모델 비교 | [tools/measure-model.sh](../tools/measure-model.sh) | 같은 작업을 모델별로 돌려 구독 한도 소모(5시간·주간 %p)와 정답률 비교([Issue #178](https://github.com/yanos0218/AI/issues/178))<br>시험 문서는 [tests/test-fixtures/model-compare/](../tests/test-fixtures/model-compare/)(위반 5개를 일부러 심어 markdownlint 제외)<br>한도를 쓰므로 실행 전 사용자 확인 |
 
+- CI의 시험 작업은 `install`·`hooks` 두 묶음으로 나눠 동시에 돎([Issue #325](https://github.com/yanos0218/AI/issues/325))
+  - [lint.yml](../.github/workflows/lint.yml)에 시험 단계를 더할 때 `if: matrix.group != '<다른 묶음>'`을 붙임, 빠뜨리면 두 묶음에서 모두 돎
+  - 한쪽이 눈에 띄게 길어지면 단계를 옮겨 맞춤
 - 스킬 발동 시험은 같은 세션 안에서 스킬을 직접 부르는 것으로 대신하지 않음
   - 세션이 "했다"고 말한 것과 실제 파일 변경을 대조함.
 - 검사가 실제로 몇 개를 봤는지 확인함
