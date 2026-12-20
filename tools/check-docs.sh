@@ -43,9 +43,10 @@ PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}
 if [[ -n "${PY}" ]]; then "${PY}" tools/check-doc-sync.py || fail=1; else echo "skip doc-sync: python 없음"; fi
 
 # 문서 형식 검사(Issue #274): 목록 줄바꿈·번호 인접·음슴체. 저장 훅(md-format-check)은 Edit·Write만 보므로 Bash로 쓴 수정과 기존 위반을 여기서 잡는다(Issue #261)
+# 아직 git add 전인 새 파일도 본다. 커밋 검사 훅은 명령 실행 전에 돌아 add와 commit이 한 명령이면 등록 전이다(Issue #337).
 # 훅과 같은 판정 코드를 쓴다. 음슴체 규칙이 적용되는 문서만 보고, 지침 문서(skills·rules)와 시험 파일(test-fixtures)은 범위 밖이다. 대상 목록은 이 스크립트가 유일한 정의다(lint.yml은 이 스크립트를 부름)
 fmt_files=()
-while IFS= read -r f; do [[ -n "${f}" ]] && fmt_files+=("${f}"); done < <(git ls-files 'docs/*.md' README.md CHANGELOG.md 'drafts/*.md')
+while IFS= read -r f; do [[ -n "${f}" ]] && fmt_files+=("${f}"); done < <(git ls-files --cached --others --exclude-standard 'docs/*.md' README.md CHANGELOG.md 'drafts/*.md')
 echo "형식 검사 대상 .md ${#fmt_files[@]}개"
 if [[ "${#fmt_files[@]}" -eq 0 ]]; then
   echo "형식 검사 대상 0개: 통과가 아니라 미검증"; fail=1
