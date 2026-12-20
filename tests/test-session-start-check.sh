@@ -157,10 +157,19 @@ at origin/main; ver "${OLD}" "${OLD_TREE}"
 bare() { printf '%s' "$1" | HOME="${tmp}/home" CLAUDE_CONFIG_DIR='' PATH="${tmp}/nopy" "${BASH}" "${hook}" 2>&1; }
 out="$(bare "$(printf '{"session_id":"s","transcript_path":"","cwd":"%s"}' "${tmp}")")"
 if [[ "${out}" == *"낡았습니다"* ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "실패: 파이썬·jq 없이 낡음 알림이 나와야 함 ${out}"; fi
-# cwd의 이스케이프(Windows 경로의 \\)를 되돌려 저장소를 찾는다
-git init -q "${tmp}/q\"d"; git -C "${tmp}/q\"d" remote add origin git@github.com:o/r.git
-out="$(bare "$(printf '{"cwd":"%s/q\\"d","transcript_path":""}' "${tmp}")")"
-if [[ "${out}" == *"repo-setup"* ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "실패: 파이썬·jq 없이 이스케이프가 든 cwd를 읽어야 함 ${out}"; fi
+# cwd의 이스케이프를 되돌려 저장소를 찾는다. Windows는 실제 입력처럼 C:\ 경로를 쓰고(파일 이름에 "를 못 씀),
+# 그 밖에서는 \와 "가 든 폴더 이름을 쓴다
+bs='\'
+if command -v cygpath >/dev/null 2>&1; then
+  repo="$(cygpath -w "${tmp}/plain")"
+else
+  repo="${tmp}/q${bs}x\"d"
+  git init -q "${repo}"; git -C "${repo}" remote add origin git@github.com:o/r.git
+fi
+esc="${repo//"${bs}"/${bs}${bs}}"
+esc="${esc//\"/${bs}\"}"
+out="$(bare "$(printf '{"cwd":"%s","transcript_path":""}' "${esc}")")"
+if [[ "${out}" == *"repo-setup"* ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "실패: 파이썬·jq 없이 이스케이프가 든 cwd를 읽어야 함(${esc}) ${out}"; fi
 
 echo "통과 ${pass} / 실패 ${fail}"
 [[ "${fail}" -eq 0 ]]
