@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- 형식 검사 훅 `md-format-check.sh`가 Edit·MultiEdit로 펜스 코드 블록 안의 한 줄만 고칠 때 그 줄을 코드 블록 밖으로 보고 음슴체·목록 줄바꿈 위반으로 막던 문제를 고침. 저장된 파일에서 조각 위치를 찾아 코드 블록 안에서 시작하는지 판정하고, 조각이 여러 곳이면 한 곳이라도 안이면 막지 않으며, 못 찾으면 기존 동작임. 시험 `tests/test-format-guard.sh`에 7건 추가([Issue #349](https://github.com/yanos0218/AI/issues/349))
 - `tools/check-cram.sh <파일>`이 호출한 폴더 기준 상대 경로를 저장소 루트 기준으로 잘못 읽어 아무것도 검사하지 않고 통과하던 문제를 고침. 못 읽는 파일은 종료 코드 2로 끝남. `--add-exception`도 같음. 시험 `tests/test-check-cram.sh`를 CI에 추가([Issue #350](https://github.com/yanos0218/AI/issues/350))
 
 ## [0.18.7] - 2026-12-20

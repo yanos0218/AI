@@ -108,6 +108,19 @@ run 0 'git -c 키=값 status는 대상 아님' pre Bash "git -c user.name=a stat
 run 0 'git 옵션 낀 commit 글이 heredoc 데이터 안에 있으면 통과' pre Bash "$(printf '%s\n' "python - <<'EOF'" "print('git -c a=b commit -m x -m \"${BADBODY}\"')" 'EOF')"
 mkdir -p "${tmp}/off/.claude"&& : > "${tmp}/off/.claude/no-eumseum-check"
 RUN_CWD="${tmp}/off" run 0 '.claude/no-eumseum-check가 있으면 문장형 검사 끔' post Write "{\"file_path\": \"${tmp}/off/x.md\", \"content\": \"이 문단은 문장형으로 끝난다.\\n\"}"
+# Issue #349: Edit·MultiEdit 조각이 저장된 파일의 코드 블록 안이면 그 줄은 검사하지 않는다(Write와 같은 판정)
+# 파일은 이미 저장된 상태(PostToolUse)라 조각이 파일 안에 있어야 한다. 아래 파일의 코드 블록은 3~6줄
+FENCE="${tmp}/fence.md"
+printf '%s\n' '# 노트' '' '```text' '- 코드 안 문장을 고쳤다.' '- `b.sh`: 코드 안 크램 예시를 이어서 쓴 문장' '```' '' '- 밖의 문장도 고쳤다.' > "${FENCE}"
+run 0 '코드 블록 안 문장형 줄 Edit는 통과(Issue #349)' post Edit "{\"file_path\": \"${FENCE}\", \"old_string\": \"x\", \"new_string\": \"- 코드 안 문장을 고쳤다.\"}"
+run 0 '코드 블록 안 크램 줄 Edit는 통과(Issue #349)' post Edit "{\"file_path\": \"${FENCE}\", \"old_string\": \"x\", \"new_string\": \"- \`b.sh\`: 코드 안 크램 예시를 이어서 쓴 문장\"}"
+run 0 '코드 블록 안 줄 MultiEdit는 통과(Issue #349)' post MultiEdit "{\"file_path\": \"${FENCE}\", \"edits\": [{\"old_string\": \"x\", \"new_string\": \"- 코드 안 문장을 고쳤다.\"}]}"
+run 2 '코드 블록 밖 문장형 줄 Edit는 계속 검출(Issue #349)' post Edit "{\"file_path\": \"${FENCE}\", \"old_string\": \"x\", \"new_string\": \"- 밖의 문장도 고쳤다.\"}"
+run 2 'MultiEdit에서 코드 안 조각과 밖 위반 조각이 섞이면 밖만 검출(Issue #349)' post MultiEdit "{\"file_path\": \"${FENCE}\", \"edits\": [{\"old_string\": \"x\", \"new_string\": \"- 코드 안 문장을 고쳤다.\"}, {\"old_string\": \"y\", \"new_string\": \"- 밖의 문장도 고쳤다.\"}]}"
+printf '%s\n' '```text' '- 같은 문장을 고쳤다.' '```' '' '- 같은 문장을 고쳤다.' > "${tmp}/twice.md"
+run 0 '조각이 파일에 두 곳이고 한 곳이 코드 안이면 막지 않음(Issue #349)' post Edit "{\"file_path\": \"${tmp}/twice.md\", \"old_string\": \"x\", \"new_string\": \"- 같은 문장을 고쳤다.\"}"
+run 2 '파일에서 조각을 못 찾으면 기존처럼 검사(Issue #349)' post Edit "{\"file_path\": \"${FENCE}\", \"old_string\": \"x\", \"new_string\": \"- 파일에 없는 문장을 쓴다\"}"
+
 # Issue #326: 기기 설정이 없으면 릴리즈 노트만 문장형을 본다
 rm "${CLAUDE_CONFIG_DIR}/eumseum-all"
 SENT='"content": "이 문단은 문장형으로 끝난다.\n"'

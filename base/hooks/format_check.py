@@ -85,13 +85,29 @@ def eumseum_applies(path, cwd):
     return 'release-notes' in parts[:-1] or name.startswith(('release-notes', 'release_notes'))
 
 
-def check_text(text, kind, cram, eum=False):
-    """위반 줄 목록 [(줄번호, 종류, 내용)]. kind: gh·release·commit(게시 본문), md(파일, eum이면 문장형도 검사)."""
+def starts_in_code(file_text, frag):
+    """Edit 조각(new_string)이 저장된 파일에서 펜스 코드 블록 안에서 시작하는지(Issue #349).
+    조각이 시작하는 줄 앞의 펜스 줄 수가 홀수면 안이다. 조각이 여러 곳에 있으면 한 곳이라도 안이면 안으로 보고(막지 않는 쪽),
+    파일을 읽지 못했거나 조각을 못 찾으면 밖으로 본다(기존 동작)."""
+    if not file_text or not frag:
+        return False
+    inside, pos = False, file_text.find(frag)
+    while pos != -1:
+        before = file_text[:pos].split('\n')[:-1]      # 조각이 시작하는 줄은 빼고 그 앞의 온전한 줄들만 센다
+        if sum(1 for ln in before if ln.strip().startswith('```')) % 2 == 1:
+            inside = True
+        pos = file_text.find(frag, pos + 1)
+    return inside
+
+
+def check_text(text, kind, cram, eum=False, in_code=False):
+    """위반 줄 목록 [(줄번호, 종류, 내용)]. kind: gh·release·commit(게시 본문), md(파일, eum이면 문장형도 검사).
+    in_code: 텍스트가 이미 코드 블록 안에서 시작하는지(Edit 조각용)."""
     lines = text.split('\n')
-    out, in_code, start = [], False, 0
+    out, start = [], 0
     if kind == 'commit':
         start = 1                     # 제목 줄은 검사하지 않는다
-    if kind == 'md' and lines and lines[0].strip() == '---':
+    if kind == 'md' and not in_code and lines and lines[0].strip() == '---':
         for i in range(1, len(lines)):  # YAML 머리말
             if lines[i].strip() == '---':
                 start = i + 1
@@ -369,15 +385,26 @@ def mode_post(inp):
     path = ti.get('file_path') or ''
     if not path.lower().endswith('.md'):
         return 0
-    if 'edits' in ti:
-        text = '\n'.join(e.get('new_string', '') for e in ti['edits'])
-    else:
-        text = ti.get('content') if 'content' in ti else ti.get('new_string', '')
-    if not text:
-        return 0
     cwd = inp.get('cwd') or os.path.dirname(path)
+    if 'edits' in ti:
+        frags = [e.get('new_string', '') for e in ti['edits']]
+    elif 'content' in ti:
+        frags = None                                  # Write는 파일 전체라 처음부터 검사
+    else:
+        frags = [ti.get('new_string', '')]
+    if not (any(frags) if frags is not None else ti.get('content')):
+        return 0
     cram = load_cram(cwd)
-    hits = check_text(text, 'md', cram, eumseum_applies(path, cwd))
+    eum = eumseum_applies(path, cwd)
+    if frags is None:
+        hits = check_text(ti['content'], 'md', cram, eum)
+    else:
+        # Edit 조각은 파일 안 위치를 찾아 코드 블록 안에서 시작하는지 넘긴다(Issue #349). 조각마다 따로 보고 줄 번호는 이어 붙인다
+        file_text, hits, off = read_file(path, cwd), [], 0
+        for frag in frags:
+            for ln, k, t in check_text(frag, 'md', cram, eum, starts_in_code(file_text, frag)):
+                hits.append((ln + off, k, t))
+            off += frag.count('\n') + 1
     if hits:
         report(hits, f'{os.path.basename(path)}에 새로 쓴 내용')
         return 2
