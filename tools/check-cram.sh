@@ -11,7 +11,17 @@
 #   tools/check-cram.sh --add-exception <file> <line-number>
 #                                          # 그 줄을 예외 목록에 등록(오탐 확정 시)
 set -u
+# 저장소 루트로 cd하기 전에 호출한 폴더를 기억한다. 상대 경로 인자는 그 폴더 기준이다(Issue #350)
+CALLER_PWD="$(pwd)"
 cd "$(dirname "${0}")/.." || exit 1
+
+# 호출한 폴더 기준 상대 경로를 읽을 수 있는 경로로 바꾼다(절대 경로·Windows 드라이브 경로는 그대로)
+resolve() {
+  case "$1" in
+    /* | [A-Za-z]:[\\/]*) printf '%s' "$1" ;;
+    *) printf '%s/%s' "${CALLER_PWD}" "$1" ;;
+  esac
+}
 
 # python3·python 중 실제로 실행되는 것을 고른다(Windows 스토어 별칭 python3는 이름만 있고 실행하면 실패, Issue #255)
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
@@ -20,7 +30,12 @@ EXCEPTIONS_FILE=".claude/cram-exceptions.txt"
 if [[ "${1:-}" == "--add-exception" ]]; then
   file="${2:?파일 경로 필요}"
   lineno="${3:?줄 번호 필요}"
-  line="$(sed -n "${lineno}p" "${file}")"
+  src="$(resolve "${file}")"
+  if [[ ! -r "${src}" ]]; then
+    echo "파일을 읽을 수 없음: ${file}" >&2
+    exit 2
+  fi
+  line="$(sed -n "${lineno}p" "${src}")"
   trimmed="$(printf '%s' "${line}" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')"
   if [[ -z "${trimmed}" ]]; then
     echo "그 줄이 비어있거나 파일/줄 번호가 잘못됨" >&2
@@ -71,7 +86,13 @@ fi
 tmp="$(mktemp)"
 trap 'rm -f "${tmp}"' EXIT
 for f in "$@"; do
-  awk -v path="${f}" '{ line=$0; gsub(/\t/, "    ", line); print path "\t" FNR "\t1\t" line }' "${f}" >> "${tmp}"
+  src="$(resolve "${f}")"
+  # 못 읽는 파일을 조용히 통과시키지 않는다(Issue #350)
+  if [[ ! -r "${src}" ]]; then
+    echo "파일을 읽을 수 없음: ${f}" >&2
+    exit 2
+  fi
+  awk -v path="${f}" '{ line=$0; gsub(/\t/, "    ", line); print path "\t" FNR "\t1\t" line }' "${src}" >> "${tmp}" || exit 2
 done
 detect < "${tmp}"
 exit $?

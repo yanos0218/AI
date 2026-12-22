@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `tools/check-cram.sh <파일>`이 호출한 폴더 기준 상대 경로를 저장소 루트 기준으로 잘못 읽어 아무것도 검사하지 않고 통과하던 문제를 고침. 못 읽는 파일은 종료 코드 2로 끝남. `--add-exception`도 같음. 시험 `tests/test-check-cram.sh`를 CI에 추가([Issue #350](https://github.com/yanos0218/AI/issues/350))
+
 ## [0.18.7] - 2026-12-20
 
 ### Added

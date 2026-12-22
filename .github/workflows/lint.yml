@@ -167,6 +167,10 @@ jobs:
         if: matrix.group != 'install'
         run: bash tests/test-python-pick.sh
 
+      - name: 크램 검사 파일 모드 시험
+        if: matrix.group != 'install'
+        run: bash tests/test-check-cram.sh
+
       - name: PDF 변환 판정 시험
         if: matrix.group != 'install'
         run: bash tests/test-pdf2md.sh
