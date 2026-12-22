@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.18.8] - 2026-12-22
+
 ### Fixed
 
 - 형식 검사 훅 `md-format-check.sh`가 Edit·MultiEdit로 펜스 코드 블록 안의 한 줄만 고칠 때 그 줄을 코드 블록 밖으로 보고 음슴체·목록 줄바꿈 위반으로 막던 문제를 고침. 저장된 파일에서 조각 위치를 찾아 코드 블록 안에서 시작하는지 판정하고, 조각이 여러 곳이면 한 곳이라도 안이면 막지 않으며, 못 찾으면 기존 동작임. 시험 `tests/test-format-guard.sh`에 7건 추가([Issue #349](https://github.com/yanos0218/AI/issues/349))
@@ -122,48 +124,3 @@
 - 문서 낡음 알림 훅이 `cd <저장소> && git commit` 꼴의 커밋에서 경고를 내지 않던 문제 수정([Issue #291](https://github.com/yanos0218/AI/issues/291))
 - `close-check.sh`가 한 글자 낱말로 시작하는 "한계" 이유를 거부하던 문제 수정([Issue #289](https://github.com/yanos0218/AI/issues/289))
 - `tests/test-session-start-check.sh`가 릴리즈 태그가 붙은 커밋에서 2건 실패하던 문제 수정([Issue #279](https://github.com/yanos0218/AI/issues/279))
-
-## [0.18.5] - 2026-11-07
-
-### Fixed
-
-- `git-guardrails` 훅이 다른 낱말의 일부인 `git`·`push`에도 확인(ask)을 띄우던 오탐 수정([Issue #277](https://github.com/yanos0218/AI/issues/277))
-  - `digit push`, `legit reset --hard`, `my_git push`처럼 `git` 앞에 영숫자·`_`가 붙은 낱말과 `push-to-checkout`, `pushall`처럼 `push`로 시작하는 다른 낱말은 통과
-  - 줄바꿈·탭은 JSON에서 `\n`·`\r`·`\t`로 들어오므로 그 바로 뒤의 `git`(여러 줄 명령의 둘째 줄)은 계속 판정함
-  - 따옴표·heredoc 본문은 판정에서 빼지 않음(`bash -c '...'`·`bash <<EOF`로 실행되는 명령을 놓치기 때문), 본문 속 문구 오탐은 문서 규칙으로 줄임
-  - `tools/test-git-guardrails.sh`에 ask 14건·통과 8건 추가(여러 줄 명령 회귀 시험 포함)
-- [docs/issue-format.md](docs/issue-format.md)에 이슈·댓글 본문은 Write 도구로 파일을 만들어 `--body-file`로 올린다는 규칙 추가([Issue #277](https://github.com/yanos0218/AI/issues/277))
-  - 명령 본문(heredoc)에 위험 명령 예시 문장이 들어 있으면 훅이 실제 실행으로 오인해 질문을 띄움
-- `tools/test-format-guard.sh`가 Windows(Git Bash)에서 본문 파일 시험 6건을 항상 실패하던 문제 수정([Issue #275](https://github.com/yanos0218/AI/issues/275))
-  - 시험의 임시 폴더 `/tmp/...`는 Git Bash 가상 경로라 훅의 Windows 파이썬이 본문 파일을 열지 못했음
-  - `cygpath`가 있으면 임시 폴더를 `C:/...` 꼴로 바꿔 훅 입력에 넣음(훅은 바꾸지 않음), 없는 Mac·Linux는 그대로
-  - Windows에서 `통과 60 / 실패 6`이던 것이 `통과 66 / 실패 0`
-
-- `tools/check-install.sh`의 PROGRESS §0 설치 버전 대조와 저장소 훅 `progress-stale-check.sh`가 같은 OS 기기 여러 대를 구분하지 못하던 문제 수정([Issue #271](https://github.com/yanos0218/AI/issues/271))
-  - 표면 이름으로 시작하는 첫 행만 보던 것을 `Windows`·`Windows(패키지 설치 PC)`처럼 같은 표면의 행을 모두 보도록 바꿈
-  - 행 전체에서 부분 문자열로 찾던 것을 "설치된 것" 칸의 첫 백틱 값과 정확히 비교하도록 바꿈(`v0.18.4`가 `v0.18.4-11-g9cd1d29`에 일치하던 것을 막음)
-  - `tools/test-progress-stale-check.sh`에 여러 행·앞부분만 같은 버전 사례 6건 추가, `check-install.sh`도 `PROGRESS_FILE`로 시험함
-
-- `git-guardrails` 훅이 하위 명령 뒤에 다른 인자가 끼거나 긴 옵션을 쓴 위험 명령을 확인 없이 통과시키던 문제 수정([Issue #269](https://github.com/yanos0218/AI/issues/269))
-  - `reset`·`clean`·`branch`·`checkout`·`tag`를 하위 명령 바로 뒤 옵션이 아니라 같은 명령 조각(`;`·`&`·`|` 전까지) 안의 인자로 판정함
-  - 새로 확인(ask)이 뜨는 형태는 `reset HEAD~1 --hard`, `clean -n -f`·`--force`, `branch --delete --force`·`-d -D`·`-df`, `checkout HEAD -- .`, `tag --delete`
-  - 인자 60개가 낀 판정과 `reset` 300번이 든 입력도 0.14초 이내(Windows Git Bash), 오탐 방지 사례(`branch -d x`, `tag -a v1 -m x`, `clean -n` 등)는 통과
-  - `tools/test-git-guardrails.sh`에 ask 15건·통과 12건·시간 2건 추가
-- 형식 검사 훅(`format_check.py`)이 옵션이 낀 `git commit`의 본문을 검사하지 않던 문제 수정([Issue #270](https://github.com/yanos0218/AI/issues/270))
-  - `git -C "공백 경로" commit`, `git -c 키=값 commit`, `git --no-pager commit`처럼 `git`과 `commit` 사이에 전역 옵션이 끼면 위반 본문이 통과하던 것을 막음
-  - `doc_drift.py`와 같은 옵션 집합(`-C` 따옴표 경로 포함, `-c 값`, `--no-pager`, `--no-optional-locks`)을 건너뜀
-  - `tools/test-format-guard.sh`에 옵션이 낀 커밋 10건 추가
-- `git-guardrails` 훅이 `git`과 하위 명령 사이에 전역 옵션이 낀 위험 명령을 확인 없이 통과시키던 문제 수정([Issue #268](https://github.com/yanos0218/AI/issues/268))
-  - `git -C 경로 push`, `git -c 키=값 push`, `git --no-pager push`, `git -C 경로 reset --hard` 등 7종 판정이 모두 확인(ask)을 띄움
-  - 값을 받는 옵션(`-C`·`-c`·`--git-dir` 등)과 따옴표 경로를 건너뛰고 하위 명령을 찾음, 새 훅 판정은 0.14초(Windows Git Bash)
-  - `tools/test-git-guardrails.sh`에 옵션이 낀 형태 17건·통과해야 할 형태 6건·긴 옵션 나열 시간 2건 추가, `GG_HOOK` 환경변수로 다른 훅 파일을 시험할 수 있음
-
-### Changed
-
-- `tools/check-docs.sh`가 문서 형식 검사(`format_check.py scan md`)도 함께 돌림([Issue #274](https://github.com/yanos0218/AI/issues/274))
-  - `check-docs.sh` 통과만 보고 push했다가 CI의 형식 검사(번호 인접)에서 실패하던 빈틈을 막음
-  - 대상 목록(`docs/*.md`·README·CHANGELOG·`drafts/*.md`)은 이 스크립트가 유일한 정의, `lint.yml`의 별도 형식 검사 단계는 삭제하고 `check-docs.sh` 단계가 대신함
-  - 기존 파이썬 선택 로직을 재사용하고 대상이 0개이거나 파이썬이 없으면 실패 처리
-- `dev-release` 스킬의 마일스톤 절차 보강([Issue #267](https://github.com/yanos0218/AI/issues/267))
-  - 이슈 배정이 모두 끝난 뒤 마지막에 마일스톤을 닫도록 순서를 명시함(닫힌 마일스톤은 `gh issue edit`이 못 찾아 실패)
-  - 앞 릴리즈에 이미 배정된 이슈는 옮기지 않고, 이미 닫았을 때 다시 여는 방법과 zsh 반복문 주의를 추가함
