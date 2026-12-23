@@ -11,8 +11,8 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 - 최신 릴리즈는 v0.18.8(2026-12-22), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`에 쌓임. 기기별 설치 버전과 갱신 상태는 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본(여기엔 적지 않음).
 - 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·Linux·WSL [#292](https://github.com/yanos0218/AI/issues/292)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표. 사용자 mod 차단은 Mac mini와 Windows 개발 PC에 적용, 다른 기기는 [install.md](install.md) "사용자 mod 차단"을 따름.
 - 웹(Claude.ai)은 `bash tools/pack.sh` 합본을 Project instructions에 붙임(PROGRESS §0 웹 행).
-- **auto 모드는 `.env`가 읽히고, 훅을 빼면 `git commit`·삭제도 안 막힘**([#342](https://github.com/yanos0218/AI/issues/342) 종결). 거부 규칙·훅 초안 [#347](https://github.com/yanos0218/AI/issues/347)은 대화형 확인 창 미검증이라 반영 보류.
-- 대기: CI macOS를 arm64(용량 부족 취소)에서 Intel로 바꿈, push 5회 관찰 뒤 [#352](https://github.com/yanos0218/AI/issues/352) 닫음, 초안은 PROGRESS §0, [#222](https://github.com/yanos0218/AI/issues/222), 보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
+- **auto 모드는 `.env`가 읽히고 훅 없이는 `git commit`·삭제도 안 막힘**. 대책 초안 [#347](https://github.com/yanos0218/AI/issues/347)은 확인 창 미검증이라 보류.
+- 대기: CI macOS는 Intel로 바꿈, 코드 push 5회 관찰(통과 2회) 뒤 [#352](https://github.com/yanos0218/AI/issues/352) 닫음. 훅 초안 [#355](https://github.com/yanos0218/AI/issues/355)·[#356](https://github.com/yanos0218/AI/issues/356). 그 밖 초안은 PROGRESS §0, [#222](https://github.com/yanos0218/AI/issues/222), 보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
 - 다음 세션 첫 행동은 `gh issue list --state open`으로 최신 상태 확인(이 요약보다 이슈 최신 댓글이 정확), 새 달 첫 세션이면 월 점검 제안([monthly-check.md](monthly-check.md)).
 
 ## 문서 지도 (작업 종류 → 읽을 문서)
