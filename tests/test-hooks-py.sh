@@ -103,6 +103,15 @@ bl log  'gh issue list --state all --limit 500 --json number,title,body' '본문
 bl log  'gh issue list --limit 500 --json body 2>&1 | tail -5' '2>&1은 파일 저장이 아님'
 bl log  'gh issue list --limit 500 --json body > /dev/null; gh issue list --limit 300' '/dev/null 뒤 별도 조각은 기록'
 bl log  'echo ok; gh issue list --limit 500 --json body' '다른 조각 뒤의 대량 조회'
+# 좁힌 --jq 조회는 건너뜀, 본문·댓글 전체를 내는 --jq는 계속 기록(Issue #353)
+bl skip 'gh issue list --state open --limit 100 --json number,title,labels,updatedAt --jq '"'"'.[] | "#\(.number) \(.title)"'"'" '번호·제목만 뽑는 --jq(100건)'
+bl skip 'gh issue list --state open --json number,comments --jq '"'"'.[]|"#\(.number) \(.comments|length)"'"'" '댓글 개수만 세는 --jq'
+bl skip 'gh issue list --limit 200 --json number -q '"'"'.[].number'"'" '-q로 번호만 뽑음'
+bl log  'gh issue list --limit 200 --json number,body --jq '"'"'.[].body'"'" '본문을 내는 --jq'
+bl log  'gh issue list --json number,comments --jq '"'"'.[].comments[].body'"'" '댓글 본문을 내는 --jq'
+bl log  'gh issue list --json number,comments --jq '"'"'.[]|.comments'"'" '댓글 전체를 내는 --jq'
+bl log  'gh issue list --limit 200 --json number,title; gh issue list --limit 5 --jq .x' '--jq가 다른 조각이면 좁힌 것으로 안 침'
+bl log  'gh api repos/o/r/issues --jq '"'"'.[].number'"'" 'gh api --jq는 기준 그대로 기록'
 
 # config-changelog Bash 판정: 같은 명령 조각에서 쓰기 명령 뒤에 보호 경로가 있을 때만 기록(Issue #173)
 cl() { # $1=기대(log|skip) $2=도구 $3=명령 $4=설명
