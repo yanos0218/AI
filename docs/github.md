@@ -45,6 +45,17 @@ PR 습관(브랜치에서 작업 → `gh pr create` → merge)을 먼저 한 저
 | Actions secrets·Environments | 0개 | 필요할 때 | `@claude` Actions를 켜면 토큰 1개가 처음 생김 |
 | 2FA | 확인 불가(토큰 권한 부족) | **확인** | GitHub 필수화 대상. Settings → Password and authentication |
 
+### 저장소 권한 (이 저장소, 2026-12-24 확인)
+
+- 이 저장소는 공개(`visibility=public`)이고 협업자는 본인 1명(`gh api repos/yanos0218/AI/collaborators`)
+- 다른 사람은 이슈·댓글은 쓸 수 있고 코드는 쓸 수 없음
+- 읽기 전용 협업자는 개인 계정 저장소에서 둘 수 없음(쓰기만 가능, 조직 저장소로 옮겨야 함)
+  - 출처는 GitHub 문서이며 Enterprise Server 판 기준이라 현행 github.com 문서는 미확인
+- 이슈·댓글까지 막으려면 상호작용 제한(`collaborators_only`)을 쓸 수 있으나 최대 6개월
+  - 현재는 미설정(`gh api repos/yanos0218/AI/interaction-limits`가 빈 응답)
+  - 이슈 비활성화와 이슈 개별 잠금은 문서를 못 찾아 미검증
+- 위 표의 "저장소가 전부 비공개" 설명은 이 저장소에는 맞지 않음
+
 효과가 나는 최소 수준은 이러함.
 
 (1) 커밋·push, (2) 태그·Release, (3) Actions로 테스트. 이 셋은 이미 하고 있음. 그다음 한 단계는 PR인데, 이건 GitHub 자체 때문이 아니라 Claude 자동화(위 표의 "결정 필요" 2건)를 쓸 때 비로소 값어치가 생김.

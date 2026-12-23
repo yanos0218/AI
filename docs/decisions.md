@@ -23,6 +23,8 @@
   - 팀 기능을 쓰지 않으면 영원히 못 하는 확인이라 승격을 막지 않고 SKILL.md 한계로 표기, 확인은 [Issue #216](https://github.com/yanos0218/AI/issues/216)으로 분리([Issue #213](https://github.com/yanos0218/AI/issues/213)).
 - (2026-09-17) 다른 저장소용 이슈 라벨을 `task`/`bug`/`error`/`research` 4개로 고정 요구하려던 초안을 철회
   - kolo_pwa·kolo-api 실사용 관찰(참고용) 결과 "라벨이 있어도 문서화 안 되면 하나로 몰린다"만 확인됨 → 저장소 자유 + 문서화 원칙만 요구로 완화([Issue #107](https://github.com/yanos0218/AI/issues/107)).
+- (2026-12-20) 다른 운영체제에서도 확인해야 하는 항목은 이 기기에서 못 확인하면 미검증으로 표시하고 반영을 보류함
+  - 임의로 반영하지 않음, [Issue #347](https://github.com/yanos0218/AI/issues/347)이 이 이유로 보류 중임.
 - (2026-12-19) 이슈는 남은 미검증이 `없음`일 때만 닫음
   - 확인할 방법이 없는 항목만 `검증 제외`로 사용자가 승인함. 이전에 `한계`·`후속`으로 닫은 이슈는 다시 열지 않음([Issue #317](https://github.com/yanos0218/AI/issues/317)).
 

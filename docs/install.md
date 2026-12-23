@@ -129,6 +129,14 @@ PowerShell에서 `bash`가 `CommandNotFoundException`("'bash' 용어가 cmdlet, 
 - 이 훅이 시작 실패나 시간 초과로 모든 명령을 막으면 복구함.
   - `Edit`로 `~/.claude/settings.json`에서 해당 항목의 `"onFailure": "block"` 줄을 지우거나 직접 편집.
 
+### git 커밋 신원 (기기마다)
+
+- 저장소가 공개라 커밋에 찍히는 이메일이 그대로 보임
+  - 이메일은 GitHub의 비공개용 noreply 주소(`<번호>+<이름>@users.noreply.github.com` 형식, GitHub 설정의 Emails에서 확인)를 씀
+  - 이름은 `yanos0218`
+- 새 기기에서 `git config --global user.name`과 `user.email`이 위 값인지 확인함
+  - 실제 주소는 이 문서에 적지 않음
+
 ### 사용자 mod 차단 (관리 설정)
 
 - 이유([Issue #286](https://github.com/yanos0218/AI/issues/286), 2026-11-28 Mac 2.1.332 시험)
