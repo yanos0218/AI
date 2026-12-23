@@ -9,7 +9,8 @@
 
 ### Changed
 
-- CI의 macOS 시험 job 둘(`install`, `hooks`)을 `all` 한 job으로 합침. 러너 미배정으로 15분 뒤 취소되는 일이 2026-12-22부터 반복되어 배정을 기다리는 job 수를 줄이려는 것임. 단계 조건은 그대로이고 Windows·Ubuntu는 두 묶음 그대로임([Issue #352](https://github.com/yanos0218/AI/issues/352))
+- CI의 macOS 시험 job 둘(`install`, `hooks`)을 `all` 한 job으로 합침. 러너 미배정으로 15분 뒤 취소되는 일이 2026-12-22부터 반복되어 배정을 기다리는 job 수를 줄이려는 것임. 단계 조건은 그대로이고 Windows·Ubuntu는 두 묶음 그대로임
+- CI의 macOS 러너 라벨을 `macos-latest`(arm64)에서 `macos-26-intel`로 바꿈. 원인은 GitHub의 macOS arm64 러너 용량 제약(어노테이션 "Due to capacity constraints…")이며, 같은 시각 비교 시험에서 arm64 둘은 15분 뒤 취소되고 Intel은 7초 만에 배정됨([Issue #352](https://github.com/yanos0218/AI/issues/352))
 
 ### Fixed
 

@@ -31,6 +31,10 @@
     - 러너 미배정으로 취소되는 일이 반복되어 배정을 기다리는 job 수를 줄임
     - 단계의 `if` 두 종류가 `all`에서 모두 참이라 전부 돎
     - 합쳐도 macOS는 약 2~3분(최근 실행 기준 install 평균 88초, hooks 평균 52초), 제한 5분 안
+  - macOS 러너 라벨은 `macos-26-intel`(Intel)을 씀([Issue #352](https://github.com/yanos0218/AI/issues/352))
+    - `macos-latest`·`macos-15`(arm64)는 GitHub의 용량 제약으로 15분 대기 뒤 취소되는 일이 반복됨
+    - 같은 시각 비교 시험에서 arm64 둘은 취소, Intel은 7초 만에 배정됨(2026-12-23)
+    - 사용자 기기(Apple Silicon)와 하드웨어가 다르고 Intel 러너는 2027년 가을 이후 지원 종료 예정이라 그때 다시 정함
 - `docs/`와 저장소 루트의 `.md`만 바뀐 push·PR은 설치·훅 시험을 건너뜀
   - 판정은 [tools/ci-scope.sh](../tools/ci-scope.sh), 시험은 [tests/test-ci-scope.sh](../tests/test-ci-scope.sh)
   - push는 마지막으로 성공한 push 실행과 비교하고, 판단할 수 없으면 실행함, 주 1회 예약 실행은 항상 전부 돎

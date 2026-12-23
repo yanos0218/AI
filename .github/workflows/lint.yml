@@ -112,7 +112,9 @@ jobs:
         include:
           - {os: ubuntu-latest, group: install}
           - {os: ubuntu-latest, group: hooks}
-          - {os: macos-latest, group: all}
+          # macos-latest·macos-15는 arm64 풀이라 용량 부족으로 15분 대기 뒤 취소되는 일이 반복됨(2026-12-22~, Issue #352).
+          # Intel 풀(macos-26-intel)은 같은 시각 비교 시험에서 7초 만에 배정됨. Intel 러너는 2027년 가을 이후 지원 종료 예정이라 그때 다시 정한다
+          - {os: macos-26-intel, group: all}
           - {os: windows-latest, group: install}
           - {os: windows-latest, group: hooks}
     defaults:
