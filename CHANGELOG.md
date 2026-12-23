@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- CI의 macOS 시험 job 둘(`install`, `hooks`)을 `all` 한 job으로 합침. 러너 미배정으로 15분 뒤 취소되는 일이 2026-12-22부터 반복되어 배정을 기다리는 job 수를 줄이려는 것임. 단계 조건은 그대로이고 Windows·Ubuntu는 두 묶음 그대로임([Issue #352](https://github.com/yanos0218/AI/issues/352))
+
 ### Fixed
 
 - 대량 조회 기록 훅 `bulk-read-log`가 `--jq`·`-q`로 번호·제목·댓글 개수만 뽑는 짧은 이슈 조회(`--limit 100` 이상, `--json ...comments`)까지 기록해 세션 시작 알림이 반복되던 오탐을 줄임. `--jq` 식이 `body`나 댓글 전체를 내면 계속 기록하고, 식은 따옴표 안이라 가린 사본이 아닌 원문에서 보며, `gh api ... --jq`는 기준 그대로임. 시험 `tests/test-hooks-py.sh`에 8건 추가([Issue #353](https://github.com/yanos0218/AI/issues/353))

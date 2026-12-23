@@ -105,10 +105,16 @@ jobs:
     strategy:
       fail-fast: false   # 한 운영체제가 실패해도 나머지 결과를 끝까지 본다
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
         # 직렬로 돌리면 Windows가 제한 시간 5분에 닿아 두 묶음으로 나눠 동시에 돌린다(Issue #325).
         # 새 단계에는 if를 붙인다. 빠뜨리면 두 묶음에서 모두 돌 뿐 건너뛰지는 않는다
-        group: [install, hooks]
+        # macOS는 두 묶음을 합쳐 한 job(all)으로 돌린다. 합쳐도 약 2~3분이라 5분 안이고,
+        # 러너 배정을 기다리는 job 수를 줄이려는 것이다(Issue #352). 단계의 if 두 종류가 all에서는 모두 참이 되어 전부 돈다
+        include:
+          - {os: ubuntu-latest, group: install}
+          - {os: ubuntu-latest, group: hooks}
+          - {os: macos-latest, group: all}
+          - {os: windows-latest, group: install}
+          - {os: windows-latest, group: hooks}
     defaults:
       run:
         shell: bash      # Windows는 Git Bash
