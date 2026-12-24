@@ -30,7 +30,8 @@
   - macOS만 두 묶음을 `all` 한 job으로 합쳐 돌림([Issue #352](https://github.com/yanos0218/AI/issues/352))
     - 러너 미배정으로 취소되는 일이 반복되어 배정을 기다리는 job 수를 줄임
     - 단계의 `if` 두 종류가 `all`에서 모두 참이라 전부 돎
-    - 합쳐도 macOS는 약 2~3분(최근 실행 기준 install 평균 88초, hooks 평균 52초), 제한 5분 안
+    - 합친 macOS는 3분 19초·4분 10초·5분 초과(취소)로 러너마다 달라, 제한을 10분으로 둠(2026-12-24, 나머지 job은 5분)
+    - 시간 초과로 취소되면 어노테이션이 "exceeded the maximum execution time"이라 용량 부족 취소와 구분됨
   - macOS 러너 라벨은 `macos-26-intel`(Intel)을 씀([Issue #352](https://github.com/yanos0218/AI/issues/352))
     - `macos-latest`·`macos-15`(arm64)는 GitHub의 용량 제약으로 15분 대기 뒤 취소되는 일이 반복됨
     - 같은 시각 비교 시험에서 arm64 둘은 취소, Intel은 7초 만에 배정됨(2026-12-23)

@@ -9,6 +9,7 @@
 
 ### Changed
 
+- CI의 macOS `all` 시험 job 제한 시간을 5분에서 10분으로 늘림. 합친 job이 3분 19초, 4분 10초, 5분 초과(취소)로 러너마다 달라 5분 제한에 닿았기 때문이며 ubuntu·windows는 5분 그대로임([Issue #352](https://github.com/yanos0218/AI/issues/352))
 - 전역 지침(`base/claude-md/CLAUDE.md`)에 반복 지적 3건을 반영함. §8 설계 칸에 "적용 환경", 사전 검토에 "보류·기각 권하기 전 대안 확인", §2 큰 작업 보고 끝에 "다음 추천 1순위 한 줄(최신 댓글 확인 뒤)". 새 세션 시험 2회 뒤 대안 확인은 코드 읽기 확인도 결과로 인정하고 실행 못 한 부분은 미검증으로 표시하도록 보완([Issue #354](https://github.com/yanos0218/AI/issues/354))
 - CI의 macOS 시험 job 둘(`install`, `hooks`)을 `all` 한 job으로 합침. 러너 미배정으로 15분 뒤 취소되는 일이 2026-12-22부터 반복되어 배정을 기다리는 job 수를 줄이려는 것임. 단계 조건은 그대로이고 Windows·Ubuntu는 두 묶음 그대로임
 - CI의 macOS 러너 라벨을 `macos-latest`(arm64)에서 `macos-26-intel`로 바꿈. 원인은 GitHub의 macOS arm64 러너 용량 제약(어노테이션 "Due to capacity constraints…")이며, 같은 시각 비교 시험에서 arm64 둘은 15분 뒤 취소되고 Intel은 7초 만에 배정됨([Issue #352](https://github.com/yanos0218/AI/issues/352))

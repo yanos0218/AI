@@ -98,7 +98,7 @@ PR 습관(브랜치에서 작업 → `gh pr create` → merge)을 먼저 한 저
 | 경로 필터 / docs-only 감지 | 문서만 바뀐 push에 무거운 테스트를 돌리지 않음 | kolo_pwa `test.yml` `detect-changes` 잡(Playwright 5~6분 절약) |
 | `concurrency` + `cancel-in-progress` | 같은 브랜치에 연속 push 시 이전 실행 취소 | kolo_pwa, 이 저장소 |
 | `push: branches: [main]` + `pull_request` | 브랜치 push와 PR이 같은 커밋을 두 번 돌리지 않음 | 이 저장소 |
-| `timeout-minutes` (잡마다) | 멈춘 잡이 6시간짜리 청구가 되는 것을 막음 | kolo_pwa 5·15분, 이 저장소 5분 |
+| `timeout-minutes` (잡마다) | 멈춘 잡이 6시간짜리 청구가 되는 것을 막음 | kolo_pwa 5·15분, 이 저장소 5분(macOS `all` 시험만 10분) |
 | 매트릭스 대신 순차 스텝 | VM 부팅 오버헤드 중복 방지 | kolo_pwa 브라우저 엔진 2종을 한 잡에서 |
 | 아티팩트 안 올림, 캐시 최소 | 500MB 한도 | kolo 저장소 규칙(auto memory에 기록됨) |
 | 폴링은 스크립트로, 15초 간격 | `gh run view` 타이트 루프가 API 한도를 소진하는 문제(Claude Code 알려진 버그) | kolo_pwa `scripts/wait-for-ci.sh`. 다른 저장소에서는 `gh run watch` |
