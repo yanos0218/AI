@@ -167,6 +167,10 @@ jobs:
         if: matrix.group != 'install'
         run: bash tests/test-easy-explain.sh
 
+      - name: 추천 전 댓글 확인 지침 훅 초안 시험
+        if: matrix.group != 'install'
+        run: bash tests/test-reco-hint.sh
+
       - name: CI 결과 확인 스크립트 시험
         if: matrix.group != 'install'
         run: bash tests/test-ci-wait.sh

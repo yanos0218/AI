@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 추천 전 댓글 확인 지침 주입 훅 초안 `drafts/hooks/reco-hint.sh`(UserPromptSubmit)와 시험 `tests/test-reco-hint.sh`. "추천해줘" 요청이면 후보 이슈의 최신 댓글을 읽은 뒤에만 추천하라는 지침을 붙이며 막지는 않음([Issue #356](https://github.com/yanos0218/AI/issues/356))
+
 ### Changed
 
 - CI의 macOS `all` 시험 job 제한 시간을 5분에서 10분으로 늘림. 합친 job이 3분 19초, 4분 10초, 5분 초과(취소)로 러너마다 달라 5분 제한에 닿았기 때문이며 ubuntu·windows는 5분 그대로임([Issue #352](https://github.com/yanos0218/AI/issues/352))
