@@ -5,7 +5,7 @@
 | 분류 | 항목 | 상태 | 비고 |
 | --- | --- | --- | --- |
 | 실수 방지 | 되돌리기 어려운 명령 앞 확인 강제 | 반영 | `git-guardrails.sh`<br>PreToolUse 훅은 모든 권한 모드에서 먼저 실행됨 |
-| 실수 방지 | 비밀 파일 읽기/편집 거부 | 반영 | `permissions.deny`: `.env`, `secrets/`, `~/.ssh`<br>2.1.332 Mac `manual` 모드에서 `Read`·`Write`와 파일 이름을 적은 `cat`·`head`·`grep`·`sed`·리다이렉트는 거부됨<br>`grep -r 288 .`처럼 파일 이름 없이 훑는 명령과 `cat .en*`는 창 없이 읽힘, `python3 -c`·`node -e`는 확인 창(2026-11-28, [Issue #296](https://github.com/yanos0218/AI/issues/296))<br>2.1.332 Windows VS Code `auto` 모드에서 `secrets/` 경로의 `Read`·`Write`·`cat`·`head`·`grep`·PowerShell `Get-Content`는 거부되고, `python -c`·`node -e`는 승인 요청 뒤 실행됨(존재하지 않는 파일 대상, 방법당 1회, 2026-11-29, [Issue #290](https://github.com/yanos0218/AI/issues/290))<br>같은 날 Windows `manual` 모드에서 가짜 파일로 시험한 결과 파일 이름을 적은 `.env` 읽기는 거부되고, `cat .en*`·`cat drafts/zz-deny/sec*/fake.txt`·`grep -r`는 창 없이 읽힘, `python -c`·`node -e`는 확인 창([Issue #290](https://github.com/yanos0218/AI/issues/290))<br>실수 방지용이며 격리 수단은 아님, 공식 문서는 OS 수준 강제에 sandbox를 안내함 |
+| 실수 방지 | 비밀 파일 읽기/편집 거부 | 반영 | `permissions.deny`: `.env`, `secrets/`, `~/.ssh`<br>2.1.358 Windows `-p`에서 `Get-Content .env`는 거부되나 `Get-Content .en*`는 읽힘, 보강 훅은 초안([Issue #347](https://github.com/yanos0218/AI/issues/347), 2026-12-26)<br>2.1.332 Mac `manual` 모드에서 `Read`·`Write`와 파일 이름을 적은 `cat`·`head`·`grep`·`sed`·리다이렉트는 거부됨<br>`grep -r 288 .`처럼 파일 이름 없이 훑는 명령과 `cat .en*`는 창 없이 읽힘, `python3 -c`·`node -e`는 확인 창(2026-11-28, [Issue #296](https://github.com/yanos0218/AI/issues/296))<br>2.1.332 Windows VS Code `auto` 모드에서 `secrets/` 경로의 `Read`·`Write`·`cat`·`head`·`grep`·PowerShell `Get-Content`는 거부되고, `python -c`·`node -e`는 승인 요청 뒤 실행됨(존재하지 않는 파일 대상, 방법당 1회, 2026-11-29, [Issue #290](https://github.com/yanos0218/AI/issues/290))<br>같은 날 Windows `manual` 모드에서 가짜 파일로 시험한 결과 파일 이름을 적은 `.env` 읽기는 거부되고, `cat .en*`·`cat drafts/zz-deny/sec*/fake.txt`·`grep -r`는 창 없이 읽힘, `python -c`·`node -e`는 확인 창([Issue #290](https://github.com/yanos0218/AI/issues/290))<br>실수 방지용이며 격리 수단은 아님, 공식 문서는 OS 수준 강제에 sandbox를 안내함 |
 | 실수 방지 | 작업 폴더 밖 읽기 차단 | 반영 | `permissions.blockReadsOutsideWorkingDirectories`<br>`Read`는 대화형·`-p` 모두 거부됨<br>대화형 `Bash` 읽기는 권한 모드에 따라 다름. `manual`(`default`) 모드는 2.1.332 Mac 터미널 세션에서 `cat`·`head`·`grep`·`python3 -c`·`node -e` 모두 확인 창이 뜨고, `cat`·`head`·`grep`는 허용 목록이 있어도 뜸(2026-11-28, [Issue #288](https://github.com/yanos0218/AI/issues/288))<br>WSL2 AlmaLinux 8.10(실기기 아님)의 2.1.332 `manual` 모드에서도 같음, `cat`·`head`·`grep`·`python3 -c`·`node -e` 모두 확인 창이고 허용 목록을 비워도 `cat`·`head`·`grep`는 그대로 뜸(2026-12-26, [Issue #288](https://github.com/yanos0218/AI/issues/288))<br>작업 폴더 밖 `Write`는 `manual` 모드에서 차단 설정과 무관하게 확인 창<br>`auto` 모드는 2.1.332 Windows VS Code 세션에서 `head`·`tail`·`python -c`·PowerShell `Get-Content` 모두 승인 요청이 생기고 승인한 뒤에만 읽힘, `head`는 허용 목록이 있어도 물음(2026-11-29 세션 기록으로 확인, 명령당 1회, [Issue #290](https://github.com/yanos0218/AI/issues/290))<br>아래 이전 시험에서는 `-p`에서만 거부되고 대화형은 막히지 않음, Windows 2.1.318과 Mac 2.1.332 재시험은 확인 창 유무를 화면이나 기록으로 확인하지 않고 도구 결과로 판단함(2026-10-27, Mac은 2026-10-28이고 2.1.314에서도 2026-11-02 재현, Windows는 2.1.318에서도 2026-11-04 재현, Linux는 2.1.319 근처에서도 2026-11-07 재현, Mac은 `Bash` 확인 범위가 넓어진 2.1.327 이후인 2.1.332 `auto` 모드에서도 2026-11-28 재현, [Issue #228](https://github.com/yanos0218/AI/issues/228))<br>이전 시험의 `python3 -c` 같은 인라인 코드는 Windows 대화형에서 확인 창으로 넘어가고 Linux 대화형(2.1.311)에서는 창 없이 읽힘<br>공식 permissions 문서는 읽기 전용 `Bash` 명령(`cat`, `head`, `tail` 등)도 이 설정의 영향을 받는다고 적어 이 동작과 어긋남, 공식 저장소에서 가장 가까운 제보는 [anthropics/claude-code#105832](https://github.com/anthropics/claude-code/issues/105832)(2026-11-04 조사, [Issue #231](https://github.com/yanos0218/AI/issues/231))<br>실수로 다른 저장소를 읽는 것을 막는 안전망이지 격리 수단은 아님(#195 2026-10-21 결론)<br>`config-update`용으로 `~/.claude`와 원본 저장소는 설치가 `additionalDirectories`에 넣음([Issue #195](https://github.com/yanos0218/AI/issues/195), [Issue #205](https://github.com/yanos0218/AI/issues/205))<br>2.1.353 Mac `-p` 시험에서 `default` 모드는 `cat`·`sed`가 차단되고 `auto` 모드는 둘 다 읽힘(2026-12-20, [Issue #342](https://github.com/yanos0218/AI/issues/342)) |
 | 실수 방지 | 검증 없이 "됐다" 금지 | 반영 | CLAUDE.md §4<br>공식 문서도 "Claude에게 돌릴 수 있는 검사를 주고 증거를 보이게 하라"고 권함 |
 | 실수 방지 | 계획 먼저(plan mode) | 습관 | 여러 파일 건드리거나 방향이 불확실하면 Shift+Tab. 한 문장으로 diff를 설명할 수 있으면 생략 |
@@ -13,7 +13,7 @@
 | 토큰 | 상태줄에 컨텍스트 % 상시 표시 | 반영 | `statusline.sh`<br>70%/85%에서 색 바뀜. 컴팩션 전에 `/compact` 또는 `/clear` 판단 |
 | 토큰 | 컴팩션 시 보존할 것 지정 | 반영 | CLAUDE.md §5<br>수정 파일·테스트 결과·미완료 체크리스트<br>`compact-snapshot.sh` 훅이 수정 파일·테스트 결과를 저장했다가 컴팩션 직후 보여줌(2026-09-27) |
 | 토큰 | 대량 읽기는 서브에이전트로 | 반영 | CLAUDE.md §5<br>대용량 로그 절감(크기 확인 → 추출·집계 → 구간 읽기, Haiku 위임)은 검토만 함([Issue #128](https://github.com/yanos0218/AI/issues/128) 2026-10-07 댓글) |
-| 토큰 | CLAUDE.md 200줄 이하, 절차는 스킬로 | 반영 | 95줄(2026-10-26) |
+| 토큰 | CLAUDE.md 200줄 이하, 절차는 스킬로 | 반영 | 90줄(2026-12-26) |
 | 토큰 | 작업 바뀌면 `/clear`, 곁가지 질문은 `/btw` | 습관 | 긴 세션의 한 줄 질문도 전체 컨텍스트를 다시 보냄 |
 | 토큰 | 모델·effort 조절 | 습관 | 단순 작업은 `/effort` 낮추기, 서브에이전트는 Sonnet/Haiku. Fable은 thinking 끌 수 없음 |
 | 토큰 | 안 쓰는 MCP 서버 끄기, CLI(`gh`) 우선 | 습관 | 직접 설치한 MCP 없음<br>claude.ai 커넥터(Chrome·Docs·Drive)는 계정 쪽에서 붙음(2026-10-07 확인) |
@@ -26,7 +26,7 @@
 | 병렬 | 서브에이전트 병렬 호출 | 습관 | 서로 독립인 영역을 한 메시지에서 동시에 |
 | 병렬 | 에이전트 팀 | 보류 | 실험 기능, 토큰 약 7배. 개인 프로젝트 규모엔 과함 |
 | 병렬 | 샌드박스 | 보류 | Windows 미지원(WSL2만). Mac/Linux에서는 `/sandbox`로 켜면 명령 승인이 더 줄어듦 |
-| 알림 | 입력 대기 시 소리/알림 훅 | 보류 | 병렬 세션을 돌리기 시작하면 `Notification` 훅 추가 |
+| 알림 | 입력 대기 시 소리/알림 훅 | 보류 | 병렬 세션을 돌리기 시작하면 `Notification` 훅 추가<br>초안은 `drafts/hooks/notify.sh`([Issue #5](https://github.com/yanos0218/AI/issues/5)) |
 
 ## 반복 작업의 토큰 (2026-09-09 검토)
 
@@ -35,7 +35,7 @@
 | 방법 | 무엇을 줄이나 | 상태 |
 | --- | --- | --- |
 | **절차는 스킬로, 반복 명령은 스크립트로** | 매번 절차를 설명하고 Claude가 명령을 다시 짜는 비용. 오늘 `check-install.sh`·`pack.sh`가 그 예 | 반영. 스킬 시험도 스크립트로([Issue #37](https://github.com/yanos0218/AI/issues/37)) |
-| **서브에이전트에 싼 모델** | 조사·로그 읽기·시험 세션은 Sonnet/Haiku로 충분. 발동 시험 4회에 약 2달러였음 | [Issue #38](https://github.com/yanos0218/AI/issues/38): 시험 스크립트 기본 `--model claude-sonnet-5`, 전역 지침 §5에 "서브에이전트는 Sonnet" |
+| **서브에이전트에 싼 모델** | 조사·로그 읽기·시험 세션은 Sonnet/Haiku로 충분. 발동 시험 4회에 약 2달러였음 | [Issue #38](https://github.com/yanos0218/AI/issues/38): 시험 스크립트 기본 `--model claude-sonnet-5-6`(2026-12-26 확인), 전역 지침 §5에 "서브에이전트는 Sonnet" |
 | **작업 바뀌면 `/clear`** | 긴 세션에서 한 줄 질문도 전체 문맥을 다시 보냄. 이 세션은 30턴 넘게 이어짐 | 습관. HANDOFF·PROGRESS가 전환 비용을 줄이는 장치 |
 | **`/effort` 낮추기** | 단순 편집·문서 갱신에 깊은 추론 불필요 | 습관 |
 | **한 메시지에 여러 항목** | 턴마다 붙는 고정 비용 | 사용자가 이미 함 |
