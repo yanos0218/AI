@@ -14,19 +14,23 @@ IFS= read -r -d '' input || true
 # 실행되는 파이썬이 있으면 0. 있는 PC에서 도구 호출마다 파이썬을 띄우지 않으려고 이름만 찾고,
 # 이름만 있고 실행되지 않는 두 경우만 더 본다.
 has_python() {
-  local c p stub="${PYCHECK_STUB:-/usr/bin/python3}"
+  local c p alias="" stub="${PYCHECK_STUB:-/usr/bin/python3}"
   for c in python3 python; do
     hash "${c}" 2>/dev/null || continue
     p="$(command -v "${c}")"
-    # Windows 스토어 별칭은 실행하면 실패한다
+    # Windows 스토어 별칭은 실행해 봐야 알 수 있는데 한 번에 0.1초 넘게 걸려, 다른 파이썬이 없을 때만 실행한다
     if [[ "${p}" == */WindowsApps/* ]]; then
-      "${c}" -c '' >/dev/null 2>&1 || continue
+      alias="${alias} ${c}"
+      continue
     fi
     # macOS의 /usr/bin/python3은 개발 도구가 없으면 설치 창만 띄우는 껍데기라 실행해 보지 않는다
     if [[ "${OSTYPE:-}" == darwin* && "${p}" == "${stub}" ]]; then
       xcode-select -p >/dev/null 2>&1 || continue
     fi
     return 0
+  done
+  for c in ${alias}; do
+    "${c}" -c '' >/dev/null 2>&1 && return 0
   done
   return 1
 }

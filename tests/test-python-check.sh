@@ -71,6 +71,13 @@ echo "== 4. 이름만 있고 실행되지 않는 파이썬"
 stub "${T}/x/WindowsApps/python" 'exit 9'
 out="$(run "${T}/x/WindowsApps:${NONE}" msys pre '{"session_id":"w1"}')"
 chk "Windows 스토어 별칭은 없는 것으로 봄" '[[ "${out}" = *ask* ]]'
+stub "${T}/y/WindowsApps/python3" "\"${MKDIR}\" -p \"${T}/alias-ran\""
+out="$(run "${T}/y/WindowsApps:${NONE}" msys pre '{"session_id":"w2"}')"
+chk "동작하는 스토어 별칭만 있으면 통과" '[[ -z "${out}" && -d "${T}/alias-ran" ]]'
+rm -rf "${T}/alias-ran"
+stub "${T}/real/python" 'exit 0'
+out="$(run "${T}/y/WindowsApps:${T}/real:${NONE}" msys pre '{"session_id":"w3"}')"
+chk "다른 파이썬이 있으면 스토어 별칭을 실행하지 않음" '[[ -z "${out}" && ! -e "${T}/alias-ran" ]]'
 stub "${T}/mac/python3" 'exit 0'
 stub "${T}/mac/xcode-select" 'exit 2'
 out="$(run "${T}/mac" darwin23 pre '{"session_id":"m1"}')"
