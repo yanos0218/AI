@@ -89,7 +89,7 @@
 - 5.6은 CLI v2.1.354 이상에서 선택기·`/model opus`로 쓸 수 있음(공식 최소 버전 문서는 못 찾았고 2026-12-25 이 Mac의 2.1.353·2.1.358 대화형 실행으로 확인)
   - 기본 모델의 5.6 전체 ID는 2.1.353에서도 시작해서 응답함
   - 별칭이 가리키는 모델은 CLI 버전이 정함(변수를 뺀 `claude -p`에서 2.1.353은 5.5, 2.1.358은 5.6)
-  - 셸의 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL`이 별칭보다 우선함, 이 Mac의 VS Code 터미널에는 5.6 값이 설정돼 있어 시험 결과를 오염시킴(2026-12-25, 출처 미확인), 그래서 별칭 시험은 `env -u`로 변수를 뺀 뒤에 함
+  - 셸의 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL`이 별칭보다 우선함, 이 Mac의 VS Code 설정(`Claude Code: Environment Variables`)에 5.6 값이 들어 있어 VS Code에서 띄운 모든 `claude`가 상속함(2026-12-25 사용자가 `echo`와 설정 화면으로 확인), 그래서 별칭 시험은 `env -u`로 변수를 뺀 뒤에 함
   - 고정이 필요한 모델은 전체 ID로 적음
   - npm `stable` 채널은 2026-12-25에 2.1.352라 그 채널을 쓰는 기기는 5.6을 받지 못할 수 있음
 - 서브에이전트 모델은 이 설정과 별개
