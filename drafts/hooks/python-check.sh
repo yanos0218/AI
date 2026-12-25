@@ -34,7 +34,11 @@ has_python && exit 0
 
 install_hint() {
   case "${OSTYPE:-}" in
-    msys*|cygwin*|win32*) echo "winget install -e --id Python.Python.3.12 (설치 뒤 Claude Code와 터미널 창을 새로 열어야 함)" ;;
+    msys*|cygwin*|win32*)
+      # winget이 없는 PC(구버전 Windows·기업 PC)는 명령을 알려 줘도 못 쓴다(2026-12-20 Sandbox 확인)
+      if hash winget 2>/dev/null; then echo "winget install -e --id Python.Python.3.12 (설치 뒤 Claude Code와 터미널 창을 새로 열어야 함)"
+      else echo "https://www.python.org/downloads/windows/ 에서 설치 프로그램을 받아 실행(첫 화면의 'Add python.exe to PATH'를 체크, 이 PC에는 winget이 없음, 설치 뒤 Claude Code와 터미널 창을 새로 열어야 함)"
+      fi ;;
     darwin*)
       if hash brew 2>/dev/null; then echo "brew install python"
       else echo "xcode-select --install (뜨는 설치 창을 사용자가 직접 눌러야 함, 화면 없는 접속에서는 쓸 수 없음)"
@@ -54,7 +58,7 @@ fi
 
 case "${mode}" in
   start)
-    printf '%s\n' "[python-check] 이 PC에는 실행되는 Python이 없습니다. 형식 검사가 빠지고 일부 안전장치가 느슨해집니다. 다른 작업보다 먼저 사용자에게 알리고 설치를 권하세요. 설치 방법: $(install_hint). 사용자가 동의하기 전에는 설치하지 마세요. 설치하지 않겠다면 그대로 진행하되, 첫 명령·파일 수정 앞에서 확인 창이 뜬다고 알려 주세요."
+    printf '%s\n' "[python-check] 이 PC에는 실행되는 Python이 없습니다. 형식 검사가 빠지고 일부 안전장치가 느슨해집니다. 다른 작업보다 먼저 사용자에게 알리고 설치를 권하세요. 설치 방법: $(install_hint). 사용자가 동의하기 전에는 설치하지 마세요. 설치를 권한 뒤에는 사용자의 답을 받을 때까지 파일 수정·명령 실행 같은 도구 호출을 하지 말고 답을 기다리세요(답 전에 시도하면 확인 창이 먼저 막습니다). 설치하지 않겠다면 그대로 진행하되, 첫 명령·파일 수정 앞에서 확인 창이 뜬다고 알려 주세요."
     ;;
   pre)
     [[ -n "${marker}" && -e "${marker}" ]] && exit 0

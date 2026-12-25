@@ -50,8 +50,14 @@ out="$(run "${NONE}" linux-gnu pre '{"tool_input":{"command":"echo \"session_id\
 chk "session_id가 없으면 물음(명령 속 글자는 안 읽음)" '[[ "${out}" = *ask* ]]'
 
 echo "== 3. 운영체제별 설치 안내"
+stub "${T}/winget/winget" 'exit 0'
+out="$(run "${T}/winget" msys start "${J}")"
+chk "Windows(winget 있음): winget install" '[[ "${out}" = *"winget install -e --id Python.Python.3.12"* ]]'
 out="$(run "${NONE}" msys start "${J}")"
-chk "Windows: winget" '[[ "${out}" = *winget* ]]'
+chk "Windows(winget 없음): 내려받기 안내" '[[ "${out}" = *"python.org/downloads/windows"*"Add python.exe to PATH"* ]]'
+chk "Windows(winget 없음): winget 명령은 안 알려 줌" '[[ "${out}" != *"winget install"* ]]'
+out="$(run "${NONE}" linux-gnu start "${J}")"
+chk "start: 답을 받을 때까지 도구 호출 금지 안내" '[[ "${out}" = *"답을 받을 때까지"*"도구 호출을 하지 말고"* ]]'
 out="$(run "${NONE}" darwin23 start "${J}")"
 chk "macOS(brew 없음): xcode-select" '[[ "${out}" = *"xcode-select --install"* ]]'
 stub "${T}/brew/brew" 'exit 0'
