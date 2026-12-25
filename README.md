@@ -77,6 +77,7 @@
 | [tools/check-doc-sync.py](tools/check-doc-sync.py) | 문서 갱신 누락 검사<br>도구·훅·스킬·에이전트·문서가 README·operating-flow에 있는지, 문서 속 경로가 실제로 있는지, 개수 표기가 맞는지 |
 | [tools/check-install.sh](tools/check-install.sh) | 설치본 `~/.claude`가 `base/`와 같은지, 프로젝트마다 쌓인 권한·설정 이력은 무엇인지 보고 |
 | [tools/ci-wait.sh](tools/ci-wait.sh)<br>[tests/test-ci-wait.sh](tests/test-ci-wait.sh) | 푸시한 커밋의 CI를 끝까지 기다려 통과 여부를 한 줄로 보고<br>push·pull_request 실행만 세고 0건은 미검증(종료 코드 2), 시험은 가짜 `gh`로 판정 규칙 확인 |
+| [tools/ci-test.sh](tools/ci-test.sh)<br>[tests/test-ci-test.sh](tests/test-ci-test.sh) | CI에서 시험을 감싸 걸린 시간을 출력<br>60초마다 실행 중인 프로세스 목록을 남김 |
 | [tools/ci-scope.sh](tools/ci-scope.sh)<br>[tests/test-ci-scope.sh](tests/test-ci-scope.sh) | CI에서 설치·훅 시험이 필요한지 바뀐 파일로 판정<br>`docs/`와 루트 `.md`만 바뀌면 생략 |
 | [tools/settings_merge.py](tools/settings_merge.py) | `install.sh`·`check-install.sh`가 쓰는 settings.json 병합·대조 규칙<br>사용자 값 보존, 변경 시 백업 |
 | [tests/test-install-merge.sh](tests/test-install-merge.sh) | 설치 병합 시험<br>임시 폴더에서 사용자 allow·훅·고친 스킬이 보존되고 백업되는지, 재실행·`--dry-run` 결과 확인 |

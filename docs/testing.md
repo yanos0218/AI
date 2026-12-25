@@ -26,6 +26,7 @@
 
 - CI의 시험 작업은 `install`·`hooks` 두 묶음으로 나눠 동시에 돎([Issue #325](https://github.com/yanos0218/AI/issues/325))
   - [lint.yml](../.github/workflows/lint.yml)에 시험 단계를 더할 때 `if: matrix.group != '<다른 묶음>'`을 붙임, 빠뜨리면 두 묶음에서 모두 돎
+  - 시험 단계는 `timeout-minutes`를 두고 `bash tools/ci-test.sh tests/<시험>.sh` 형태로 적음, 걸린 시간이 출력되고 60초마다 프로세스 목록이 남음([Issue #365](https://github.com/yanos0218/AI/issues/365))
   - 한쪽이 눈에 띄게 길어지면 단계를 옮겨 맞춤
   - macOS만 두 묶음을 `all` 한 job으로 합쳐 돌림([Issue #352](https://github.com/yanos0218/AI/issues/352))
     - 러너 미배정으로 취소되는 일이 반복되어 배정을 기다리는 job 수를 줄임
