@@ -4,7 +4,7 @@
 set -u
 IFS= read -r -d '' input || true
 case "${input}" in
-  *.env*|*secrets/*|*.ssh/*|*.aws/*) ;;
+  *.env*|*secrets/*|*.ssh/*|*.aws/*|*.e*|*.\**|*.\?*|*.\[*) ;;
   *) exit 0 ;;
 esac
 ask() {
