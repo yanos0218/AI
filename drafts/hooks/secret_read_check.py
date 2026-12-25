@@ -2,11 +2,13 @@
 python3 -c, node -e, heredoc을 넘긴 python 처럼 코드를 직접 넘기는 명령에 .env·secrets/·SSH 개인키·AWS 자격 증명
 경로가 있으면 ask. 이름을 그대로 적은 cat 같은 읽기는 permissions.deny가 맡지만, 이름을 글롭으로 흐려 적은 것(cat .en*)은
 deny가 못 보므로 이 훅이 따로 ask한다(2026-12-25, Issue #347 시험에서 통과 확인).
+재귀 읽기(grep -r, rg --hidden)는 이름이 없어 폴더를 실제로 걸어 비밀 파일이 있을 때만 ask한다(Issue #347).
 훅이 못 보는 것: 스크립트 파일 안에서 읽는 것, 파일 이름을 조립하는 것.
 .claude/ 나 base/로 옮길 때 아래 경로 줄을 고친다."""
 import fnmatch
 import os
 import re
+import shlex
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'base', 'hooks'))
@@ -61,8 +63,79 @@ def glob_to_secret(cmd):
                 yield m.group(0), tok
 
 
+GREPPER = re.compile(r'(?<![\w.-])(?:[\w./~-]*/)?(?:grep|egrep|fgrep|rg)(?![\w.-])')
+SKIP_DIRS = {'.git', 'node_modules', '.venv', 'venv', '__pycache__'}
+WALK_MAX_DEPTH, WALK_MAX_ENTRIES = 6, 20000
+
+
+def is_secret_file(name):
+    return name == '.env' or (name.startswith('.env.') and not re.search(r'\.(example|sample|template)$', name))
+
+
+def find_secret(top, includes, skip_env, skip_secrets):
+    """top 아래에서 .env 계열 파일이나 secrets 폴더를 찾아 첫 경로를 돌려준다. 깊이·개수에 상한을 둔다."""
+    seen = 0
+    for root, dirs, files in os.walk(top):
+        depth = root[len(top):].count(os.sep)
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS] if depth < WALK_MAX_DEPTH else []
+        seen += len(dirs) + len(files)
+        if seen > WALK_MAX_ENTRIES:
+            return None
+        if not skip_secrets and 'secrets' in dirs and not includes:
+            return os.path.join(root, 'secrets')
+        if not skip_env:
+            for f in files:
+                if is_secret_file(f) and (not includes or any(fnmatch.fnmatchcase(f, i) for i in includes)):
+                    return os.path.join(root, f)
+    return None
+
+
+def recursive_secret(cmd, cwd):
+    """이름을 적지 않는 재귀 읽기(grep -r, rg --hidden)가 지나는 폴더에 실제로 비밀 파일이 있으면 (명령, 경로).
+    폴더를 직접 걸어 보므로 비밀 파일이 없는 곳에서는 묻지 않는다. 훅이 못 보는 것: 인용 안의 폴더 이름, 심볼릭 링크, 깊이 6 아래."""
+    masked = h.mask_command(cmd)
+    for m in GREPPER.finditer(masked):
+        if not h.at_command_start(masked, m.start()):
+            continue
+        end = re.compile(r'\n|;|&&|\|\||\|').search(masked, m.end())
+        seg = cmd[m.end():end.start() if end else len(cmd)]
+        try:
+            toks = shlex.split(seg)
+        except ValueError:
+            toks = seg.split()
+        name = os.path.basename(m.group(0))
+        flags = [t for t in toks if t.startswith('-')]
+        if name == 'rg':
+            rec = any(t in ('--hidden', '-.', '--no-ignore') or re.fullmatch(r'-u{2,}\w*', t) for t in flags)
+        else:
+            rec = any(re.fullmatch(r'-[A-Za-z]*[rR][A-Za-z]*', t) or t == '--recursive' for t in flags)
+        if not rec:
+            continue
+        excl = [t for t in flags if t.startswith(('--exclude=', '--glob=', '-g'))]
+        skip_env = any('env' in t for t in excl)
+        skip_secrets = any(t.startswith('--exclude-dir') and 'secrets' in t for t in flags)
+        includes = [t.split('=', 1)[1] for t in flags if t.startswith('--include=')]
+        paths = [os.path.expanduser(t) for t in toks if not t.startswith('-')]
+        paths = [p if os.path.isabs(p) else os.path.join(cwd, p) for p in paths]
+        dirs = [p for p in paths if os.path.isdir(p)]
+        if not dirs:
+            if any(os.path.exists(p) for p in paths):
+                continue  # 파일만 지정한 읽기
+            dirs = [cwd]
+        for d in dirs:
+            found = find_secret(d, includes, skip_env, skip_secrets)
+            if found:
+                yield m.group(0), found
+
+
 def main():
-    cmd = h.command_of(h.read_input())
+    inp = h.read_input()
+    cmd = h.command_of(inp)
+    for runner, found in recursive_secret(cmd, inp.get('cwd') or os.getcwd()):
+        h.decision('ask', 'secret-read-check: {} 의 재귀 읽기가 비밀 파일({})이 있는 폴더를 지남. 이름을 적지 않아도 내용이 '
+                   '대화에 들어올 수 있으니 확인하세요. 빼려면 --exclude=.env --exclude-dir=secrets 를 붙이세요.'
+                   .format(os.path.basename(runner), found))
+        return
     for runner, tok in glob_to_secret(cmd):
         h.decision('ask', 'secret-read-check: {} 의 인수 {} 가 .env 로 확장될 수 있음. 이름을 흐려 적으면 거부 규칙을 '
                    '거치지 않고 읽히니 내용이 대화에 들어와도 되는지 확인하세요.'.format(os.path.basename(runner), tok))

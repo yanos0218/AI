@@ -5,10 +5,13 @@ set -u
 cd "$(dirname "${0}")/.." || exit 1
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
 pass=0; fail=0
+# 재귀 읽기 판정은 실제 폴더를 걷는다. 실행 위치에 비밀 파일이 있어도 시험이 흔들리지 않게 모든 시험의 cwd 는 비밀 파일 없는 임시 폴더.
+tmp="$(mktemp -d)"; trap 'rm -rf "${tmp}"' EXIT
+mkdir -p "${tmp}/clean/src"
 
 check() { # $1: 이름, $2: 기대(ask|pass), $3: 명령
   local out got=pass
-  out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]}}))' "$3" |
+  out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}))' "$3" "${tmp}/clean" |
     bash drafts/hooks/secret-read-check.sh)"
   case "${out}" in *'"ask"'*) got=ask ;; esac
   if [[ "${got}" == "$2" ]]; then echo "  ok    $1"; pass=$((pass + 1))
@@ -51,6 +54,35 @@ check '글롭 읽기 명령 아님' pass 'ls .en*'
 check '글롭 정규식 인수' pass 'grep -r foo.*bar src'
 check '글롭 점 파일 아닌 이름' pass 'cat en*'
 check '글롭 .git 계열' pass 'cat .git*'
+
+# 재귀 읽기(2026-12-25, Issue #347): 폴더를 실제로 걸어 보므로 임시 폴더를 만들어 cwd 로 넘긴다.
+mkdir -p "${tmp}/with-env/sub" "${tmp}/with-secrets/secrets" "${tmp}/example-only"
+: > "${tmp}/with-env/sub/.env"; : > "${tmp}/with-secrets/secrets/a.txt"; : > "${tmp}/clean/src/a.py"; : > "${tmp}/example-only/.env.example"
+check_in() { # $1: 이름, $2: 기대, $3: cwd, $4: 명령
+  local out got=pass
+  out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}))' "$4" "$3" |
+    bash drafts/hooks/secret-read-check.sh)"
+  case "${out}" in *'"ask"'*) got=ask ;; esac
+  if [[ "${got}" == "$2" ]]; then echo "  ok    $1"; pass=$((pass + 1))
+  else echo "  FAIL  $1 (기대 $2, 실제 ${got}) ${out}"; fail=$((fail + 1)); fi
+}
+check_in '재귀 grep -r 하위에 .env' ask "${tmp}/with-env" 'grep -r TOKEN .'
+check_in '재귀 grep -rn 폴더 없이' ask "${tmp}/with-env" 'grep -rn TOKEN'
+check_in '재귀 grep -R 폴더 지정' ask "${tmp}" 'grep -R "TOKEN" with-env'
+check_in '재귀 --recursive' ask "${tmp}/with-env" 'grep --recursive TOKEN .'
+check_in '재귀 secrets 폴더' ask "${tmp}/with-secrets" 'grep -r TOKEN .'
+check_in '재귀 rg --hidden' ask "${tmp}/with-env" 'rg --hidden TOKEN'
+check_in '재귀 rg -uu' ask "${tmp}/with-env" 'rg -uu TOKEN .'
+check_in '재귀 앞선 명령 뒤' ask "${tmp}/with-env" 'cd sub && grep -r TOKEN ..'
+check_in '재귀 비밀 파일 없는 폴더' pass "${tmp}/clean" 'grep -r TOKEN .'
+check_in '재귀 예시 파일만 있는 폴더' pass "${tmp}/example-only" 'grep -r TOKEN .'
+check_in '재귀 --exclude=.env 로 뺌' pass "${tmp}/with-env" 'grep -r --exclude=.env TOKEN .'
+check_in '재귀 secrets 폴더를 뺌' pass "${tmp}/with-secrets" 'grep -r --exclude-dir=secrets TOKEN .'
+check_in '재귀 --include 가 비밀 파일을 안 고름' pass "${tmp}/with-env" "grep -r --include='*.py' TOKEN ."
+check_in '재귀 아님' pass "${tmp}/with-env" 'grep TOKEN a.txt'
+check_in '재귀 파일만 지정' pass "${tmp}/with-env" 'grep -r TOKEN ../clean/src/a.py'
+check_in '재귀 rg 기본은 숨김 제외' pass "${tmp}/with-env" 'rg TOKEN'
+check_in '재귀 깨끗한 폴더만 지정' pass "${tmp}" 'grep -r TOKEN clean'
 
 echo "결과: pass=${pass} fail=${fail}"
 [[ "${fail}" -eq 0 ]]
