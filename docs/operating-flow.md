@@ -82,6 +82,7 @@ flowchart LR
 - `handoff-stale-check.sh`의 한계
   - 닫힌 이슈 번호가 "지금" 절에 있는지만 봄. "설치가 남았다" 같은 상태 서술이 낡은 것은 못 잡음(2026-10-28, 낡은 요약만 보고 추천했다가 정정, [Issue #240](https://github.com/yanos0218/AI/issues/240)).
   - 상태를 말하기 전에 PROGRESS §0과 대상 이슈의 최신 댓글을 직접 대조함.
+  - 닫혔다는 이력은 `닫힌 [#N]` 표기로 적어야 알림에서 빠짐. "닫음" 낱말만으로는 줄이 빠지지 않음([Issue #362](https://github.com/yanos0218/AI/issues/362)).
 
 ## 운영 흐름
 
