@@ -9,7 +9,7 @@
 
 ### Added
 
-- 이슈 부모 연결 안내 훅 초안 `drafts/hooks/parent-hint.sh`(PostToolUse)와 시험 `tests/test-parent-hint.sh`. `gh issue create`에 `--parent`가 없고 본문에 다른 이슈 번호 참조가 있으면 sub-issue 연결 명령을 안내하며 막지는 않음([Issue #355](https://github.com/yanos0218/AI/issues/355))
+- 이슈 부모 연결 안내 훅 초안 `drafts/hooks/parent-hint.sh`(PostToolUse)와 시험 `tests/test-parent-hint.sh`. `gh issue create`에 `--parent`가 없고 본문에 다른 이슈 번호 참조가 있으면 sub-issue 연결 명령을 안내하며 막지는 않음. `--label`·`-l` 값에 `research`가 있으면 안내하지 않음(조사 이슈는 자기가 낳은 이슈나 다른 저장소 번호를 인용해 오탐이 많음, 이슈 343건 재생에서 발동 81건→64건, 직접 판정한 정밀도 31%→39%)([Issue #355](https://github.com/yanos0218/AI/issues/355))
 - `tools/fingerprint.sh`에 `5.6 별칭 요구 버전` 줄과 `tools/check-install.sh`에 같은 이름의 구역을 추가함. 터미널 CLI와 VS Code 확장 중 낮은 쪽이 2.1.354 미만이면 `/model opus`가 Opus 5.5로 풀린다고 안내하며 설정 어긋남(DIFF)으로 세지는 않음. `tests/test-install-merge.sh`에 5.6 설치 확인과 이 줄의 시험을 추가함([Issue #357](https://github.com/yanos0218/AI/issues/357))
 - 추천 전 댓글 확인 지침 주입 훅 초안 `drafts/hooks/reco-hint.sh`(UserPromptSubmit)와 시험 `tests/test-reco-hint.sh`. "추천해줘" 요청이면 후보 이슈의 최신 댓글을 읽은 뒤에만 추천하라는 지침을 붙이며 막지는 않음([Issue #356](https://github.com/yanos0218/AI/issues/356))
 

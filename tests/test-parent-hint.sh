@@ -31,7 +31,14 @@ EOF
 )\"" "${URL}")" hit
 check 제목에_parent_글        "$(mk "gh issue create --title '--parent 누락' --body-file ${T}/with-ref.md" "${URL}")" hit
 check 본문안_parent_글        "$(mk "gh issue create --title t --body '--parent 를 빼먹음 #12'" "${URL}")" hit
-check 댓글명령               "$(mk "gh issue comment 12 --body-file ${T}/with-ref.md" '')" none
+check 조사라벨               "$(mk "gh issue create --title t --label research --body-file ${T}/with-ref.md" "${URL}")" none
+check 조사라벨_짧은형        "$(mk "gh issue create --title t -l research --body-file ${T}/with-ref.md" "${URL}")" none
+check 조사라벨_등호_여러개    "$(mk "gh issue create --title t --label=task,research --body-file ${T}/with-ref.md" "${URL}")" none
+check 조사라벨_따옴표        "$(mk "gh issue create --title t --label 'bug,research' --body-file ${T}/with-ref.md" "${URL}")" none
+check 다른라벨               "$(mk "gh issue create --title t --label task --label bug --body-file ${T}/with-ref.md" "${URL}")" hit
+check 본문안_조사라벨_글      "$(mk "gh issue create --title t --label task --body '--label research 를 쓰지 않음 #12'" "${URL}")" hit
+check 제목에_조사라벨_글      "$(mk "gh issue create --title 'research -l research' --label task --body-file ${T}/with-ref.md" "${URL}")" hit
+check 댓글명령              "$(mk "gh issue comment 12 --body-file ${T}/with-ref.md" '')" none
 check 이슈조회               "$(mk "gh issue view 12" '')" none
 check echo안의_create        "$(mk "echo gh issue create --body-file ${T}/with-ref.md" '')" none
 check 파일없음_참조없음       "$(mk "gh issue create --title t --body-file ${T}/없음.md" "${URL}")" none

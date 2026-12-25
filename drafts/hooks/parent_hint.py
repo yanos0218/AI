@@ -11,9 +11,20 @@ import hooklib  # noqa: E402
 CREATE = r'\bgh\s+issue\s+create\b'
 # 명령 밖에 나온 --parent 플래그(따옴표·heredoc 안의 글은 가려진 뒤에 본다)
 PARENT = re.compile(r'(?:^|\s)--parent(?:\s|=)')
+LABEL = re.compile(r'(?:^|\s)(?:--label|-l)(?:\s+|=)')
+LABEL_VALUE = re.compile(r'''"[^"]*"|'[^']*'|\S+''')
 BODY_FILE = re.compile(r'''(?:--body-file|-F)[\s=]+("[^"]+"|'[^']+'|\S+)''')
 REF = re.compile(r'(?<![\w/])#(\d+)')
 CREATED = re.compile(r'/issues/(\d+)')
+
+
+def is_research(cmd, masked):
+    """따옴표·heredoc 밖의 --label/-l 값에 research가 있는가. 조사 이슈는 자기가 낳은 이슈나 다른 저장소 번호를 인용해 오탐이 많다(Issue #355 정밀도 판정)."""
+    for m in LABEL.finditer(masked):
+        v = LABEL_VALUE.match(cmd, m.end())
+        if v and 'research' in [x.strip() for x in v.group(0).strip('"\'').split(',')]:
+            return True
+    return False
 
 
 def response_text(inp):
@@ -29,7 +40,7 @@ def posix_to_native(path):
         return path
     try:
         out = subprocess.run(['cygpath', '-w', path], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                             universal_newlines=True, timeout=5)  # capture_output·text는 3.7+라 쓰지 않음
+                             encoding='utf-8', errors='replace', timeout=5)  # capture_output·text는 3.7+라 쓰지 않음, 한글 경로가 cp949로 읽혀 깨지지 않게 utf-8 지정(encoding은 3.6)
         return out.stdout.strip() or path
     except (OSError, subprocess.SubprocessError):
         return path
@@ -58,7 +69,8 @@ def main():
         cmd = hooklib.command_of(inp)
         if not hooklib.command_words(cmd, CREATE):
             return
-        if PARENT.search(hooklib.mask_command(cmd)):
+        masked = hooklib.mask_command(cmd)
+        if PARENT.search(masked) or is_research(cmd, masked):
             return
         made = CREATED.findall(response_text(inp))
         number = made[-1] if made else None
