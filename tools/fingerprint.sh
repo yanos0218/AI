@@ -103,7 +103,7 @@ base_perm = base.get('permissions') or {}
 extra_perm = ' '.join('%s=%s' % (k, json.dumps(v)) for k, v in sorted(perm.items())
                       if k not in ('allow', 'deny', 'additionalDirectories') and k not in base_perm) or '없음'
 
-# 5.6 별칭(/model opus)은 CLI 2.1.354 이상에서만 쓸 수 있다(Issue #357). 터미널 CLI와 VS Code 확장 중 낮은 쪽으로 판정한다
+# /model opus 별칭은 CLI 2.1.354 이상에서 Opus 5.6, 미만에서 Opus 5.5로 풀린다(Issue #357). 터미널 CLI와 VS Code 확장 중 낮은 쪽으로 판정한다
 def _ver(s):
     m = re.search(r'(\d+)\.(\d+)\.(\d+)', s)
     return tuple(int(x) for x in m.groups()) if m else None
@@ -113,9 +113,9 @@ if not _found:
 else:
     _low = min(_found, key=lambda x: x[1])
     if _low[1] >= (2, 1, 354):
-        alias56 = '충족(2.1.354 이상)'
+        alias56 = '충족(2.1.354 이상, /model opus는 Opus 5.6)'
     else:
-        alias56 = '미달(%s %s) — /model opus 불가, /model claude-opus-5-5로 올림' % (_low[0], '.'.join(str(x) for x in _low[1]))
+        alias56 = '미달(%s %s) — /model opus는 Opus 5.5로 풀림, 5.6은 2.1.354 이상' % (_low[0], '.'.join(str(x) for x in _low[1]))
 
 rows = [
     ('기기 OS', osname),

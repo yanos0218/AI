@@ -39,10 +39,11 @@
   - `/model`만 입력해 선택기를 열고 `s`를 누르면 그 세션만 바뀜(선택기 안내 문구 "s to use this session only")
   - `/model <이름>`(`/model opus` 등)과 선택기의 enter는 `~/.claude/settings.json`의 `model`을 기본값으로 저장함(2026-12-25 2.1.353·2.1.358에서 확인)
     - 저장된 값은 설치 때 원본 값으로 되돌아오므로, 오래 바꾸려면 원본을 고침
-  - 올리는 이름은 CLI 버전에 따라 다름
-    - 2.1.354 이상은 `/model opus`(Opus 5.6)
-    - 2.1.354 미만은 `/model opus`가 `Not supported in this version of Claude Code`로 거절되므로 `/model claude-opus-5-5`(Opus 5.5)
+  - 올리는 이름은 어느 버전에서나 `/model opus`, 가리키는 모델만 CLI 버전에 따라 다름
+    - 2.1.354 이상은 Opus 5.6
+    - 2.1.354 미만은 Opus 5.5(2026-12-25 2.1.353 대화형에서 `Set model to Opus 5.5`로 확인)
     - 5.6을 쓰려면 CLI·확장을 먼저 올림
+    - 셸에 `ANTHROPIC_DEFAULT_OPUS_MODEL`이 설정돼 있으면 그 값이 우선하므로, 구버전에서는 5.6으로 고정돼 `/model opus`가 거절됨
 - effort
   - `/effort <수준>`으로 바꿈
   - 세션 중에 바꿔도 캐시는 유지됨(claude.dev 글)
@@ -73,7 +74,7 @@
   - 설치본 `settings.json`의 세 키가 원본과 같은지 대조
 - `bash tools/fingerprint.sh`
   - `settings model`, `settings modelSettings`, `모델 환경변수` 줄을 기기끼리 비교
-  - `5.6 별칭 요구 버전` 줄은 터미널 CLI와 VS Code 확장 중 낮은 쪽이 2.1.354 이상인지 알려 줌(`check-install.sh`에도 같은 구역이 나옴, 어긋남이 아니라 안내)
+  - `5.6 별칭 요구 버전` 줄은 터미널 CLI와 VS Code 확장 중 낮은 쪽이 2.1.354 이상인지, `/model opus`가 5.6과 5.5 중 어느 쪽으로 풀리는지 알려 줌(`check-install.sh`에도 같은 구역이 나옴, 어긋남이 아니라 안내)
 - 새 세션이 다른 모델로 시작하는 공식 원인(model-config 문서)
   - 선택기에서 `s`·`--model`로 그 세션에만 적용한 경우
   - 프로젝트·관리형 settings의 `model`, 셸의 `ANTHROPIC_MODEL`, 조직 기본값이 더 높은 우선순위인 경우
@@ -86,8 +87,10 @@
   - Sonnet 5.5는 v2.1.284, Opus 5.5는 v2.1.280, Haiku 5.5는 v2.1.293 이상
   - 구버전 기기는 `fingerprint.sh`의 CLI 버전 줄로 확인하고 CLI를 올림
 - 5.6은 CLI v2.1.354 이상에서 선택기·`/model opus`로 쓸 수 있음(공식 최소 버전 문서는 못 찾았고 2026-12-25 이 Mac의 2.1.353·2.1.358 대화형 실행으로 확인)
-  - 기본 모델의 5.6 전체 ID는 2.1.353에서도 시작해서 응답함, 별칭 `/model opus`만 거절됨
-  - 별칭이 가리키는 모델은 CLI 버전만으로 정해지지 않음(같은 2.1.353에서 같은 날 `opus`가 5.5에서 5.6으로 바뀜, 원인 미확인), 그래서 고정이 필요한 모델은 전체 ID로 적음
+  - 기본 모델의 5.6 전체 ID는 2.1.353에서도 시작해서 응답함
+  - 별칭이 가리키는 모델은 CLI 버전이 정함(변수를 뺀 `claude -p`에서 2.1.353은 5.5, 2.1.358은 5.6)
+  - 셸의 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL`이 별칭보다 우선함, 이 Mac의 VS Code 터미널에는 5.6 값이 설정돼 있어 시험 결과를 오염시킴(2026-12-25, 출처 미확인), 그래서 별칭 시험은 `env -u`로 변수를 뺀 뒤에 함
+  - 고정이 필요한 모델은 전체 ID로 적음
   - npm `stable` 채널은 2026-12-25에 2.1.352라 그 채널을 쓰는 기기는 5.6을 받지 못할 수 있음
 - 서브에이전트 모델은 이 설정과 별개
   - 각 에이전트 파일의 `model`이 정하고, 그 밖의 서브에이전트는 [subagents.md](../base/claude-md-details/subagents.md)가 Sonnet으로 정함

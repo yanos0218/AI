@@ -365,7 +365,7 @@ alias_row() { # $1=HOME 폴더 — 가짜 claude를 PATH 앞에 둔 채 줄만 �
 }
 fake_cli 2.1.358
 row="$(alias_row "${H18}/ext-ok")";  chk "CLI·확장 모두 2.1.358 → 충족"          '[[ "${row}" == *"충족"* ]]'
-row="$(alias_row "${H18}/ext-low")"; chk "CLI 2.1.358, 확장 2.1.353 → 확장 미달"   '[[ "${row}" == *"미달(VS Code 확장 2.1.353)"* && "${row}" == *"claude-opus-5-5"* ]]'
+row="$(alias_row "${H18}/ext-low")"; chk "CLI 2.1.358, 확장 2.1.353 → 확장 미달"   '[[ "${row}" == *"미달(VS Code 확장 2.1.353)"* && "${row}" == *"Opus 5.5로 풀림"* ]]'
 row="$(alias_row "${H18}/ext-none")"; chk "확장 없음, CLI 2.1.358 → 충족"          '[[ "${row}" == *"충족"* ]]'
 fake_cli 2.1.353
 row="$(alias_row "${H18}/ext-ok")";  chk "CLI 2.1.353, 확장 2.1.358 → CLI 미달"    '[[ "${row}" == *"미달(터미널 CLI 2.1.353)"* ]]'

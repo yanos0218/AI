@@ -43,8 +43,8 @@ run_checks() {
   section "settings.json ↔ base/settings.example.json (설치하면 바뀔 항목이 없는가. 사용자 추가 항목은 어긋남이 아님, tools/settings_merge.py)"
   "${PY}" tools/settings_merge.py check "${CLAUDE_HOME}/settings.json" base/settings.example.json || drift=1
 
-  # CLI·확장이 낡으면 /model opus가 거절된다(Issue #357). 설정 어긋남이 아니라 안내라 drift에 넣지 않는다
-  section "5.6 별칭 요구 버전 (터미널 CLI·VS Code 확장 모두 2.1.354 이상이어야 /model opus 사용 가능)"
+  # CLI·확장이 낡으면 /model opus가 Opus 5.5로 풀린다(Issue #357). 설정 어긋남이 아니라 안내라 drift에 넣지 않는다
+  section "5.6 별칭 요구 버전 (터미널 CLI·VS Code 확장 모두 2.1.354 이상이어야 /model opus가 Opus 5.6)"
   alias_line="$(bash tools/fingerprint.sh 2>/dev/null | grep '^\[기기별\] 5.6 별칭 요구 버전' | head -n 1)"
   echo "  ${alias_line:-비교 못 함(fingerprint.sh 실행 실패)}"
 

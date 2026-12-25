@@ -9,12 +9,12 @@
 
 ### Added
 
-- `tools/fingerprint.sh`에 `5.6 별칭 요구 버전` 줄과 `tools/check-install.sh`에 같은 이름의 구역을 추가함. 터미널 CLI와 VS Code 확장 중 낮은 쪽이 2.1.354 미만이면 `/model opus` 불가와 전체 ID 사용을 안내하며 설정 어긋남(DIFF)으로 세지는 않음. `tests/test-install-merge.sh`에 5.6 설치 확인과 이 줄의 시험을 추가함([Issue #357](https://github.com/yanos0218/AI/issues/357))
+- `tools/fingerprint.sh`에 `5.6 별칭 요구 버전` 줄과 `tools/check-install.sh`에 같은 이름의 구역을 추가함. 터미널 CLI와 VS Code 확장 중 낮은 쪽이 2.1.354 미만이면 `/model opus`가 Opus 5.5로 풀린다고 안내하며 설정 어긋남(DIFF)으로 세지는 않음. `tests/test-install-merge.sh`에 5.6 설치 확인과 이 줄의 시험을 추가함([Issue #357](https://github.com/yanos0218/AI/issues/357))
 - 추천 전 댓글 확인 지침 주입 훅 초안 `drafts/hooks/reco-hint.sh`(UserPromptSubmit)와 시험 `tests/test-reco-hint.sh`. "추천해줘" 요청이면 후보 이슈의 최신 댓글을 읽은 뒤에만 추천하라는 지침을 붙이며 막지는 않음([Issue #356](https://github.com/yanos0218/AI/issues/356))
 
 ### Changed
 
-- 기본 모델을 Sonnet 5.5에서 Sonnet 5.6으로 올림(`base/settings.example.json`의 `model`, 전체 ID 고정). `modelSettings`의 5.5 항목은 구버전 보호로 유지하고 별칭 환경변수는 고정하지 않음. `docs/models.md`에 판단 모델(Opus)을 올리는 때와 CLI 버전별 올리는 법, `/model`이 기본값을 저장한다는 정정을 추가함. 2.1.353 대화형에서 `/model opus`가 거절되고 `/model claude-opus-5-5`는 동작하는 것을 확인함([Issue #357](https://github.com/yanos0218/AI/issues/357))
+- 기본 모델을 Sonnet 5.5에서 Sonnet 5.6으로 올림(`base/settings.example.json`의 `model`, 전체 ID 고정). `modelSettings`의 5.5 항목은 구버전 보호로 유지하고 별칭 환경변수는 고정하지 않음. `docs/models.md`에 판단 모델(Opus)을 올리는 때와 CLI 버전별 올리는 법, `/model`이 기본값을 저장한다는 정정을 추가함. 2.1.353 대화형에서 `/model opus`가 별칭 환경변수 없이는 Opus 5.5로 동작하는 것을 확인함(상속된 `ANTHROPIC_DEFAULT_OPUS_MODEL`이 있으면 거절됨)([Issue #357](https://github.com/yanos0218/AI/issues/357))
 - CI의 macOS `all` 시험 job 제한 시간을 5분에서 10분으로 늘림. 합친 job이 3분 19초, 4분 10초, 5분 초과(취소)로 러너마다 달라 5분 제한에 닿았기 때문이며 ubuntu·windows는 5분 그대로임([Issue #352](https://github.com/yanos0218/AI/issues/352))
 - 전역 지침(`base/claude-md/CLAUDE.md`)에 반복 지적 3건을 반영함. §8 설계 칸에 "적용 환경", 사전 검토에 "보류·기각 권하기 전 대안 확인", §2 큰 작업 보고 끝에 "다음 추천 1순위 한 줄(최신 댓글 확인 뒤)". 새 세션 시험 2회 뒤 대안 확인은 코드 읽기 확인도 결과로 인정하고 실행 못 한 부분은 미검증으로 표시하도록 보완([Issue #354](https://github.com/yanos0218/AI/issues/354))
 - CI의 macOS 시험 job 둘(`install`, `hooks`)을 `all` 한 job으로 합침. 러너 미배정으로 15분 뒤 취소되는 일이 2026-12-22부터 반복되어 배정을 기다리는 job 수를 줄이려는 것임. 단계 조건은 그대로이고 Windows·Ubuntu는 두 묶음 그대로임
