@@ -110,7 +110,8 @@ jobs:
     if: ${{ !cancelled() && needs.scope.outputs.tests != 'skip' }}
     runs-on: ${{ matrix.os }}
     # 단계 제한(3~4분)이 job 제한보다 먼저 걸려야 로그가 남는다. job이 취소되면 로그가 남지 않았다(Issue #364)
-    timeout-minutes: 10
+    # macOS(all)는 483초까지 걸린 적이 있어 15분
+    timeout-minutes: ${{ matrix.group == 'all' && 15 || 10 }}
     strategy:
       fail-fast: false   # 한 운영체제가 실패해도 나머지 결과를 끝까지 본다
       matrix:
