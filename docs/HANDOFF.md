@@ -6,7 +6,7 @@
 
 Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원본 저장소. 개발자가 아닌 사용자가 여러 스택의 프로젝트를 오가며 Claude에게 (1) 매번 같은 배경을 다시 설명하지 않고, (2) 멋대로 진행하거나 너무 자주 묻지 않게 하고, (3) 검증 없이 "됐다"는 말을 못 하게 하고, (4) 결론만 짧게 듣도록 만듦. 저장소별 규칙은 각 저장소에 두고 여기서는 **참조만** 함.
 
-## 지금 (2026-12-26) · 마지막 월 점검 2026-11-28([#281](https://github.com/yanos0218/AI/issues/281))
+## 지금 (2026-12-26) · 마지막 월 점검 2026-11-28([#281](https://github.com/yanos0218/AI/issues/281)), 12-28 이후 이어서 [#363](https://github.com/yanos0218/AI/issues/363)
 
 - 최신 릴리즈는 v0.18.8(2026-12-22), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본.
 - 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표. 이 PC의 WSL2 `claudetest`(2.1.332 고정)로 대화형 시험 가능([#361](https://github.com/yanos0218/AI/issues/361)), 다른 기기 항목은 대표 환경 확인으로 끝냄([issue-format.md](issue-format.md) 닫기).
