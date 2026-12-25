@@ -165,7 +165,7 @@
     if (!data) return;
     var now = serverNow(), msgs = [], sess = data.sessions;
     var failing = failedSince !== null || !data.ok;
-    if (failedSince !== null) msgs.push('서버에 연결되지 않음 · 마지막 정상 갱신 ' + fmt(performance.now() - fetchedPerf) + ' 전');
+    if (failedSince !== null) msgs.push('서버에 연결되지 않음 · 마지막 정상 갱신 ' + fmt(performance.now() - fetchedPerf) + ' 전 · 서버가 꺼졌으면 Claude에게 "실시간 대시보드 켜줘"');
     else if (!data.ok) msgs.push('세션 목록을 읽지 못함 · ' + data.error);
     else if (data.last_ok_ms && now - data.last_ok_ms > 10000) { msgs.push('데이터 갱신이 ' + fmt(now - data.last_ok_ms) + ' 전부터 멈춤'); failing = true; }
     var b = document.getElementById('banner'); b.style.display = msgs.length ? 'block' : 'none'; b.textContent = msgs.join(' / ');

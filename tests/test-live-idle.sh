@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 실시간 현황 초안의 자동 종료와 화면 없는 환경 안내 시험(Issue #335). 실제 claude를 쓰지 않는다.
+# 실시간 현황의 자동 종료와 화면 없는 환경 안내 시험(Issue #335). 실제 claude를 쓰지 않는다.
 #   bash tests/test-live-idle.sh
 # shellcheck disable=SC2034  # 변수는 chk의 eval 문자열 안에서 씀
 set -u
 cd "$(dirname "${0}")/.." || exit 1
 PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
-SH="drafts/skills/live-status/scripts/live.sh"
+SH="base/skills/live-status/scripts/live.sh"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) echo "건너뜀  Windows는 서버 시작·종료 시험을 생략(실제 기기에서 확인)"; exit 0;; esac
 T="$(mktemp -d)"; trap 'bash "${SH}" stop >/dev/null 2>&1; rm -rf "${T}"' EXIT
 fail=0

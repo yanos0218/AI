@@ -15,6 +15,7 @@
 
 ### Changed
 
+- `live-status` 스킬을 초안에서 기본 영역으로 승격함. 화면 요청이 10분(`LIVE_IDLE_MIN`, 0이면 끔) 없으면 서버가 스스로 꺼지고 사용량 화면을 보고 있어도 유지되며, 화면이 없는 환경(SSH, DISPLAY 없는 Linux)에서는 `start`가 켜지 않고 `claude agents`를 안내함(`LIVE_FORCE=1`로 강제). 새 세션 발동 시험 3상황 통과, `tests/test-live-idle.sh`가 `base/`를 시험함([Issue #335](https://github.com/yanos0218/AI/issues/335))
 - 파이썬 부재 안내 훅 초안(`drafts/hooks/python-check.sh`, 배포되지 않음)을 둘 고침. `winget`이 없는 Windows PC에서는 `winget` 명령 대신 python.org 설치 프로그램 내려받기 안내를 하고, 세션 시작 안내에 설치를 권한 뒤 사용자의 답을 받을 때까지 도구 호출을 하지 말라는 문장을 더함(2026-12-20 Windows Sandbox 확인에서 나온 두 항목, [Issue #339](https://github.com/yanos0218/AI/issues/339))
 - `tests/test-skill.sh`·`tests/test-agent.sh`의 기본 시험 모델을 `claude-sonnet-5`에서 `claude-sonnet-5-6`으로, `docs/models.md`의 장시간 무인 실행 모델을 Fable 5.1에서 5.2로 고침([Issue #358](https://github.com/yanos0218/AI/issues/358))
 - 기본 모델을 Sonnet 5.5에서 Sonnet 5.6으로 올림(`base/settings.example.json`의 `model`, 전체 ID 고정). `modelSettings`의 5.5 항목은 구버전 보호로 유지하고 별칭 환경변수는 고정하지 않음. `docs/models.md`에 판단 모델(Opus)을 올리는 때와 CLI 버전별 올리는 법, `/model`이 기본값을 저장한다는 정정을 추가함. 2.1.353 대화형에서 `/model opus`가 별칭 환경변수 없이는 Opus 5.5로 동작하는 것을 확인함(상속된 `ANTHROPIC_DEFAULT_OPUS_MODEL`이 있으면 거절됨)([Issue #357](https://github.com/yanos0218/AI/issues/357))

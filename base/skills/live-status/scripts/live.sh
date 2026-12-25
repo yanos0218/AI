@@ -5,6 +5,8 @@
 #   status  떠 있는지 알린다
 #   url     주소를 알리고 클립보드에 복사한다(VS Code 통합 브라우저에 붙여넣기용)
 #   open    기본 브라우저로 연다
+# 화면 요청이 LIVE_IDLE_MIN분(기본 10, 0이면 끔) 동안 없으면 서버가 스스로 꺼진다.
+# 화면 없는 환경(SSH 접속, DISPLAY 없는 Linux)에서는 켜지 않는다. 포트를 연결해 보려면 LIVE_FORCE=1.
 # 서버는 127.0.0.1에만 묶인다. 기본 포트 8766, LIVE_PORT로 바꾼다. 기록 폴더는 ${CLAUDE_CONFIG_DIR:-~/.claude}/live-status.
 set -u
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,13 +19,23 @@ PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}
 [[ -n "${PY}" ]] || { echo "python3 또는 python이 필요합니다."; exit 1; }
 serving() { curl -s -o /dev/null -m 2 "${URL}"; }
 running() { [[ -f "${PIDFILE}" ]] && kill -0 "$(cat "${PIDFILE}")" 2>/dev/null; }
+# 브라우저를 띄울 수 없는 환경. WSL은 Windows 브라우저로 열 수 있어 제외한다
+headless() {
+  [[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]] && return 0
+  [[ "$(uname -s)" == Linux && -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}${WSL_DISTRO_NAME:-}" ]]
+}
 
 case "${1:-}" in
   start)
     if running && serving; then echo "이미 켜져 있습니다: ${URL}"; exit 0; fi
     if serving; then echo "포트 ${PORT}을 다른 프로그램이 쓰고 있습니다. LIVE_PORT로 다른 번호를 지정하세요."; exit 1; fi
+    if [[ "${LIVE_FORCE:-0}" != 1 ]] && headless; then
+      echo "화면이 없는 환경(SSH 접속 등)이라 켜지 않습니다. 터미널에서 claude agents, /usage를 쓰세요."
+      echo "포트를 연결해 볼 수 있으면 LIVE_FORCE=1 bash live.sh start"
+      exit 1
+    fi
     mkdir -p "${DIR}"
-    nohup "${PY}" "${here}/live.py" >"${DIR}/server.log" 2>&1 &
+    LIVE_PIDFILE="${PIDFILE}" nohup "${PY}" "${here}/live.py" >"${DIR}/server.log" 2>&1 &
     echo "$!" > "${PIDFILE}"
     for _ in 1 2 3 4 5 6 7 8 9 10; do serving && break; sleep 0.5; done
     if serving; then echo "켜짐: ${URL}"; else echo "서버가 뜨지 않았습니다. 로그: ${DIR}/server.log"; exit 1; fi

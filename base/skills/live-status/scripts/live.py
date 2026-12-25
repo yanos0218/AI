@@ -14,7 +14,8 @@ agent-<ID>.meta.json(종류·작업 제목·finished)과 agent-<ID>.jsonl(첫 �
 
 - 환경변수: LIVE_PORT(기본 8766), LIVE_POLL_SEC(기본 2), CLAUDE_BIN(claude 실행 파일 경로),
   LIVE_CLAUDE_DIR(설정 폴더, 시험용), LIVE_SHOW_TITLES(0이면 서브에이전트 작업 제목을 숨김),
-  LIVE_SHOW_USAGE(0이면 토큰 요약과 /usage/를 끔, 사용량 화면에는 요청 내용 일부가 들어 있음).
+  LIVE_SHOW_USAGE(0이면 토큰 요약과 /usage/를 끔, 사용량 화면에는 요청 내용 일부가 들어 있음),
+  LIVE_IDLE_MIN(화면 요청이 이 분 동안 없으면 스스로 끔, 기본 10, 0이면 끄지 않음), LIVE_PIDFILE(자동 종료 때 지울 파일).
 """
 import calendar
 import glob
@@ -449,6 +450,38 @@ def poll_loop(stop):
         stop.wait(POLL_SEC)
 
 
+def idle_limit():
+    """자동 종료 기준(초). 잘못 적은 값은 기본 10분."""
+    try:
+        return max(0.0, float(os.environ.get('LIVE_IDLE_MIN') or 10)) * 60
+    except ValueError:
+        return 600.0
+
+
+def idle_loop(server, stop, limit):
+    """요청이 limit초 동안 없으면 서버를 끈다. 지난 시간을 한 번에 tick까지만 더해, 절전에서 깨어난 직후
+    화면이 신호를 보내기 전에 꺼지지 않게 한다(Windows의 monotonic은 절전 시간도 센다)."""
+    tick = min(5.0, limit / 4)
+    idle, prev = 0.0, time.monotonic()
+    while not stop.wait(tick):
+        now = time.monotonic()
+        if server.seen:
+            server.seen, idle = False, 0.0
+        else:
+            idle += min(now - prev, tick)
+        prev = now
+        if idle >= limit:
+            pidfile = os.environ.get('LIVE_PIDFILE')
+            if pidfile:
+                try:
+                    os.remove(pidfile)
+                except OSError:
+                    pass
+            print('화면 요청이 없어 자동으로 끔', flush=True)
+            server.shutdown()
+            return
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = 'live-status'
 
@@ -478,7 +511,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403, 'forbidden', 'text/plain; charset=utf-8')
             return
         path = self.path.split('?', 1)[0]
-        if path in ('/', '/live.html'):
+        # 화면이 주기적으로 보내는 것만 센다. '/'는 live.sh의 확인 요청도 쓰므로 세지 않는다
+        if path in ('/api/state', '/api/ping') or path.startswith('/usage/'):
+            self.server.seen = True
+        if path == '/api/ping':
+            self._send(204, '', 'text/plain; charset=utf-8')
+        elif path in ('/', '/live.html'):
             with open(os.path.join(HERE, 'live.html'), 'rb') as f:
                 self._send(200, f.read(), 'text/html; charset=utf-8')
         elif path == '/api/state':
@@ -509,7 +547,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, data, 'application/javascript; charset=utf-8', csp=csp)
             return
         nav = ('<div style="background:#1d2430;color:#fff;padding:6px 16px;font:14px system-ui,sans-serif">'
-               '<a href="/" style="color:#9cc2ff">← 실시간 현황</a> · 이 화면에는 요청 내용 일부가 들어 있습니다</div>').encode('utf-8')
+               '<a href="/" style="color:#9cc2ff">← 실시간 현황</a> · 이 화면에는 요청 내용 일부가 들어 있습니다</div>'
+               '<script>setInterval(function(){fetch("/api/ping",{cache:"no-store"}).catch(function(){})},60000)</script>').encode('utf-8')
         data = data.replace(b'<body>', b'<body>' + nav, 1)
         self._send(200, data, 'text/html; charset=utf-8', csp=csp)
 
@@ -520,6 +559,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class LocalServer(ThreadingHTTPServer):
+    seen = False
+
     def server_bind(self):
         # 표준 HTTPServer는 바인드 때 getfqdn(역방향 DNS 조회)을 불러, DNS가 없는 환경(CI의 macOS 러너 등)에서 서버가 뜨기 전에 오래 멈춘다.
         # 이 서버는 127.0.0.1 전용이라 이름을 조회할 필요가 없다.
@@ -536,6 +577,9 @@ def main():
     server = make_server(PORT)
     stop = threading.Event()
     threading.Thread(target=poll_loop, args=(stop,), daemon=True).start()
+    limit = idle_limit()
+    if limit:
+        threading.Thread(target=idle_loop, args=(server, stop, limit), daemon=True).start()
     print('실시간 세션 현황: http://127.0.0.1:%d/ (끄려면 live.sh stop)' % PORT, flush=True)
     try:
         server.serve_forever()

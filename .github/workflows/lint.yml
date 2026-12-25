@@ -149,11 +149,9 @@ jobs:
         if: matrix.group != 'hooks'
         run: bash tests/test-live-status.sh
 
-      - name: 실시간 현황 자동 종료 초안 시험
+      - name: 실시간 현황 자동 종료 시험
         if: matrix.group != 'hooks'
-        run: |
-          LIVE_SKILL_DIR=drafts/skills/live-status bash tests/test-live-status.sh
-          bash tests/test-live-idle.sh
+        run: bash tests/test-live-idle.sh
 
       - name: 상태줄 한도 표시 초안 시험
         if: matrix.group != 'install'
