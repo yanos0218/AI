@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# parent-hint 훅 초안 시험(Issue #355). 사용법: bash tests/test-parent-hint.sh
+set -u
+here="$(cd "$(dirname "${0}")/.." && pwd)"
+hook="${here}/drafts/hooks/parent-hint.sh"
+if hash python 2>/dev/null; then PY=python; else PY=python3; fi
+T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT
+export CLAUDE_CONFIG_DIR="${T}/cfg"; mkdir -p "${CLAUDE_CONFIG_DIR}" # 깨진 JSON 사례가 실제 hook-errors.log를 오염시키지 않게 격리(Issue #225)
+printf '## 배경\n\n- #12 조사에서 나온 작업\n' > "${T}/with-ref.md"
+printf '## 배경\n\n- 참조 없는 본문\n' > "${T}/no-ref.md"
+printf '## 배경\n\n- 자기 번호 #361 만 적음\n' > "${T}/self-ref.md"
+pass=0; fail=0
+mk() { # 명령 출력 -> PostToolUse 입력 JSON(tool_response는 stdout 딕셔너리)
+  "${PY}" -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"tool_response":{"stdout":sys.argv[2]}}))' "${1}" "${2}"
+}
+check() { # 이름 입력JSON 기대(hit|none)
+  local out; out="$(printf '%s' "${2}" | bash "${hook}")"
+  local got=none; case "${out}" in *additionalContext*) got=hit;; esac
+  if [ "${got}" = "${3}" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "실패: ${1} (기대 ${3}, 결과 ${got})"; fi
+}
+URL='https://github.com/o/r/issues/361'
+check 부모없음_본문파일참조   "$(mk "gh issue create --title t --label task --body-file ${T}/with-ref.md" "${URL}")" hit
+check 부모있음               "$(mk "gh issue create --parent 12 --title t --body-file ${T}/with-ref.md" "${URL}")" none
+check 부모등호               "$(mk "gh issue create --parent=12 --title t --body-file ${T}/with-ref.md" "${URL}")" none
+check 부모없음_참조없음       "$(mk "gh issue create --title t --body-file ${T}/no-ref.md" "${URL}")" none
+check 자기번호만             "$(mk "gh issue create --title t --body-file ${T}/self-ref.md" "${URL}")" none
+check 인라인본문참조          "$(mk 'gh issue create --title t --body "원본 #12 에서 파생"' "${URL}")" hit
+check heredoc본문참조        "$(mk "gh issue create --title t --body \"\$(cat <<'EOF'
+- #12 에서 나온 작업
+EOF
+)\"" "${URL}")" hit
+check 제목에_parent_글        "$(mk "gh issue create --title '--parent 누락' --body-file ${T}/with-ref.md" "${URL}")" hit
+check 본문안_parent_글        "$(mk "gh issue create --title t --body '--parent 를 빼먹음 #12'" "${URL}")" hit
+check 댓글명령               "$(mk "gh issue comment 12 --body-file ${T}/with-ref.md" '')" none
+check 이슈조회               "$(mk "gh issue view 12" '')" none
+check echo안의_create        "$(mk "echo gh issue create --body-file ${T}/with-ref.md" '')" none
+check 파일없음_참조없음       "$(mk "gh issue create --title t --body-file ${T}/없음.md" "${URL}")" none
+check 응답이_문자열          "$(printf '{"tool_input":{"command":"gh issue create --title t --body-file %s"},"tool_response":"%s"}' "${T}/with-ref.md" "${URL}")" hit
+check 응답없음               "$(printf '{"tool_input":{"command":"gh issue create --title t --body-file %s"}}' "${T}/with-ref.md")" hit
+check 깨진JSON              '{"tool_input":{"command":"gh issue create' none
+check 빈입력                 '' none
+# 안내문에 이슈 번호와 연결 명령이 들어가는지
+out="$(mk "gh issue create --title t --body-file ${T}/with-ref.md" "${URL}" | bash "${hook}")"
+case "${out}" in
+  *"#361"*"#12"*"--add-sub-issue 361"*) pass=$((pass+1));;
+  *) fail=$((fail+1)); echo "실패: 안내문에 번호·연결 명령이 없음 (${out})";;
+esac
+echo "통과 ${pass}건, 실패 ${fail}건"
+[ "${fail}" -eq 0 ]

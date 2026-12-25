@@ -1,0 +1,67 @@
+"""parent-hint.sh 본체(Issue #355). 3.6 호환, 표준 라이브러리만 쓴다."""
+import json
+import os
+import re
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'base', 'hooks'))
+import hooklib  # noqa: E402
+
+CREATE = r'\bgh\s+issue\s+create\b'
+# 명령 밖에 나온 --parent 플래그(따옴표·heredoc 안의 글은 가려진 뒤에 본다)
+PARENT = re.compile(r'(?:^|\s)--parent(?:\s|=)')
+BODY_FILE = re.compile(r'''(?:--body-file|-F)[\s=]+("[^"]+"|'[^']+'|\S+)''')
+REF = re.compile(r'(?<![\w/])#(\d+)')
+CREATED = re.compile(r'/issues/(\d+)')
+
+
+def response_text(inp):
+    resp = inp.get('tool_response')
+    if isinstance(resp, dict):
+        return ' '.join(str(resp.get(k) or '') for k in ('stdout', 'output', 'content'))
+    return str(resp or '')
+
+
+def body_text(cmd):
+    """명령 글(인라인 본문 포함)에 --body-file이 가리키는 파일 내용을 더한다. 못 읽으면 명령 글만."""
+    text = cmd
+    m = BODY_FILE.search(cmd)
+    if m:
+        path = os.path.expanduser(m.group(1).strip('"\''))
+        if path != '-' and os.path.isfile(path):
+            try:
+                with open(path, encoding='utf-8', errors='replace') as f:
+                    text += '\n' + f.read()
+            except OSError:
+                pass
+    return text
+
+
+def main():
+    try:
+        inp = hooklib.read_input()
+        cmd = hooklib.command_of(inp)
+        if not hooklib.command_words(cmd, CREATE):
+            return
+        if PARENT.search(hooklib.mask_command(cmd)):
+            return
+        made = CREATED.findall(response_text(inp))
+        number = made[-1] if made else None
+        refs = []
+        for r in REF.findall(body_text(cmd)):
+            if r != number and r not in refs:
+                refs.append(r)
+        if not refs:
+            return
+        target = '#' + number if number else '방금 만든 이슈'
+        cand = ', '.join('#' + r for r in refs[:5])
+        hint = ('[parent-hint] %s을(를) --parent 없이 만들었고 본문에 %s 참조가 있음. 원본 이슈에서 파생된 작업이면 평행한 새 이슈로 두지 말고 '
+                'sub-issue로 연결할 것: gh issue edit <원본번호> --add-sub-issue %s. 단순 참조이면 그대로 둠.'
+                % (target, cand, number or '<새 이슈 번호>'))
+        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse',
+                                                 'additionalContext': hint}}, ensure_ascii=False))
+    except Exception as e:  # 훅 오류로 도구 흐름을 막지 않는다
+        hooklib.log_error('parent-hint', e)
+
+
+main()

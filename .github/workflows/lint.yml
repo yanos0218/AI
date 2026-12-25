@@ -171,6 +171,10 @@ jobs:
         if: matrix.group != 'install'
         run: bash tests/test-reco-hint.sh
 
+      - name: 이슈 부모 연결 안내 훅 초안 시험
+        if: matrix.group != 'install'
+        run: bash tests/test-parent-hint.sh
+
       - name: CI 결과 확인 스크립트 시험
         if: matrix.group != 'install'
         run: bash tests/test-ci-wait.sh
