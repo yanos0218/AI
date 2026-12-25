@@ -12,7 +12,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 - 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·Linux·WSL [#292](https://github.com/yanos0218/AI/issues/292)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표.
 - 기본 모델 Sonnet 5.6 반영·push 끝, [#357](https://github.com/yanos0218/AI/issues/357)은 다른 기기 확인 때문에 Backlog. VS Code 설정이 별칭 변수를 5.6으로 고정하므로 별칭 시험은 `env -u`로 뺌.
 - **auto 모드는 `.env`가 읽히고 훅 없이는 `git commit`·삭제도 안 막힘**. 대책 초안 [#347](https://github.com/yanos0218/AI/issues/347)은 확인 창 미검증이라 보류.
-- 대기: [#354](https://github.com/yanos0218/AI/issues/354)는 새 세션 3회째 시험(사용자 작업) 뒤 닫음. 훅 초안 [#355](https://github.com/yanos0218/AI/issues/355)(정밀도 39%, CI 통과, 승격은 요청 때)·[#356](https://github.com/yanos0218/AI/issues/356)은 `.claude/settings.local.json`에 임시 등록 중(#355 `parent-hint`, 시험 뒤 지움, 이 PC엔 파일 없음). 그 밖 초안은 PROGRESS §0, [#222](https://github.com/yanos0218/AI/issues/222), 보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
+- 대기: [#354](https://github.com/yanos0218/AI/issues/354)는 새 세션 3회째 시험(사용자 작업) 뒤 닫음. 훅 초안 [#355](https://github.com/yanos0218/AI/issues/355)(정밀도 39%, CI 통과, 승격은 요청 때)·[#356](https://github.com/yanos0218/AI/issues/356)은 `.claude/settings.local.json`에 임시 등록 중(#355 `parent-hint`, 시험 뒤 지움, 이 PC도 12-25 #355 등록). 그 밖 초안은 PROGRESS §0, [#222](https://github.com/yanos0218/AI/issues/222), 보류 [#216](https://github.com/yanos0218/AI/issues/216)·[#5](https://github.com/yanos0218/AI/issues/5)·#7·#8.
 - 다음 세션 첫 행동은 `gh issue list --state open`으로 최신 상태 확인(이 요약보다 이슈 최신 댓글이 정확), 새 달 첫 세션이면 월 점검 제안([monthly-check.md](monthly-check.md)).
 
 ## 문서 지도 (작업 종류 → 읽을 문서)
