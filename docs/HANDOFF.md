@@ -9,9 +9,9 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 ## 지금 (2026-12-26) · 마지막 월 점검 2026-11-28([#281](https://github.com/yanos0218/AI/issues/281)), 12-28 이후 이어서 [#363](https://github.com/yanos0218/AI/issues/363)
 
 - 최신 릴리즈는 v0.18.8(2026-12-22), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본.
-- 남은 미검증은 Windows [#290](https://github.com/yanos0218/AI/issues/290)·사용자 화면 [#293](https://github.com/yanos0218/AI/issues/293)의 본문 표. 이 PC의 WSL2 `claudetest`(2.1.332 고정)로 대화형 시험 가능([#361](https://github.com/yanos0218/AI/issues/361)), 다른 기기 항목은 대표 환경 확인으로 끝냄([issue-format.md](issue-format.md) 닫기).
+- 화면·기기 미검증 모음 이슈는 2026-12-26에 모두 닫음(닫힌 [#290](https://github.com/yanos0218/AI/issues/290)·[#293](https://github.com/yanos0218/AI/issues/293), 한계는 각 마지막 댓글). 이 PC의 WSL2 `claudetest`(2.1.332 고정)로 대화형 시험 가능(닫힌 [#361](https://github.com/yanos0218/AI/issues/361)).
 - **auto 모드는 `.env`가 읽히고 훅 없이는 `git commit`·삭제도 안 막힘**. [#347](https://github.com/yanos0218/AI/issues/347) 훅 초안은 `cat .en*`·`grep -r` 우회까지 보강, 승격은 사용자 요청 때.
-- 훅 초안 [#355](https://github.com/yanos0218/AI/issues/355)·[#356](https://github.com/yanos0218/AI/issues/356)·[#347](https://github.com/yanos0218/AI/issues/347)은 `.claude/settings.local.json`에 임시 등록 중(승격 전 지움), [#354](https://github.com/yanos0218/AI/issues/354)는 월 점검 뒤 정리. 그 밖 초안은 PROGRESS §0.
+- 훅 초안 [#355](https://github.com/yanos0218/AI/issues/355)·[#347](https://github.com/yanos0218/AI/issues/347)은 `.claude/settings.local.json`에 임시 등록 중(승격 전 지움), [#356](https://github.com/yanos0218/AI/issues/356)은 기본 영역 승격함(2026-12-26). [#354](https://github.com/yanos0218/AI/issues/354)는 월 점검 뒤 정리.
 - 다음 세션 첫 행동은 `gh issue list --state open`으로 확인, 새 달 첫 세션이면 월 점검 제안([monthly-check.md](monthly-check.md)).
 
 ## 문서 지도 (작업 종류 → 읽을 문서)
