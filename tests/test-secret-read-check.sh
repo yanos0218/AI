@@ -84,5 +84,50 @@ check_in '재귀 파일만 지정' pass "${tmp}/with-env" 'grep -r TOKEN ../clea
 check_in '재귀 rg 기본은 숨김 제외' pass "${tmp}/with-env" 'rg TOKEN'
 check_in '재귀 깨끗한 폴더만 지정' pass "${tmp}" 'grep -r TOKEN clean'
 
+# PowerShell 도구(2026-12-26, Issue #347)
+check_ps() { # $1: 이름, $2: 기대, $3: cwd, $4: 명령
+  local out got=pass
+  out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}, separators=(",",":")))' "$4" "$3" |
+    bash drafts/hooks/secret-read-check.sh)"
+  case "${out}" in *'"ask"'*) got=ask ;; esac
+  if [[ "${got}" == "$2" ]]; then echo "  ok    $1"; pass=$((pass + 1))
+  else echo "  FAIL  $1 (기대 $2, 실제 ${got}) ${out}"; fail=$((fail + 1)); fi
+}
+e="${tmp}/with-env/sub"; c="${tmp}/clean"
+check_ps 'PS Get-Content .env' ask "$c" 'Get-Content .env'
+check_ps 'PS 소문자·대문자 이름' ask "$c" 'get-content .ENV'
+check_ps 'PS 별칭 gc 와 백슬래시 경로' ask "$c" 'gc ..\app\.env.local'
+check_ps 'PS 변수에 담기' ask "$c" '$x = Get-Content -Raw -Path ".env"'
+check_ps 'PS 블록 안' ask "$c" 'if ($true) { cat .env }'
+check_ps 'PS Select-String 대상' ask "$c" 'Select-String TOKEN .env'
+check_ps 'PS 파이프로 이름 넘김' ask "$c" 'Get-ChildItem .env | Get-Content'
+check_ps 'PS 복사 원본' ask "$c" 'Copy-Item .env backup.txt'
+check_ps 'PS .NET 읽기' ask "$c" '[IO.File]::ReadAllText(".env")'
+check_ps 'PS secrets 폴더' ask "$c" 'Get-Content secrets\a.txt'
+check_ps 'PS SSH 개인키' ask "$c" 'Get-Content ~\.ssh\id_ed25519'
+check_ps 'PS 와일드카드 .en*' ask "$c" 'Get-Content .en*'
+check_ps 'PS * 가 점 파일에 맞음' ask "$e" 'Select-String TOKEN *'
+check_ps 'PS *.env' ask "$e" 'Get-Content *.env'
+check_ps 'PS 재귀 파이프' ask "${tmp}/with-env" 'Get-ChildItem -Recurse -File | Select-String TOKEN'
+check_ps 'PS 재귀 줄임말' ask "${tmp}" 'gci with-env -r | sls TOKEN'
+check_ps 'PS 안의 python -c' ask "$c" 'python -c "open(\".env\")"'
+check_ps 'PS here-string python' ask "$c" $'@\'\nprint(open(".env").read())\n\'@ | python -'
+check_ps 'PS grep -r' ask "${tmp}/with-env" 'grep -r TOKEN .'
+check_ps 'PS 예시 파일' pass "$c" 'Get-Content .env.example'
+check_ps 'PS 찾는 말이 .env' pass "$c" 'Select-String -Pattern ".env" README.md'
+check_ps 'PS 첫 자리 찾는 말' pass "$c" 'Select-String "\.env" README.md'
+check_ps 'PS 복사 목적지' pass "$c" 'Copy-Item .env.example .env'
+check_ps 'PS 환경 변수' pass "$c" 'Get-Content "$env:USERPROFILE\a.txt"'
+check_ps 'PS 존재 확인은 읽기 아님' pass "$c" 'Test-Path .env'
+check_ps 'PS 쓰기는 읽기 아님' pass "$c" 'Set-Content .env A=1'
+check_ps 'PS 문구만' pass "$c" 'Write-Output "Get-Content .env"'
+check_ps 'PS here-string 문서' pass "$c" $'@\'\nGet-Content .env\n\'@ | Set-Content a.md'
+check_ps 'PS * 인데 비밀 파일 없음' pass "$c" 'Select-String TOKEN *'
+check_ps 'PS *.md' pass "$e" 'Get-Content *.md'
+check_ps 'PS 재귀 깨끗한 폴더' pass "$c" 'Get-ChildItem -Recurse | Select-String TOKEN'
+check_ps 'PS 재귀 목록만' pass "${tmp}/with-env" 'Get-ChildItem -Recurse'
+check_ps 'PS 재귀 -Filter' pass "${tmp}/with-env" 'Get-ChildItem -Recurse -Filter *.py | Select-String TOKEN'
+check_ps 'PS 재귀 -Exclude' pass "${tmp}/with-env" 'Get-ChildItem -Recurse -Exclude .env | Select-String TOKEN'
+
 echo "결과: pass=${pass} fail=${fail}"
 [[ "${fail}" -eq 0 ]]

@@ -4,7 +4,13 @@
 set -u
 IFS= read -r -d '' input || true
 case "${input}" in
-  *.env*|*secrets/*|*.ssh/*|*.aws/*|*.e*|*.\**|*.\?*|*.\[*|*grep*|*rg\ *) ;;
+  *.[Ee][Nn][Vv]*|*secrets/*|*.ssh/*|*.aws/*|*.e*|*.\**|*.\?*|*.\[*|*grep*|*rg\ *) ;;
+  # PowerShell은 백슬래시 경로, 와일드카드 *(점 파일에도 맞음), -Recurse도 본체가 본다.
+  *'"PowerShell"'*)
+    case "${input}" in
+      *secrets*|*.ssh*|*.aws*|*\**|*\?*|*-[Rr]*) ;;
+      *) exit 0 ;;
+    esac ;;
   *) exit 0 ;;
 esac
 ask() {

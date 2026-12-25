@@ -3,7 +3,8 @@ python3 -c, node -e, heredoc을 넘긴 python 처럼 코드를 직접 넘기는 
 경로가 있으면 ask. 이름을 그대로 적은 cat 같은 읽기는 permissions.deny가 맡지만, 이름을 글롭으로 흐려 적은 것(cat .en*)은
 deny가 못 보므로 이 훅이 따로 ask한다(2026-12-25, Issue #347 시험에서 통과 확인).
 재귀 읽기(grep -r, rg --hidden)는 이름이 없어 폴더를 실제로 걸어 비밀 파일이 있을 때만 ask한다(Issue #347).
-훅이 못 보는 것: 스크립트 파일 안에서 읽는 것, 파일 이름을 조립하는 것.
+PowerShell 도구는 거부 규칙이 적용되는지 문서에 없어, 이름을 그대로 적은 읽기(Get-Content .env)도 ask한다(Issue #347).
+훅이 못 보는 것: 스크립트 파일 안에서 읽는 것, 파일 이름을 조립하는 것(PowerShell 변수·Join-Path 포함).
 .claude/ 나 base/로 옮길 때 아래 경로 줄을 고친다."""
 import fnmatch
 import os
@@ -128,9 +129,144 @@ def recursive_secret(cmd, cwd):
                 yield m.group(0), found
 
 
+# ---------- PowerShell ----------
+# 명령 자리: 줄 시작, ; | ( { & 뒤, 변수 대입(=) 뒤.
+PS_HEAD = r'(?:^|[\n;|({&=])\s*'
+PS_READER = re.compile(PS_HEAD + r'(get-content|gc|cat|type|select-string|sls|import-csv|copy-item|copy|cp|cpi)(?=\s|$)', re.I)
+PS_LISTER = re.compile(PS_HEAD + r'(get-childitem|gci|ls|dir)(?=\s|$|[|)])', re.I)
+PS_RECURSE = re.compile(r'-r(?:e(?:c(?:u(?:r(?:s(?:e)?)?)?)?)?)?$', re.I)
+PS_HERE = re.compile(r"@(['\"])[ \t]*\r?\n(.*?)\r?\n\1@", re.S)
+PS_DOTNET = re.compile(r'\[(?:system\.)?io\.file\]::(?:read|open)\w*', re.I)
+PS_SELECT = ('select-string', 'sls')
+PS_COPY = ('copy-item', 'copy', 'cp', 'cpi')
+
+
+def ps_statements(text):
+    """따옴표 밖의 ; 와 줄바꿈으로 나눈 문장들."""
+    masked, start = h.quote_mask(text), 0
+    for m in re.finditer(r'[;\n]', masked):
+        yield text[start:m.start()], masked[start:m.start()]
+        start = m.end()
+    yield text[start:], masked[start:]
+
+
+def ps_tokens(segment):
+    try:
+        toks = shlex.split(segment, comments=True)
+    except ValueError:
+        toks = segment.split()
+    return [t.strip('(){},') for tok in toks for t in tok.split(',') if t.strip('(){},')]
+
+
+def ps_paths(name, args):
+    """읽기 명령의 인수 중 읽을 대상이 될 수 있는 것. 찾는 말(-Pattern)과 복사 목적지는 뺀다."""
+    named, positional, flag = [], [], None
+    for a in args:
+        if a.startswith('-'):
+            flag = a.lower()
+            continue
+        if flag in ('-pattern', '-destination', '-filter', '-include', '-exclude', '-encoding'):
+            pass
+        elif flag in ('-path', '-literalpath', '-lp'):
+            named.append(a)
+        else:
+            positional.append(a)
+        flag = None
+    if name in PS_SELECT and not any(a.lower().startswith('-pat') for a in args):
+        positional = positional[1:]
+    if name in PS_COPY:
+        positional = [] if named else positional[:1]
+    return named + positional
+
+
+def wildcard_secret(tok, cwd):
+    """와일드카드 인수가 비밀 파일에 맞으면 그 이름. PowerShell의 * 는 점 파일에도 맞으므로 실제 폴더를 본다."""
+    head, _, name = tok.rpartition('/')
+    if not re.search(r'[*?\[]', name):
+        return None
+    name = name.lower()
+    if name.startswith('.') and any(fnmatch.fnmatchcase(n, name) for n in SECRET_NAMES):
+        return tok
+    folder = os.path.join(cwd, os.path.expanduser(head or ('/' if tok.startswith('/') else '.')))
+    try:
+        files = os.listdir(folder)
+    except OSError:
+        return None
+    for f in files:
+        if is_secret_file(f.lower()) and fnmatch.fnmatchcase(f.lower(), name):
+            return os.path.join(folder, f)
+    return None
+
+
+def ps_recursive(segment, cwd):
+    """Get-ChildItem -Recurse 결과를 읽는 문장이 지나는 폴더의 비밀 파일 경로."""
+    masked = h.quote_mask(segment)
+    for m in PS_LISTER.finditer(masked):
+        args = ps_tokens(segment[m.end():].split('|')[0])
+        if not any(PS_RECURSE.match(a) for a in args):
+            continue
+        values = {'-filter': [], '-include': [], '-exclude': [], '-path': []}
+        flag = None
+        for a in args:
+            if a.startswith('-'):
+                flag = a.lower()
+                if flag not in values and flag != '-literalpath':
+                    flag = None
+                continue
+            values['-path' if flag in (None, '-literalpath') else flag].append(a)
+            flag = None
+        excl = ' '.join(values['-exclude']).lower()
+        includes = values['-filter'] + values['-include']
+        dirs = [os.path.join(cwd, os.path.expanduser(p)) for p in values['-path']]
+        for d in [d for d in dirs if os.path.isdir(d)] or [cwd]:
+            found = find_secret(d, includes, 'env' in excl, 'secrets' in excl)
+            if found:
+                return found
+    return None
+
+
+def powershell(cmd, cwd):
+    """PowerShell 명령에서 확인이 필요한 이유 한 줄. 없으면 None."""
+    text = cmd.replace('\\', '/')
+    for m in PS_HERE.finditer(text):
+        if re.match(r'\s*\|\s*(?:python[\d.]*|node)\b', text[m.end():]) and SECRET.search(m.group(2)):
+            return 'here-string으로 넘기는 코드에 비밀 파일 경로({})가 있음'.format(SECRET.search(m.group(2)).group(0))
+    text = PS_HERE.sub("''", text)
+    for seg, masked in ps_statements(text):
+        dotnet = PS_DOTNET.search(masked)
+        if dotnet and SECRET.search(seg):
+            return '{} 가 비밀 파일({})을 읽음'.format(dotnet.group(0), SECRET.search(seg).group(0))
+        readers = list(PS_READER.finditer(masked))
+        if not readers:
+            continue
+        found = ps_recursive(seg, cwd)
+        if found:
+            return '하위 폴더까지 읽는 명령이 비밀 파일({})이 있는 폴더를 지남. 빼려면 -Exclude .env,secrets 를 붙이세요'.format(found)
+        calls = [(m.group(1).lower(), m.end()) for m in readers]
+        calls += [('get-childitem', m.end()) for m in PS_LISTER.finditer(masked)]
+        for name, end in calls:
+            pipe = masked.find('|', end)
+            args = ps_tokens(seg[end:pipe if pipe >= 0 else len(seg)])
+            if name == 'get-childitem' and any(PS_RECURSE.match(a) for a in args):
+                continue
+            for tok in ps_paths(name, args):
+                hit = SECRET.search(tok.lower())
+                if hit:
+                    return '{} 가 비밀 파일({})을 읽음'.format(name, hit.group(0))
+                if wildcard_secret(tok, cwd):
+                    return '{} 의 인수 {} 가 비밀 파일에 맞음'.format(name, tok)
+    return None
+
+
 def main():
     inp = h.read_input()
     cmd = h.command_of(inp)
+    if inp.get('tool_name') == 'PowerShell':
+        reason = powershell(cmd, inp.get('cwd') or os.getcwd())
+        if reason:
+            h.decision('ask', 'secret-read-check: {}. 내용이 대화에 들어와도 되는지 확인하세요.'.format(reason))
+            return
+        cmd = cmd.replace('\\', '/')  # 아래 grep·rg·python -c 판정은 Bash와 같이 본다
     for runner, found in recursive_secret(cmd, inp.get('cwd') or os.getcwd()):
         h.decision('ask', 'secret-read-check: {} 의 재귀 읽기가 비밀 파일({})이 있는 폴더를 지남. 이름을 적지 않아도 내용이 '
                    '대화에 들어올 수 있으니 확인하세요. 빼려면 --exclude=.env --exclude-dir=secrets 를 붙이세요.'
