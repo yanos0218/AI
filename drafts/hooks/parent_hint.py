@@ -63,19 +63,49 @@ def body_text(cmd):
     return text
 
 
+def segment_end(masked, start):
+    """start에서 시작한 명령이 끝나는 위치. 가려진 글에서 괄호 밖 ; | & 줄바꿈이 처음 나오는 곳.
+    $( … ) 안의 heredoc 본문은 괄호 깊이로 지나가고, 따옴표 안 글은 이미 가려져 있다."""
+    depth = 0
+    for i in range(start, len(masked)):
+        c = masked[i]
+        if c == '(':
+            depth += 1
+        elif c == ')':
+            depth -= 1
+            if depth < 0:
+                return i
+        elif depth == 0 and c in ';|&\n':
+            return i
+    return len(masked)
+
+
+def create_segment(cmd, masked, start):
+    """gh issue create 명령 하나의 원문 글(인자·인라인 본문 포함). 같은 줄의 다른 명령 글은 뺀다."""
+    end = segment_end(masked, start)
+    return cmd[start:end], masked[start:end]
+
+
 def main():
     try:
         inp = hooklib.read_input()
         cmd = hooklib.command_of(inp)
-        if not hooklib.command_words(cmd, CREATE):
+        found = hooklib.command_words(cmd, CREATE)
+        if not found:
             return
-        masked = hooklib.mask_command(cmd)
-        if PARENT.search(masked) or is_research(cmd, masked):
+        full_masked = hooklib.mask_command(cmd)
+        text = None
+        for m in found:  # 첫 create가 --parent나 research면 다음 create를 본다
+            seg, seg_masked = create_segment(cmd, full_masked, m.start())
+            if not (PARENT.search(seg_masked) or is_research(seg, seg_masked)):
+                text = seg
+                break
+        if text is None:
             return
         made = CREATED.findall(response_text(inp))
         number = made[-1] if made else None
         refs = []
-        for r in REF.findall(body_text(cmd)):
+        for r in REF.findall(body_text(text)):
             if r != number and r not in refs:
                 refs.append(r)
         if not refs:

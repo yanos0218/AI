@@ -38,7 +38,13 @@ check 조사라벨_따옴표        "$(mk "gh issue create --title t --label 'bu
 check 다른라벨               "$(mk "gh issue create --title t --label task --label bug --body-file ${T}/with-ref.md" "${URL}")" hit
 check 본문안_조사라벨_글      "$(mk "gh issue create --title t --label task --body '--label research 를 쓰지 않음 #12'" "${URL}")" hit
 check 제목에_조사라벨_글      "$(mk "gh issue create --title 'research -l research' --label task --body-file ${T}/with-ref.md" "${URL}")" hit
-check 댓글명령              "$(mk "gh issue comment 12 --body-file ${T}/with-ref.md" '')" none
+check 같은줄_다른명령_참조    "$(mk "gh issue create --title t --body ok && gh issue comment 5 --body '#12 참고'" "${URL}")" none
+check 같은줄_따옴표_글_참조   "$(mk "gh issue create --title t --body ok; claude -p \"gh issue create --body '#12'\"" "${URL}")" none
+check 같은줄_다른명령_parent  "$(mk "gh issue edit 3 --parent 5; gh issue create --title t --body-file ${T}/with-ref.md" "${URL}")" hit
+check 앞명령_뒤_create_참조    "$(mk "echo ok; gh issue create --title t --body '#12 에서 파생'" "${URL}")" hit
+check 뒤에_리다이렉트_파이프   "$(mk "gh issue create --title t --body-file ${T}/with-ref.md 2>&1 | tail -1" "${URL}")" hit
+check 둘째create만_부모없음    "$(mk "gh issue create --parent 5 --title a --body '#12'; gh issue create --title b --body '#12'" "${URL}")" hit
+check 댓글명령             "$(mk "gh issue comment 12 --body-file ${T}/with-ref.md" '')" none
 check 이슈조회               "$(mk "gh issue view 12" '')" none
 check echo안의_create        "$(mk "echo gh issue create --body-file ${T}/with-ref.md" '')" none
 check 파일없음_참조없음       "$(mk "gh issue create --title t --body-file ${T}/없음.md" "${URL}")" none
