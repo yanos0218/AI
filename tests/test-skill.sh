@@ -4,11 +4,11 @@
 #   bash tests/test-skill.sh <스킬 폴더> <시나리오 저장소> "<사용자 말>" [--model 모델] [--tools "Read,Glob,Bash(gh *)"] [--turns N]
 #   --tools 는 쉼표 구분(권한 규칙에 공백이 들어가므로 공백 구분은 규칙을 깨뜨림 — 2026-09-09 확인).
 #   예) bash tests/test-skill.sh drafts/skills/x "$TMP/fixtures/A" "테스트 어떻게 해?"
-# 기본 모델은 claude-sonnet-5(발동 판단은 Sonnet으로 충분, 비용 절반 이하). 결과 jsonl은 시나리오 저장소 옆 <이름>.jsonl.
+# 기본 모델은 claude-sonnet-5-6(발동 판단은 Sonnet으로 충분, 비용 절반 이하). 결과 jsonl은 시나리오 저장소 옆 <이름>.jsonl.
 set -u
 cd "$(dirname "${0}")/.." || exit 1
 SKILL="${1:?스킬 폴더}"; FIX="${2:?시나리오 저장소}"; PROMPT="${3:?사용자 말}"; shift 3
-MODEL="claude-sonnet-5"; TOOLS="Read,Glob,Grep,Skill,Bash(ls*),Bash(cat*),Bash(git *)"; TURNS=12
+MODEL="claude-sonnet-5-6"; TOOLS="Read,Glob,Grep,Skill,Bash(ls*),Bash(cat*),Bash(git *)"; TURNS=12
 while [[ $# -gt 0 ]]; do case "${1}" in
   --model) MODEL="${2}"; shift 2;; --tools) TOOLS="${2}"; shift 2;; --turns) TURNS="${2}"; shift 2;; *) echo "모르는 옵션 ${1}"; exit 2;; esac; done
 CLAUDE_BIN="${CLAUDE_BIN:-$(command -v claude || echo "${HOME}/.local/bin/claude.exe")}"

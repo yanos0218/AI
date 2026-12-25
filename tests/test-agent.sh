@@ -10,7 +10,7 @@
 set -u
 cd "$(dirname "${0}")/.." || exit 1
 AGENT="${1:?에이전트 파일}"; FIX="${2:?시나리오 저장소}"; PROMPT="${3:?사용자 말}"; shift 3
-INSTALLED=0; MODEL="claude-sonnet-5"; TOOLS="Read,Glob,Grep,Agent,Bash(ls*),Bash(cat*),Bash(git status*)"; TURNS=12
+INSTALLED=0; MODEL="claude-sonnet-5-6"; TOOLS="Read,Glob,Grep,Agent,Bash(ls*),Bash(cat*),Bash(git status*)"; TURNS=12
 while [[ $# -gt 0 ]]; do case "${1}" in
   --model) MODEL="${2}"; shift 2;; --tools) TOOLS="${2}"; shift 2;; --turns) TURNS="${2}"; shift 2;; --installed) INSTALLED=1; shift;; *) echo "모르는 옵션 ${1}"; exit 2;; esac; done
 CLAUDE_BIN="${CLAUDE_BIN:-$(command -v claude || echo "${HOME}/.local/bin/claude.exe")}"
