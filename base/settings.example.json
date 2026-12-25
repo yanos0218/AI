@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "//": "~/.claude/settings.json 예시 — CLI·VS Code 확장·Mac·Linux·Windows 공통. 아래 키를 설치 때마다 이 값으로 맞춘다(기본 모델·effort 포함, docs/models.md). 그 밖의 기기별 키는 유지한다.",
-  "model": "claude-sonnet-5-5",
+  "model": "claude-sonnet-5-6",
   "effortLevel": "medium",
   "language": "korean",
   "modelSettings": {

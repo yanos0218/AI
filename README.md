@@ -54,7 +54,7 @@
 | [docs/issue-format.md](docs/issue-format.md) | 이슈 라벨별 작성 형식(개발/버그·에러/조사/제안) |
 | [docs/skill-development.md](docs/skill-development.md) | 새 스킬 만드는 절차와 시험 방법 |
 | [docs/os-differences.md](docs/os-differences.md) | 운영체제별 차이 구분표<br>공통·운영체제별(코드·설치)·기기별로 나눈 항목과 새 차이가 생겼을 때 처리 순서 |
-| [docs/models.md](docs/models.md) | 개발 작업의 기본 모델·effort 기준(Sonnet 5.5 medium), 올리는 법, 기기 간 어긋남 확인 |
+| [docs/models.md](docs/models.md) | 개발 작업의 기본 모델·effort 기준(Sonnet 5.6 medium), 판단 모델(Opus)을 올리는 때·법, 기기 간 어긋남 확인 |
 | [docs/testing.md](docs/testing.md) | 바꾼 것별 검사 명령·시험 도구, 세 OS(Mac bash 3.2) 호환 규칙, 설치는 커밋 뒤 |
 | [docs/research/](docs/research/README.md) | 2026-09-13 이전 조사 기록(archive)<br>새 조사는 Issues `research` 라벨 |
 | [docs/tool-catalog.md](docs/tool-catalog.md) | 조사한 외부 도구·내장 기능 목록<br>상황별 판정(도입·조건부·쓰지 말 것)과 확인일, 근거 이슈 |
@@ -84,7 +84,7 @@
 | [tools/eng-scan.py](tools/eng-scan.py) | 대화 기록에서 영어로 쓴 설명 비율 측정([docs/models.md](docs/models.md)) |
 | [tools/measure-model.py](tools/measure-model.py) | `measure-model.sh`가 부르는 측정 결과 집계 |
 | [tests/test-repo-hooks.sh](tests/test-repo-hooks.sh) | 저장소 훅 `pre-commit-check`·`session-end-check`와 `gh-throttle` 시험 |
-| [tools/fingerprint.sh](tools/fingerprint.sh) | 기기 지문<br>반응에 영향을 주는 값(설치 버전·설치본 최신 여부·모델·effort·CLI·확장·memory 수 등)을 줄마다 [공통](같아야 함)·[기기별](달라도 정상)로 표시해 출력<br>`--common`으로 [공통] 줄만 뽑아 기기끼리 `diff` |
+| [tools/fingerprint.sh](tools/fingerprint.sh) | 기기 지문<br>반응에 영향을 주는 값(설치 버전·설치본 최신 여부·모델·effort·CLI·확장·5.6 별칭 요구 버전 충족 여부·memory 수 등)을 줄마다 [공통](같아야 함)·[기기별](달라도 정상)로 표시해 출력<br>`--common`으로 [공통] 줄만 뽑아 기기끼리 `diff` |
 | [tests/test-hooks-py.sh](tests/test-hooks-py.sh)<br>[tests/test-python-pick.sh](tests/test-python-pick.sh)<br>[tests/test-pdf2md.sh](tests/test-pdf2md.sh) | 파이썬 본체 훅 시험<br>판정 사례, 파이썬 없음·깨진 입력 때 막는 훅은 막고 기록 훅은 통과하는지, 한글 기록<br>도구·스킬 스크립트의 파이썬 선택 시험, 이름만 보고 `python3`를 고르는 줄이 없는지와 가짜 스토어 별칭이 앞서도 도구가 도는지(Issue #255)<br>`pdf-extract`의 2단 판정과 깨진 쪽 선별 시험, 가짜 입력(Issue #297, Issue #298) |
 | [tests/test-session-start-check.sh](tests/test-session-start-check.sh) | 세션 시작 훅의 설정 낡음 판정 시험<br>원격 앞섬·문서만 바뀐 커밋·옛 버전 파일 형식·fetch 주기·패키지 설치의 최신 릴리즈 태그 비교 |
 | [tests/test-format-guard.sh](tests/test-format-guard.sh) | 형식 검사 훅 시험<br>명령 형태별(커밋·이슈·PowerShell·heredoc) 게시 전 판정과 `.md` 저장 후 판정 |

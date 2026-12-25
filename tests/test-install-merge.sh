@@ -48,6 +48,10 @@ chk "사용자 훅(새 이벤트) 유지"    'q "\"Stop\" in d[\"hooks\"]"'
 chk "base 훅 설치됨"               'q "any(\"git-guardrails\" in h[\"command\"] for g in d[\"hooks\"][\"PreToolUse\"] for h in g[\"hooks\"])"'
 chk "사용자 env 키 유지"           'q "d[\"env\"].get(\"MY_VAR\")==\"1\""'
 chk "기기별 키 유지"               'q "d.get(\"myDeviceKey\") is True"'
+chk "기본 모델이 5.6 전체 ID로 설치됨(Issue #357)" 'q "d[\"model\"] == \"claude-sonnet-5-6\""'
+chk "5.5 modelSettings 항목 유지(구버전 보호)"     'q "\"claude-sonnet-5-5\" in d[\"modelSettings\"] and \"claude-opus-5-5\" in d[\"modelSettings\"]"'
+chk "5.6 modelSettings 항목은 추가하지 않음"       'q "\"claude-sonnet-5-6\" not in d[\"modelSettings\"] and \"claude-opus-5-6\" not in d[\"modelSettings\"]"'
+chk "별칭 환경변수는 설치하지 않음"                'q "\"ANTHROPIC_DEFAULT_OPUS_MODEL\" not in d[\"env\"] and \"ANTHROPIC_DEFAULT_SONNET_MODEL\" not in d[\"env\"]"'
 chk "settings.json 백업 생성"      'ls "${CLAUDE_CONFIG_DIR}"/settings.json.bak.* >/dev/null 2>&1'
 chk "고친 스킬 보관됨"             'grep -rq "내가 고친 스킬" "${CLAUDE_CONFIG_DIR}/backups/claude-config/"'
 chk "스킬은 base로 교체됨"         'diff -rq -x __pycache__ base/skills/self-audit "${CLAUDE_CONFIG_DIR}/skills/self-audit" >/dev/null'
@@ -352,6 +356,29 @@ for f in hooks/git-guardrails.sh agents/verifier.md rules/docs-format.md claude-
   n17=$((n17 + 1))
 done
 printf '  대조한 파일: %s개\n' "${n17}"
+
+echo "== 18. 5.6 별칭 요구 버전 줄: 터미널 CLI·VS Code 확장 중 낮은 쪽이 2.1.354 미만이면 안내한다(Issue #357)"
+H18="${T}/home18"; mkdir -p "${H18}/bin" "${H18}/ext-low/.vscode/extensions/anthropic.claude-code-2.1.353-darwin-arm64" "${H18}/ext-ok/.vscode/extensions/anthropic.claude-code-2.1.358-darwin-arm64" "${H18}/ext-none"
+fake_cli() { printf '#!/usr/bin/env bash\necho "%s (Claude Code)"\n' "$1" > "${H18}/bin/claude"; chmod +x "${H18}/bin/claude"; }
+alias_row() { # $1=HOME 폴더 — 가짜 claude를 PATH 앞에 둔 채 줄만 뽑는다
+  HOME="${1}" PATH="${H18}/bin:${PATH}" bash tools/fingerprint.sh 2>/dev/null | grep '^\[기기별\] 5.6 별칭 요구 버전'
+}
+fake_cli 2.1.358
+row="$(alias_row "${H18}/ext-ok")";  chk "CLI·확장 모두 2.1.358 → 충족"          '[[ "${row}" == *"충족"* ]]'
+row="$(alias_row "${H18}/ext-low")"; chk "CLI 2.1.358, 확장 2.1.353 → 확장 미달"   '[[ "${row}" == *"미달(VS Code 확장 2.1.353)"* && "${row}" == *"claude-opus-5-5"* ]]'
+row="$(alias_row "${H18}/ext-none")"; chk "확장 없음, CLI 2.1.358 → 충족"          '[[ "${row}" == *"충족"* ]]'
+fake_cli 2.1.353
+row="$(alias_row "${H18}/ext-ok")";  chk "CLI 2.1.353, 확장 2.1.358 → CLI 미달"    '[[ "${row}" == *"미달(터미널 CLI 2.1.353)"* ]]'
+fake_cli 2.1.354
+row="$(alias_row "${H18}/ext-none")"; chk "경계값 2.1.354 → 충족"                   '[[ "${row}" == *"충족"* ]]'
+rm -f "${H18}/bin/claude"
+row="$(HOME="${H18}/ext-none" PATH="${H18}/bin:${PATH}" bash tools/fingerprint.sh 2>/dev/null | grep '^\[기기별\] 5.6 별칭 요구 버전')"
+if command -v claude >/dev/null 2>&1; then ok "실제 claude가 PATH에 있어 버전을 못 읽는 경우는 건너뜀"
+else chk "CLI·확장 모두 없음 → 비교 못 함" '[[ "${row}" == *"비교 못 함"* ]]'; fi
+export CLAUDE_CONFIG_DIR="${H18}/cfg"; mkdir -p "${CLAUDE_CONFIG_DIR}"
+fake_cli 2.1.353
+out="$(HOME="${H18}/ext-none" PATH="${H18}/bin:${PATH}" bash tools/check-install.sh 2>&1)"
+chk "check-install에 안내 구역이 나옴"                   '[[ "${out}" == *"5.6 별칭 요구 버전"* && "${out}" == *"미달(터미널 CLI 2.1.353)"* ]]'
 
 echo
 [[ "${fail}" = 0 ]] && echo "결과: 통과" || echo "결과: 실패 항목 있음"

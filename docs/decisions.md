@@ -81,6 +81,11 @@
   - 이 저장소 밖의 저장소는 이 문서의 범위가 아님
 - VS Code 동기화는 내장 Settings Sync가 주, `base/vscode/`는 부트스트랩·백업. Prettier/ESLint/GitLens는 저장소에 설정 파일이 생길 때까지 보류. (2026-09-09) 기본 목록 밖에 추가 설치된 확장은 문제없으면 지우지 않음. Mac은 VS Code만 쓰고 Xcode 안 씀.
 - (2026-10-21) 개발 작업 기본은 Sonnet 5.5·effort medium, 어려운 설계·디버깅만 `/model opus`. 모델은 전체 ID로 고정하고 설치마다 원본 값으로 덮어씀([Issue #187](https://github.com/yanos0218/AI/issues/187), [models.md](models.md)).
+- (2026-12-25) 기본 모델을 Sonnet 5.6으로 올림, 판단 모델은 Opus 5.6을 `/model opus`로 올림([Issue #357](https://github.com/yanos0218/AI/issues/357))
+  - 평소 모델만 전체 ID로 고정하고 `ANTHROPIC_DEFAULT_*_MODEL` 별칭 환경변수는 고정하지 않음
+    - 5.6 별칭은 CLI 2.1.354 미만에서 대화형 `/model opus`가 거절되고, 별칭이 가리키는 모델이 CLI 버전만으로 정해지지 않아(같은 2.1.353에서 같은 날 5.5→5.6) 버전별 값을 설치 때 기록하는 방식은 낡기 쉬워서 택하지 않음
+    - 구버전은 `/model claude-opus-5-5`(전체 ID)로 올리고, `fingerprint.sh`·`check-install.sh`가 요구 버전 미달을 안내함
+  - `modelSettings`는 5.5 두 항목을 유지하고 5.6 항목은 추가하지 않음(최상위 `effortLevel`이 5.6에도 적용되는 것을 시작 화면으로 확인)
 
 ## 배포 자산에서 뺀 근거 이력
 
