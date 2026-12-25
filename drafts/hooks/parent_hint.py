@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'base', 'hooks'))
@@ -22,12 +23,26 @@ def response_text(inp):
     return str(resp or '')
 
 
+def posix_to_native(path):
+    """Windows Git Bash의 /tmp/... 같은 경로는 윈도 파이썬이 못 읽으므로 cygpath로 바꾼다. 없으면 그대로."""
+    if os.name != 'nt' or not path.startswith('/'):
+        return path
+    try:
+        out = subprocess.run(['cygpath', '-w', path], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             universal_newlines=True, timeout=5)  # capture_output·text는 3.7+라 쓰지 않음
+        return out.stdout.strip() or path
+    except (OSError, subprocess.SubprocessError):
+        return path
+
+
 def body_text(cmd):
     """명령 글(인라인 본문 포함)에 --body-file이 가리키는 파일 내용을 더한다. 못 읽으면 명령 글만."""
     text = cmd
     m = BODY_FILE.search(cmd)
     if m:
         path = os.path.expanduser(m.group(1).strip('"\''))
+        if path != '-' and not os.path.isfile(path):
+            path = posix_to_native(path)
         if path != '-' and os.path.isfile(path):
             try:
                 with open(path, encoding='utf-8', errors='replace') as f:
