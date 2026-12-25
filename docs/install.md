@@ -185,9 +185,24 @@ if (Test-Path $f) { "이미 있음: $f" } else {
     - VS Code 로그와 세션 기록에서는 거부 줄을 찾지 못함
 - Windows 되돌리기(관리자 권한)
   - `Remove-Item 'C:\Program Files\ClaudeCode\managed-settings.json'`
-- 다른 운영체제의 파일 위치(공식 문서 기준, 적용은 미검증)
-  - Linux·WSL
-    - `/etc/claude-code/managed-settings.json`
+- 적용(Linux·WSL, 터미널에서 `sudo`로 실행)
+  - 파일이 이미 있으면 아무것도 바꾸지 않고 멈춤
+
+```bash
+sudo sh -c 'd="/etc/claude-code"; f="$d/managed-settings.json"
+if [ -e "$f" ]; then echo "이미 있음: $f"; exit 1; fi
+mkdir -p "$d" && chmod 755 "$d" &&
+printf "%s\n" "{\"pluginConfigs\":{\"cc-plugin-sec-default@builtin\":{\"options\":{\"allowManagedModsOnly\":true}}}}" > "$f" &&
+chmod 644 "$f" && cat "$f"'
+```
+
+- Linux·WSL 확인(2026-12-26, WSL2 AlmaLinux 8.10, Claude Code 2.1.332, `claude -p "/cost"` , `--plugin-dir` , 훅 1개짜리 시험용 mod)
+  - 적용 전에는 `plugin.register` 줄이 `judged by core alone: admitted`
+  - 적용 후에는 `judged by cc-plugin-sec-default: hooks module left out by cc-plugin-sec-default`와 `allowManagedModsOnly` 안내가 남음
+  - 파일 위치 `/etc/claude-code/managed-settings.json`이 WSL2에서 실제로 읽힘
+  - VS Code·대화형 세션의 적용과 실제 Linux 기기는 시험하지 않음
+- Linux·WSL 되돌리기
+  - `sudo rm /etc/claude-code/managed-settings.json`
 - 근거 문서
   - [mod 관리](https://code.claude.com/docs/en/plugins/mods/admin), [관리 설정](https://code.claude.com/docs/en/managed-settings)
 
