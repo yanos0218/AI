@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# reco-hint 훅 초안 시험(Issue #356). 사용법: bash tests/test-reco-hint.sh
+# reco-hint 훅 시험(Issue #356). 사용법: bash tests/test-reco-hint.sh
 set -u
 here="$(cd "$(dirname "${0}")/.." && pwd)"
-hook="${here}/drafts/hooks/reco-hint.sh"
+hook="${here}/base/hooks/reco-hint.sh"
 T="$(mktemp -d)"; trap 'rm -rf "${T}"' EXIT
 export CLAUDE_CONFIG_DIR="${T}/cfg"; mkdir -p "${CLAUDE_CONFIG_DIR}" # 깨진 JSON 사례가 실제 hook-errors.log를 오염시키지 않게 격리(Issue #225)
 pass=0; fail=0

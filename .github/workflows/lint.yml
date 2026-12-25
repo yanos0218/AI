@@ -186,7 +186,7 @@ jobs:
         if: matrix.group != 'install'
         run: bash tools/ci-test.sh tests/test-easy-explain.sh
 
-      - name: 추천 전 댓글 확인 지침 훅 초안 시험
+      - name: 추천 전 댓글 확인 지침 훅 시험
         timeout-minutes: 3
         if: matrix.group != 'install'
         run: bash tools/ci-test.sh tests/test-reco-hint.sh

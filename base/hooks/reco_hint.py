@@ -4,7 +4,7 @@ import os
 import re
 import sys
 
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'base', 'hooks'))
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import hooklib  # noqa: E402
 
 # 좁게 잡는다: "추천대로 진행해줘"·"추천안으로" 같은 승인 문장은 제외하고 추천을 요청하는 꼴만 본다.

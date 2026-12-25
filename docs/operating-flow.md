@@ -24,7 +24,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1 기억·규칙 | 항상 깔리는 지침 | [base/claude-md/CLAUDE.md](../base/claude-md/CLAUDE.md), [base/rules/](../base/rules/), 저장소별 `CLAUDE.md`, auto memory | 조언(안 지킬 수 있음) |
 | 2 업무 매뉴얼 | 필요할 때만 불러오는 절차 | [base/skills/](../base/skills/) 8개(`_template` 제외) | 조언, 설명이 맞을 때 발동 |
-| 3 제어·보안 | 막거나 기록하는 장치 | [base/hooks/](../base/hooks/) 셸 입구 12개, [base/settings.example.json](../base/settings.example.json)의 권한(허용 25·차단 7) | 강제(훅 exit 2, 권한 차단)<br>훅은 가드레일이지 보안 경계가 아님, 샌드박스는 보류 |
+| 3 제어·보안 | 막거나 기록하는 장치 | [base/hooks/](../base/hooks/) 셸 입구 13개, [base/settings.example.json](../base/settings.example.json)의 권한(허용 25·차단 7) | 강제(훅 exit 2, 권한 차단)<br>훅은 가드레일이지 보안 경계가 아님, 샌드박스는 보류 |
 | 4 역할 분담 | 격리된 컨텍스트에서 맡기는 일 | [base/agents/](../base/agents/) 3개(`auditor`·`researcher`·`verifier`) | 조언, `verifier`만 훅으로 쓰기 차단 |
 | 5 표준 배포 | 여러 기기에 같은 설정을 깔기 | 플러그인은 미도입<br>대신 [tools/install.sh](../tools/install.sh)·[tools/pack.sh](../tools/pack.sh)·[tools/check-install.sh](../tools/check-install.sh)·`config-update` 스킬 | 대조로 확인(`check-install.sh`) |
 
@@ -65,6 +65,7 @@ flowchart LR
 | 시점 | 전역 훅(`base/hooks/`) | 이 저장소 전용(`.claude/hooks/`) |
 | --- | --- | --- |
 | 세션 시작 | `session-start-check.sh`<br>설치 버전(패키지 설치는 하루 1회 최신 릴리즈 태그 비교)·저장소 표준·self-audit 안내·대량 조회 누적 확인 | `handoff-stale-check.sh`<br>HANDOFF "지금" 절이 닫힌 이슈를 가리키면 알림, 정상이면 출력 없음<br>`progress-stale-check.sh`<br>PROGRESS §0 이 기기 행에 설치 버전이 없으면 알림, 정상이면 출력 없음 |
+| 메시지를 보낼 때 | `reco-hint.sh`<br>"추천해줘" 요청이면 후보 이슈의 마지막 댓글을 끝까지 읽으라는 지침 추가, 막지 않음([Issue #356](https://github.com/yanos0218/AI/issues/356)) | - |
 | 컴팩션 직전·직후 | `compact-snapshot.sh`·`compact-snapshot-show.sh`<br>git 상태·최근 검사 명령 저장 후 보여줌 | - |
 | 명령 실행 전(Bash) | `git-guardrails.sh`<br>push·삭제 등 확인, 문구가 실행되지 않는 본문에만 있으면 거절하고 전용 도구 안내([Issue #325](https://github.com/yanos0218/AI/issues/325)), 모든 명령, `git -C 경로`·`-c 키=값`·`--no-pager` 같은 전역 옵션이 낀 형태도 판정([Issue #268](https://github.com/yanos0218/AI/issues/268)), `reset`·`clean`·`branch`·`checkout`·`tag`는 같은 명령 조각 안의 인자까지 봄([Issue #269](https://github.com/yanos0218/AI/issues/269)), 본문·따옴표 안의 `git push` 같은 글자도 가리지 않고 찾아 확인 창이 뜸(오탐이지만 위험 명령을 놓치지 않으려는 보수적 설계, 속도 때문에 하위 프로세스를 피함 [Issue #142](https://github.com/yanos0218/AI/issues/142), 2026-11-05 직접 실행 확인)<br>`gh-throttle.sh`<br>GitHub 쓰기 명령 간격 조절, `gh`·`bash` 명령만<br>`format-guard.sh`<br>커밋·이슈·PR·릴리즈 본문 형식 검사, 위반이면 막음, `git`·`gh` 명령만<br>`doc-drift-check.sh`<br>커밋 때 사라진 경로 참조·깨진 링크·CHANGELOG "다음 컷" 알림, 경고만, `git` 명령만, 경로를 셸 변수로 쓴 `git -C`와 `/tmp/...` 같은 윈도우 가상 경로는 못 잡음([Issue #227](https://github.com/yanos0218/AI/issues/227)) | `baseline-guard.sh`<br>`base/` 쓰기 확인, 모든 명령<br>`close-check.sh`<br>이슈를 닫기 전 마지막 댓글의 남은 미검증 절 확인, 어기면 차단, 이슈를 닫는 명령만 판정([Issue #282](https://github.com/yanos0218/AI/issues/282))<br>`pre-commit-check.sh`<br>커밋 전 문서·스크립트 검사, 이슈 번호 확인, `git`·`bash` 명령만 |
 | 파일 편집 전(Edit·Write) | - | `baseline-guard.sh` |
