@@ -110,21 +110,21 @@ jobs:
     if: ${{ !cancelled() && needs.scope.outputs.tests != 'skip' }}
     runs-on: ${{ matrix.os }}
     # 단계 제한(3~4분)이 job 제한보다 먼저 걸려야 로그가 남는다. job이 취소되면 로그가 남지 않았다(Issue #364)
-    # macOS(all)는 483초까지 걸린 적이 있어 15분
-    timeout-minutes: ${{ matrix.group == 'all' && 15 || 10 }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false   # 한 운영체제가 실패해도 나머지 결과를 끝까지 본다
       matrix:
         # 직렬로 돌리면 Windows가 제한 시간 5분에 닿아 두 묶음으로 나눠 동시에 돌린다(Issue #325).
         # 새 단계에는 if를 붙인다. 빠뜨리면 두 묶음에서 모두 돌 뿐 건너뛰지는 않는다
-        # macOS는 두 묶음을 합쳐 한 job(all)으로 돌린다. 합치면 3~5분대라 제한을 10분으로 늘렸고,
-        # 러너 배정을 기다리는 job 수를 줄이려는 것이다(Issue #352). 단계의 if 두 종류가 all에서는 모두 참이 되어 전부 돈다
+        # macOS도 두 묶음으로 나눈다(Issue #367). 한 job으로 합치면 4~8분이 걸려 CI 전체가 이 job을 기다렸다.
+        # 배정 대기가 다시 길어지면 job 수를 줄이는 쪽(Issue #352)을 다시 본다
         include:
           - {os: ubuntu-latest, group: install}
           - {os: ubuntu-latest, group: hooks}
           # macos-latest·macos-15는 arm64 풀이라 용량 부족으로 15분 대기 뒤 취소되는 일이 반복됨(2026-12-22~, Issue #352).
           # Intel 풀(macos-26-intel)은 같은 시각 비교 시험에서 7초 만에 배정됨. Intel 러너는 2027년 가을 이후 지원 종료 예정이라 그때 다시 정한다
-          - {os: macos-26-intel, group: all}
+          - {os: macos-26-intel, group: install}
+          - {os: macos-26-intel, group: hooks}
           - {os: windows-latest, group: install}
           - {os: windows-latest, group: hooks}
     defaults:
