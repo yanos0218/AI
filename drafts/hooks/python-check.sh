@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # python-check(초안, Issue #339). 실행되는 파이썬이 없으면 설치를 권하고, 설치 없이 진행할지 확인한다.
 # 파이썬과 jq가 없는 PC에서 돌아야 하므로 bash 내장 기능과 mkdir만 쓴다.
+# 답할 사람이 없는 실행(claude -p)에서도 확인 요청을 그대로 낸다. 거절로 처리돼 작업이 멈추며,
+# 검사가 빠진 채 조용히 진행되는 것보다 낫다고 정했다(2026-12-26 사용자 결정, Issue #339).
 #
 # 사용법(설정 등록 예, 아직 등록하지 않음):
 #   SessionStart(startup)                      bash python-check.sh start  -- Claude에게 설치를 먼저 권하게 함
