@@ -17,6 +17,7 @@
 ### Changed
 
 - `tools/check-install.sh`가 파일마다 띄우던 `basename`·`diff`와 확장 목록 줄마다 띄우던 `tr`·`grep`을 bash 내장 기능과 `cmp`로 바꿈. 출력과 종료 코드는 같고, Windows PC에서 점검 1회가 6.4초에서 3.8초로 줆([Issue #368](https://github.com/yanos0218/AI/issues/368))
+- `tests/test-install-merge.sh`의 로캘 3종 반복은 Linux에서만 돌리고 그 밖의 OS는 한 로캘만 돌림. 수정 전 실패가 Linux에서만 나던 시험이며 CI 시간을 줄이기 위함([Issue #369](https://github.com/yanos0218/AI/issues/369))
 - `docs/issue-format.md` 공통에 진행·시험 결과 댓글의 구조 규칙을 추가함. 소제목이 둘 이상이면 `### 환경`·`### 시험 방법`·`### 결과`·`### 한계`처럼 `###` 제목으로 나누고, `## 남은 미검증`·`## 대표 환경 확인`은 `##`를 유지함
 - 이슈 닫기 규칙에 "대표 환경" 기준을 더함(`docs/issue-format.md`, `docs/decisions.md`). 다른 기기 확인은 같은 OS 계열·주 버전, 같은 런타임·Claude Code 버전, 대표 환경은 최신 설치본으로 확인(실기기의 낡은 설치본은 배포 상태라 무관), 화면 의존 항목은 대표 환경의 실제 화면 확인, 실기기와의 차이 기록을 모두 만족하면 확인한 것으로 보고 댓글에 기준별 대조표를 적은 뒤 남은 미검증을 `없음`으로 적어 닫을 수 있음(`검증 제외`는 확인할 방법이 없는 항목에만 씀). 사용자 화면 확인은 대상이 아니며 닫기 훅 코드는 바꾸지 않고 시험 한 건만 더함([#336](https://github.com/yanos0218/AI/issues/336)).
 - 비밀 파일 읽기 확인 훅 초안(`drafts/hooks/secret-read-check.sh`, 배포되지 않음)이 `cat .en*`처럼 이름을 글롭으로 흐려 적은 읽기 명령도 확인 대상으로 삼음. WSL2 시험에서 훅과 `Read(//**/.env)` 규칙을 켜도 이 명령이 통과해 셸 입구 조건과 판정을 넓혔고, 시험을 18건에서 34건으로 늘림([#347](https://github.com/yanos0218/AI/issues/347)). 이어서 이름이 없는 재귀 읽기(`grep -r`, `rg --hidden`)도 지나는 폴더를 실제로 걸어 `.env` 계열 파일이나 `secrets/` 폴더가 있을 때만 확인하게 하고(`--exclude`로 뺀 경우 통과), 시험을 51건으로 늘리고 모든 시험의 작업 폴더를 비밀 파일 없는 임시 폴더로 고정함. PowerShell 도구의 읽기(`Get-Content`, `Select-String`, `-Recurse` 파이프 등)도 확인 대상으로 더해 시험을 85건으로 늘림. 새 세션 시험에서 거부 규칙만으로는 `Get-Content .en*`가 `.env`를 읽었고 훅을 켜면 막힘.

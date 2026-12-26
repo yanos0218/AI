@@ -311,7 +311,10 @@ chk "CRLF 목록: 종료 코드 0"                   '[[ "${rc}" = 0 ]]'
 chk "CRLF 목록: 확장 ID 2개가 CR 없이 전달됨"   '[[ "$(tr "\n" " " < "${T}/log13")" = "[usernamehw.errorlens] [redhat.vscode-yaml] " ]]'
 
 echo "== 14. LC_ALL이 C·POSIX·없는 로캘이어도 한글 설정 폴더에 설치한다(Issue #306, Linux의 파이썬 3.6에서만 수정 전 실패)"
-for lc in C POSIX xx_XX.UTF-8; do
+# 수정 전 실패가 Linux에서만 나므로 다른 OS는 한 로캘만 돌려 CI 시간을 줄인다(Issue #369)
+locales=(C)
+[[ "${OSTYPE:-}" == linux* ]] && locales=(C POSIX xx_XX.UTF-8)
+for lc in "${locales[@]}"; do
   H14="${T}/한글-${lc}"; mkdir -p "${H14}"
   echo '{"permissions":{"allow":["Bash(x)"]}}' > "${H14}/settings.json"
   LC_ALL="${lc}" CLAUDE_CONFIG_DIR="${H14}" bash tools/install.sh >"${T}/out14.txt" 2>&1; rc=$?
