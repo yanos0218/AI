@@ -87,6 +87,26 @@ run 0 '번호 인접: 링크 주소·앵커는 통과' pre Bash 'gh issue commen
 run 0 '번호 인접: 백틱 속 색상 코드는 통과' pre Bash 'gh issue comment 1 --body "- 색은 `#1a2b3c`로 지정함"'
 run 2 '번호 인접: .md 새 내용' post Write "{\"file_path\": \"${D}/x.md\", \"content\": \"# 제목\\n\\n- #242는 끝남\\n\"}"
 run 0 '번호 인접: 지침 문서(CLAUDE.md)는 제외' post Write "{\"file_path\": \"${D}/CLAUDE.md\", \"content\": \"- #242는 끝남\\n\"}"
+# 본문 파일 위치를 환경 변수·cd 뒤 상대 경로로 적어도 읽는다. 작업 폴더에 파일이 없는 상태로 시험한다
+mkdir -p "${tmp}/other" "${tmp}/sub"
+cp "${tmp}/bad.md" "${tmp}/sub/bad.md"
+export FG_DIR="${tmp}"
+unset FG_UNKNOWN
+RUN_CWD="${tmp}/other"
+run 2 '환경 변수 경로 위반' pre Bash 'gh issue comment 1 --body-file "$FG_DIR/bad.md"'
+run 2 '환경 변수 중괄호 경로 위반' pre Bash 'gh issue comment 1 --body-file ${FG_DIR}/bad.md'
+run 2 '환경 변수를 담은 변수 위반' pre Bash 'S=$FG_DIR/sub; gh issue comment 1 --body-file "$S/bad.md"'
+run 0 '환경 변수 경로 통과' pre Bash 'gh issue comment 1 --body-file "$FG_DIR/good.md"'
+run 2 'cd 뒤 상대 경로 위반' pre Bash "cd \"${D}\" && gh issue comment 1 --body-file bad.md"
+run 2 'cd 환경 변수 뒤 상대 경로 위반' pre Bash 'cd "$FG_DIR"; cd sub && gh issue comment 1 --body-file bad.md'
+run 2 'cd 뒤 커밋 -F 위반' pre Bash "cd ${D}/sub && git commit -F bad.md"
+run 2 'cd 뒤 $(cat) 위반' pre Bash "cd ${D} && gh issue comment 1 --body \"\$(cat bad.md)\""
+run 0 'cd 뒤 상대 경로 통과' pre Bash "cd ${D} && gh issue comment 1 --body-file good.md"
+run 0 '모르는 변수는 통과' pre Bash 'gh issue comment 1 --body-file "$FG_UNKNOWN/bad.md"'
+run 0 '하위 셸의 cd는 남지 않음' pre Bash "(cd ${D}); gh issue comment 1 --body-file bad.md"
+RUN_CWD="${tmp}"
+run 0 '모르는 폴더로 cd하면 작업 폴더 파일을 읽지 않음' pre Bash 'cd "$FG_UNKNOWN" && gh issue comment 1 --body-file bad.md'
+unset RUN_CWD
 # Issue #324: 묶은 짧은 옵션과 붙여 쓴 값
 for o in '-am' '-sam' '--message='; do
   run 2 "커밋 ${o} 본문 위반" pre Bash "git commit ${o} \"feat: x\" -m \"- a.sh 파일: 설명이 한 줄에 길게 붙어 있는 경우를 막는다\""

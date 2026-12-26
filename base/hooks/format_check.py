@@ -21,6 +21,7 @@ import re
 import sys
 
 import hooklib as h   # 명령 나누기(heredoc 구간·명령 자리)는 공통 모듈을 쓴다(Issue #164)
+from doc_drift import CD, CD_ARG, cd_target, native_path, same_shell   # 명령 안 cd 해석은 같은 것을 쓴다(Issue #370)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.expanduser('~/.claude')
@@ -183,6 +184,35 @@ def expand(s, env):
                   lambda m: env.get(m.group(1) or m.group(2), m.group(0)), s)
 
 
+def expand_path(path, env):
+    """본문 파일·폴더 경로의 변수를 같은 명령에서 대입한 값, 그다음 환경 변수 순으로 푼다(Issue #370).
+    모르는 이름은 그대로 남겨 읽지 않는다. 본문 글에는 쓰지 않는다(글 속 $HOME을 바꾸지 않게)."""
+    for _ in range(3):              # S=$LOCALAPPDATA/x; F=$S/y 처럼 이어진 대입
+        path = expand(path, env)
+    path = expand(path, os.environ)
+    return path.replace('\\', '/') if os.name == 'nt' else path
+
+
+def dir_before(cmd, pos, env, cwd):
+    """pos 위치의 명령이 도는 폴더. 앞선 cd·pushd를 차례로 따라간다. 알 수 없으면 None(상대 경로를 읽지 않는다)."""
+    masked = h.mask_command(cmd)
+    where = cwd or '.'
+    for m in CD.finditer(masked, 0, pos):
+        if not h.at_command_start(masked, m.start()) or not same_shell(masked, m.start(), pos):
+            continue
+        arg = CD_ARG.match(cmd, m.end()).group(1)
+        if arg and not arg.startswith("'"):
+            arg = expand_path(arg, env)
+        to = cd_target(arg)
+        if to is None:
+            where = None
+        elif os.path.isabs(to):
+            where = to
+        elif where is not None:
+            where = os.path.join(where, to)
+    return where
+
+
 def heredoc_after(cmd, pos):
     """pos 뒤 첫 heredoc의 본문. 본문은 그 표시가 있는 줄의 다음 줄부터 끝 표시 줄 전까지."""
     m = h.HEREDOC.search(cmd, pos)
@@ -202,7 +232,7 @@ def heredoc_after(cmd, pos):
 def created_here(cmd, before, path, env):
     """같은 명령 안에서 cat > 파일 <<'EOF'로 막 만드는 본문 파일(훅은 명령 실행 전에 돌아 파일이 아직 없다)."""
     for m in re.finditer(r'cat\s*>\s*("([^"]+)"|\'([^\']+)\'|(\S+))\s*<<', cmd[:before]):
-        if expand(m.group(2) or m.group(3) or m.group(4), env) == path:
+        if expand_path(m.group(2) or m.group(3) or m.group(4), env) == path:
             return heredoc_after(cmd, m.start())
     return None
 
@@ -246,7 +276,7 @@ def resolve(value, cmd, pos, env, cwd):
         return m.group(2)
     m = re.fullmatch(r'\$\(\s*cat\s+("([^"]+)"|\'([^\']+)\'|(\S+))\s*\)', v)
     if m:
-        return read_file(expand(m.group(2) or m.group(3) or m.group(4), env), cwd)
+        return read_file(expand_path(m.group(2) or m.group(3) or m.group(4), env), cwd)
     if '$(' in v or '`' in v:
         return None
     return expand(v, env)
@@ -255,9 +285,11 @@ def resolve(value, cmd, pos, env, cwd):
 def read_file(path, cwd):
     if re.search(r'\$\{?[A-Za-z_]', path):
         return None
-    p = path if os.path.isabs(path) or re.match(r'^[A-Za-z]:[\\/]', path) else os.path.join(cwd or '.', path)
-    if re.match(r'^/[a-zA-Z]/', p) and os.name == 'nt':
-        p = p[1] + ':' + p[2:]          # Git Bash 경로 /c/... → C:/...
+    p = native_path(path)               # Git Bash 경로 /c/... → C:/...
+    if not (os.path.isabs(p) or re.match(r'^[A-Za-z]:[\\/]', p)):
+        if cwd is None:                  # cd한 폴더를 모르면 엉뚱한 파일을 읽지 않는다
+            return None
+        p = os.path.join(cwd, p)
     try:
         with io.open(p, encoding='utf-8') as f:
             return f.read()
@@ -288,7 +320,7 @@ def option_bodies(cmd, seg_start, seg_end, opts_text, opts_file, env, cwd, clust
             continue
         raw, end = quoted_value(cmd, m.end())
         if opt in opts_file:
-            path = resolve(raw, cmd, end, env, cwd) if raw and raw.startswith('$(') else (expand(raw, env) if raw else None)
+            path = resolve(raw, cmd, end, env, cwd) if raw and raw.startswith('$(') else (expand_path(raw, env) if raw else None)
             if path == '-':
                 body = heredoc_after(cmd, end)
             else:
@@ -339,16 +371,17 @@ def targets(cmd, cwd):
             continue
         end = segment(cmd, m.start())
         kind = 'release' if m.group(3) else 'gh'
+        here = dir_before(cmd, m.start(), env, cwd)
         if kind == 'release':
-            b = option_bodies(cmd, m.start(), end, ['--notes', '-n'], ['--notes-file', '-F'], env, cwd)
+            b = option_bodies(cmd, m.start(), end, ['--notes', '-n'], ['--notes-file', '-F'], env, here)
         else:
-            b = option_bodies(cmd, m.start(), end, ['--body', '-b', '--comment', '-c'], ['--body-file', '-F'], env, cwd)
+            b = option_bodies(cmd, m.start(), end, ['--body', '-b', '--comment', '-c'], ['--body-file', '-F'], env, here)
         out.append((kind, b))
     for m in GIT_COMMIT.finditer(cmd):
         if not real(m.start()):
             continue
         end = segment(cmd, m.start())
-        b = option_bodies(cmd, m.start(), end, ['-m', '--message'], ['-F', '--file'], env, cwd, cluster=True)
+        b = option_bodies(cmd, m.start(), end, ['-m', '--message'], ['-F', '--file'], env, dir_before(cmd, m.start(), env, cwd), cluster=True)
         if b is not None and b:
             b = ['\n\n'.join(b)]      # -m 여러 개는 문단으로 이어 붙는다
         out.append(('commit', b))

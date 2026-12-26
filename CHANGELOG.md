@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- 형식 검사 훅 `format-guard.sh`가 본문 파일 위치를 환경 변수(`$LOCALAPPDATA/…`)나 `cd` 뒤 상대 경로로 적으면 읽지 못해 검사 전체를 건너뛰던 문제를 고침. 모르는 폴더로 `cd`한 뒤에는 작업 폴더의 같은 이름 파일을 읽지 않음. 이 PC의 과거 게시·커밋 명령 404개를 다시 판정해 새로 걸린 3개가 모두 실제로 붙여 쓴 번호임을 확인함. 시험 `tests/test-format-guard.sh`에 12건 추가([Issue #370](https://github.com/yanos0218/AI/issues/370))
 - 대량 조회 기록 훅 `bulk-read-log`가 `--jq`·`-q`로 번호·제목·댓글 개수만 뽑는 짧은 이슈 조회(`--limit 100` 이상, `--json ...comments`)까지 기록해 세션 시작 알림이 반복되던 오탐을 줄임. `--jq` 식이 `body`나 댓글 전체를 내면 계속 기록하고, 식은 따옴표 안이라 가린 사본이 아닌 원문에서 보며, `gh api ... --jq`는 기준 그대로임. 시험 `tests/test-hooks-py.sh`에 8건 추가([Issue #353](https://github.com/yanos0218/AI/issues/353))
 - 저장소 전용 훅 `.claude/hooks/handoff-stale-check.sh`가 "닫음"·"닫았"이 든 줄의 이슈 번호를 통째로 점검에서 빼, 한 줄에 열린 이슈 번호가 섞이면 닫혀도 알리지 못하던 것을 고침. 이제 낱말만으로는 줄을 빼지 않고 `닫힌 [#N]` 표기만 번호를 뺌. 알림 문구에 표기 안내를 더하고 시험 `tests/test-handoff-stale-check.sh`에 3건 추가(옛 훅에서 3건 실패 확인)([Issue #362](https://github.com/yanos0218/AI/issues/362))
 
