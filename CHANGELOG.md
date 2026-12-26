@@ -16,6 +16,7 @@
 
 ### Changed
 
+- `tools/eng-scan.py`가 10MB를 넘는 대화 기록도 읽음. 큰 기록을 건너뛰어 측정에서 빠지던 것을 고침(2026-12-26 이 PC에서 4개가 빠져 텍스트 블록이 215개로 세졌고, 모두 읽으면 671개, [Issue #363](https://github.com/yanos0218/AI/issues/363))
 - `tools/check-install.sh`가 파일마다 띄우던 `basename`·`diff`와 확장 목록 줄마다 띄우던 `tr`·`grep`을 bash 내장 기능과 `cmp`로 바꿈. 출력과 종료 코드는 같고, Windows PC에서 점검 1회가 6.4초에서 3.8초로 줆([Issue #368](https://github.com/yanos0218/AI/issues/368))
 - `tests/test-install-merge.sh`의 로캘 3종 반복은 Linux에서만 돌리고 그 밖의 OS는 한 로캘만 돌림. 수정 전 실패가 Linux에서만 나던 시험이며 CI 시간을 줄이기 위함([Issue #369](https://github.com/yanos0218/AI/issues/369))
 - `docs/issue-format.md` 공통에 진행·시험 결과 댓글의 구조 규칙을 추가함. 소제목이 둘 이상이면 `### 환경`·`### 시험 방법`·`### 결과`·`### 한계`처럼 `###` 제목으로 나누고, `## 남은 미검증`·`## 대표 환경 확인`은 `##`를 유지함

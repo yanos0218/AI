@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """대화 기록의 도구 호출 사이 진행 설명 중 영어 우세 블록 비율을 월별로 센다(Issue #222·#223 효과 측정).
   python3 tools/eng-scan.py [--examples N]
-기준: 코드·링크를 뺀 뒤 한글×3 < 알파벳이고 알파벳 15자 이상이면 영어 우세. 서브에이전트 블록과 10MB 넘는 기록은 뺀다.
+기준: 코드·링크를 뺀 뒤 한글×3 < 알파벳이고 알파벳 15자 이상이면 영어 우세. 서브에이전트 블록은 뺀다. 기록은 크기와 상관없이 한 줄씩 읽는다.
 """
 import argparse, collections, glob, io, json, os, re, sys
 
@@ -24,12 +24,8 @@ args = ap.parse_args()
 files = glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl'))
 total = collections.Counter()
 english = collections.Counter()
-skipped = 0
 examples = []
 for path in files:
-    if os.path.getsize(path) > 10000000:
-        skipped += 1
-        continue
     with open(path, encoding='utf-8', errors='replace') as fh:
         for line in fh:
             if '"type":"assistant"' not in line:
@@ -57,7 +53,7 @@ for path in files:
                     english[month] += 1
                     examples.append((month, block['text'].strip().replace('\n', ' ')[:80]))
 
-print('파일 %d개, 10MB 초과로 건너뜀 %d개' % (len(files), skipped))
+print('파일 %d개' % len(files))
 print('월 | 텍스트 블록 | 영어 우세 | 비율')
 for m in sorted(total):
     print('%s | %d | %d | %.1f%%' % (m, total[m], english[m], 100.0 * english[m] / total[m]))
