@@ -62,6 +62,32 @@ check 모르는변수             "$(mk 'gh issue create --title t --body-file $
 check 작은따옴표는_안_풂      "$(mk "S=${T}; gh issue create --title t --body-file '\$S/with-ref.md'" "${URL}")" none
 check 뒤에서_정한_변수        "$(mk "gh issue create --title t --body-file \$PH_LATE/with-ref.md; PH_LATE=${T}" "${URL}")" none
 check 변수경로_참조없음       "$(mk "S=${T}; gh issue create --title t --body-file \$S/no-ref.md" "${URL}")" none
+mkps() { # PowerShell 도구 입력
+  "${PY}" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","tool_input":{"command":sys.argv[1]},"tool_response":{"stdout":sys.argv[2]}}))' "${1}" "${URL}"
+}
+# Windows 파이썬이 읽을 수 있는 경로(백슬래시 사례용)
+W="${T}"; hash cygpath 2>/dev/null && W="$(cygpath -w "${T}")"
+check ps_인라인본문          "$(mkps "gh issue create --title t --body '#12 에서 파생'")" hit
+check ps_변수경로            "$(mkps "\$S = \"${W}\"; gh issue create --title t --body-file \"\$S/with-ref.md\"")" hit
+check ps_환경변수경로        "$(mkps 'gh issue create --title t --body-file "$env:PH_BODY_DIR/with-ref.md"')" hit
+check ps_대입_앞의_gh        "$(mkps "\$url = gh issue create --title t --body-file \"${W}/with-ref.md\"")" hit
+check ps_호출연산자          "$(mkps "& gh issue create --title t --body '#12'")" hit
+check ps_백틱줄잇기          "$(mkps "gh issue create --title t \`
+  --body '#12'")" hit
+check ps_here_string         "$(mkps "gh issue create --title t --body @'
+- #12 에서 나온 작업 (작은따옴표 ' 하나)
+'@")" hit
+check ps_here_string_변수     "$(mkps "\$b = @\"
+- #12 에서 나온 작업
+\"@
+gh issue create --title t --body \$b")" hit
+check ps_부모있음            "$(mkps "gh issue create --parent 5 --title t --body '#12'")" none
+check ps_조사라벨            "$(mkps "gh issue create --label research --title t --body '#12'")" none
+check ps_here_string_안의_명령 "$(mkps "\$x = @'
+gh issue create --body '#12'
+'@")" none
+check ps_모르는변수          "$(mkps 'gh issue create --title t --body-file "$PH_NO_SUCH/with-ref.md"')" none
+check ps_참조없음            "$(mkps "gh issue create --title t --body-file \"${W}/no-ref.md\"")" none
 # 안내문에 이슈 번호와 연결 명령이 들어가는지
 out="$(mk "gh issue create --title t --body-file ${T}/with-ref.md" "${URL}" | bash "${hook}")"
 case "${out}" in

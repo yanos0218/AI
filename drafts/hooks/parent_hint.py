@@ -1,4 +1,4 @@
-"""parent-hint.sh 본체(Issue #355). 3.6 호환, 표준 라이브러리만 쓴다."""
+"""parent-hint.sh 본체(Issue #355). Bash와 PowerShell 도구를 본다. 3.6 호환, 표준 라이브러리만 쓴다."""
 import json
 import os
 import re
@@ -50,6 +50,49 @@ def posix_to_native(path):
         return path
 
 
+# PowerShell 문법. 본문은 here-string(@'…'@)과 변수로 넘기는 일이 많다
+PS_HERE = re.compile(r"""@(["'])[ \t]*\r?\n(.*?)\r?\n\1@""", re.S)
+PS_ASSIGN = re.compile(r'(?:^|[;\n{(])[ \t]*\$(\w+)[ \t]*=[ \t]*')
+PS_VAR = re.compile(r'\$(?:\{(?:env:)?(\w+)\}|(?:env:)?(\w+))', re.I)
+PS_BEFORE_GH = re.compile(r'((?:^|[;|\n{(])[ \t]*)(?:\$\w+[ \t]*=[ \t]*)?(?:&[ \t]*)?(?=gh[ \t])')
+PS_BODY_VAR = re.compile(r'(?:^|\s)(?:--body|-b)[\s=]+"?\$(\w+)')
+
+
+def from_powershell(cmd):
+    """PowerShell 명령을 Bash 기준 판정에 넣을 수 있는 글로 바꾼다. (바꾼 명령, here-string 본문들)."""
+    bodies = []
+
+    def keep(m):
+        bodies.append(m.group(2))
+        return '__HS%d__' % (len(bodies) - 1)
+    cmd = PS_HERE.sub(keep, cmd)
+    cmd = re.sub(r'`\r?\n', ' ', cmd)        # 줄 잇기
+    cmd = re.sub(r'`.', ' ', cmd)            # 나머지 백틱 이스케이프
+    return cmd.replace('\\', '/'), bodies    # PowerShell의 \는 경로 구분자
+
+
+def ps_expand(value, names):
+    def repl(m):
+        name = m.group(1) or m.group(2)
+        return names.get(name.lower(), os.environ.get(name, m.group(0)))
+    return PS_VAR.sub(repl, value)
+
+
+def ps_assignments(cmd, masked, before):
+    """before 앞에서 정한 PowerShell 변수(이름은 대소문자 구분 없음)."""
+    names = {}
+    for m in PS_ASSIGN.finditer(masked, 0, before):
+        start = m.end()
+        while cmd[start:start + 1] in (' ', '\t'):
+            start += 1
+        v = ASSIGN_VALUE.match(cmd, start).group(0)
+        if v[:1] == "'":
+            names[m.group(1).lower()] = v.strip("'")
+        else:
+            names[m.group(1).lower()] = ps_expand(v.strip('"'), names)
+    return names
+
+
 def expand(value, names):
     """$NAME·${NAME}를 명령에서 정한 값이나 환경 변수로 바꾼다. 모르는 이름은 그대로 둔다."""
     def repl(m):
@@ -70,7 +113,7 @@ def assignments(cmd, masked, before):
     return names
 
 
-def body_text(cmd, names):
+def body_text(cmd, names, expander=expand):
     """명령 글(인라인 본문 포함)에 --body-file이 가리키는 파일 내용을 더한다. 못 읽으면 명령 글만."""
     text = cmd
     m = BODY_FILE.search(cmd)
@@ -78,7 +121,7 @@ def body_text(cmd, names):
         raw = m.group(1)
         path = raw.strip('"\'')
         if raw[:1] != "'":
-            path = expand(path, names)
+            path = expander(path, names)
         path = os.path.expanduser(path)
         if path != '-' and not os.path.isfile(path):
             path = posix_to_native(path)
@@ -118,6 +161,10 @@ def main():
     try:
         inp = hooklib.read_input()
         cmd = hooklib.command_of(inp)
+        powershell, bodies = inp.get('tool_name') == 'PowerShell', []
+        if powershell:  # $url = gh … 와 & gh … 도 명령 자리로 본다
+            cmd, bodies = from_powershell(cmd)
+            cmd = PS_BEFORE_GH.sub(r'\1', cmd)
         found = hooklib.command_words(cmd, CREATE)
         if not found:
             return
@@ -127,14 +174,22 @@ def main():
             seg, seg_masked = create_segment(cmd, full_masked, m.start())
             if not (PARENT.search(seg_masked) or is_research(seg, seg_masked)):
                 text = seg
-                names = assignments(cmd, full_masked, m.start())
+                names = (ps_assignments if powershell else assignments)(cmd, full_masked, m.start())
                 break
         if text is None:
             return
         made = CREATED.findall(response_text(inp))
         number = made[-1] if made else None
         refs = []
-        for r in REF.findall(body_text(text, names)):
+        if powershell:
+            body = body_text(text, names, ps_expand)
+            v = PS_BODY_VAR.search(text)
+            if v:
+                body += '\n' + names.get(v.group(1).lower(), '')
+            body = re.sub(r'__HS(\d+)__', lambda x: bodies[int(x.group(1))], body)
+        else:
+            body = body_text(text, names)
+        for r in REF.findall(body):
             if r != number and r not in refs:
                 refs.append(r)
         if not refs:
