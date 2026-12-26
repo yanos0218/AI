@@ -8,7 +8,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 
 ## 지금 (2026-12-26) · 마지막 월 점검 2026-12-26(닫힌 [#363](https://github.com/yanos0218/AI/issues/363))
 
-- 최신 릴리즈는 v0.18.8(2026-12-22), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본.
+- 최신 릴리즈는 v0.19.0(2026-12-26), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본.
 - 화면·기기 미검증 모음 이슈는 2026-12-26에 모두 닫음(닫힌 [#290](https://github.com/yanos0218/AI/issues/290)·닫힌 [#293](https://github.com/yanos0218/AI/issues/293), 한계는 각 마지막 댓글). 이 PC의 WSL2 `claudetest`(2.1.332 고정)로 대화형 시험 가능(닫힌 [#361](https://github.com/yanos0218/AI/issues/361)).
 - **auto 모드는 `.env`가 읽히고 훅 없이는 `git commit`·삭제도 안 막힘**. [#347](https://github.com/yanos0218/AI/issues/347) 훅은 2026-12-26 기본 영역 승격함, 확인 창 빈도를 지켜봄.
 - 훅 초안 [#355](https://github.com/yanos0218/AI/issues/355)·[#366](https://github.com/yanos0218/AI/issues/366)은 `.claude/settings.local.json`에 임시 등록 중(승격 전 지움), [#356](https://github.com/yanos0218/AI/issues/356)은 기본 영역 승격함(2026-12-26). [#354](https://github.com/yanos0218/AI/issues/354)는 지침 후보 결정을 마쳤고 다음 `self-audit`의 반복 확인만 남음.
