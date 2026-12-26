@@ -9,6 +9,7 @@ export CLAUDE_CONFIG_DIR="${T}/cfg"; mkdir -p "${CLAUDE_CONFIG_DIR}" # 깨진 JS
 printf '## 배경\n\n- #12 조사에서 나온 작업\n' > "${T}/with-ref.md"
 printf '## 배경\n\n- 참조 없는 본문\n' > "${T}/no-ref.md"
 printf '## 배경\n\n- 자기 번호 #361 만 적음\n' > "${T}/self-ref.md"
+export PH_BODY_DIR="${T}"
 pass=0; fail=0
 mk() { # 명령 출력 -> PostToolUse 입력 JSON(tool_response는 stdout 딕셔너리)
   "${PY}" -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"tool_response":{"stdout":sys.argv[2]}}))' "${1}" "${2}"
@@ -52,6 +53,15 @@ check 응답이_문자열          "$(printf '{"tool_input":{"command":"gh issue
 check 응답없음               "$(printf '{"tool_input":{"command":"gh issue create --title t --body-file %s"}}' "${T}/with-ref.md")" hit
 check 깨진JSON              '{"tool_input":{"command":"gh issue create' none
 check 빈입력                 '' none
+check 변수경로               "$(mk "S=${T}; gh issue create --title t --body-file \$S/with-ref.md" "${URL}")" hit
+check 변수경로_따옴표_중괄호  "$(mk "S=\"${T}\" && gh issue create --title t --body-file \"\${S}/with-ref.md\"" "${URL}")" hit
+check 변수가_변수를_참조      "$(mk "A=${T}; B=\$A; gh issue create --title t -F \$B/with-ref.md" "${URL}")" hit
+check url치환_안의_변수경로   "$(mk "S=${T}; url=\$(gh issue create --title t --body-file \$S/with-ref.md | tail -1); echo \$url" "${URL}")" hit
+check 환경변수경로           "$(mk 'gh issue create --title t --body-file $PH_BODY_DIR/with-ref.md' "${URL}")" hit
+check 모르는변수             "$(mk 'gh issue create --title t --body-file $PH_NO_SUCH/with-ref.md' "${URL}")" none
+check 작은따옴표는_안_풂      "$(mk "S=${T}; gh issue create --title t --body-file '\$S/with-ref.md'" "${URL}")" none
+check 뒤에서_정한_변수        "$(mk "gh issue create --title t --body-file \$PH_LATE/with-ref.md; PH_LATE=${T}" "${URL}")" none
+check 변수경로_참조없음       "$(mk "S=${T}; gh issue create --title t --body-file \$S/no-ref.md" "${URL}")" none
 # 안내문에 이슈 번호와 연결 명령이 들어가는지
 out="$(mk "gh issue create --title t --body-file ${T}/with-ref.md" "${URL}" | bash "${hook}")"
 case "${out}" in

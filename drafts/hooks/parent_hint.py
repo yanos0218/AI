@@ -16,6 +16,10 @@ LABEL_VALUE = re.compile(r'''"[^"]*"|'[^']*'|\S+''')
 BODY_FILE = re.compile(r'''(?:--body-file|-F)[\s=]+("[^"]+"|'[^']+'|\S+)''')
 REF = re.compile(r'(?<![\w/])#(\d+)')
 CREATED = re.compile(r'/issues/(\d+)')
+# 같은 명령 앞에서 정한 변수(S=… ; … && B=…). 가려진 글에서 자리를 찾고 값은 원문에서 읽는다
+ASSIGN = re.compile(r'(?:^|[;&|\n(])[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)=')
+ASSIGN_VALUE = re.compile(r'''"[^"]*"|'[^']*'|[^\s;&|()]*''')
+VAR = re.compile(r'\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))')
 
 
 def is_research(cmd, masked):
@@ -46,12 +50,36 @@ def posix_to_native(path):
         return path
 
 
-def body_text(cmd):
+def expand(value, names):
+    """$NAME·${NAME}를 명령에서 정한 값이나 환경 변수로 바꾼다. 모르는 이름은 그대로 둔다."""
+    def repl(m):
+        name = m.group(1) or m.group(2)
+        return names.get(name, os.environ.get(name, m.group(0)))
+    return VAR.sub(repl, value)
+
+
+def assignments(cmd, masked, before):
+    """before 앞에서 정한 변수 값. $( … )로 만든 값은 풀 수 없어 그대로 남는다."""
+    names = {}
+    for m in ASSIGN.finditer(masked, 0, before):
+        v = ASSIGN_VALUE.match(cmd, m.end()).group(0)
+        if v[:1] == "'":
+            names[m.group(1)] = v.strip("'")
+        else:
+            names[m.group(1)] = expand(v.strip('"'), names)
+    return names
+
+
+def body_text(cmd, names):
     """명령 글(인라인 본문 포함)에 --body-file이 가리키는 파일 내용을 더한다. 못 읽으면 명령 글만."""
     text = cmd
     m = BODY_FILE.search(cmd)
     if m:
-        path = os.path.expanduser(m.group(1).strip('"\''))
+        raw = m.group(1)
+        path = raw.strip('"\'')
+        if raw[:1] != "'":
+            path = expand(path, names)
+        path = os.path.expanduser(path)
         if path != '-' and not os.path.isfile(path):
             path = posix_to_native(path)
         if path != '-' and os.path.isfile(path):
@@ -99,13 +127,14 @@ def main():
             seg, seg_masked = create_segment(cmd, full_masked, m.start())
             if not (PARENT.search(seg_masked) or is_research(seg, seg_masked)):
                 text = seg
+                names = assignments(cmd, full_masked, m.start())
                 break
         if text is None:
             return
         made = CREATED.findall(response_text(inp))
         number = made[-1] if made else None
         refs = []
-        for r in REF.findall(body_text(text)):
+        for r in REF.findall(body_text(text, names)):
             if r != number and r not in refs:
                 refs.append(r)
         if not refs:

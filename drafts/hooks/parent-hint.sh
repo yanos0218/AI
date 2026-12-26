@@ -8,7 +8,9 @@ case "${input}" in
   *issue*create*) ;;
   *) exit 0 ;;
 esac
-if hash python 2>/dev/null; then PY=python; else PY=python3; fi
+# 실행되는 파이썬을 고른다(Windows 스토어 별칭은 이름만 있음, Issue #303). 없으면 알림만 건너뛴다
+PY=""; for c in python3 python; do p="$(command -v "${c}" 2>/dev/null)" && "${p}" -c 'import sys' >/dev/null 2>&1 && { PY="${p}"; break; }; done
+[[ -n "${PY}" ]] || exit 0
 [[ "${0}" == */* ]] && here="${0%/*}" || here=.
 printf '%s' "${input}" | PYTHONIOENCODING=utf-8 "${PY}" "${here}/parent_hint.py"
 exit 0
