@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# secret-read-check 셸 입구(초안, Issue #347). 비밀 파일 이름이 든 명령일 때만 파이썬 본체를 부른다.
+# PreToolUse(Bash|PowerShell) 훅 — secret-read-check 셸 입구(Issue #347, 2026-12-26 기본 반영). 비밀 파일 이름이 든 명령일 때만 파이썬 본체를 부른다.
 # 확인이 목적인 훅이라 판정에 실패하면 확인 창을 띄운다(fail-closed).
 set -u
 IFS= read -r -d '' input || true

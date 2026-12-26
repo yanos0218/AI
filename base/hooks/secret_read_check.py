@@ -1,18 +1,18 @@
-"""secret-read-check 본체(초안, Issue #347). 거부 규칙이 못 보는 인라인 코드 실행의 비밀 파일 접근을 확인한다.
+"""secret-read-check 본체(Issue #347). 거부 규칙이 못 보는 인라인 코드 실행의 비밀 파일 접근을 확인한다.
 python3 -c, node -e, heredoc을 넘긴 python 처럼 코드를 직접 넘기는 명령에 .env·secrets/·SSH 개인키·AWS 자격 증명
 경로가 있으면 ask. 이름을 그대로 적은 cat 같은 읽기는 permissions.deny가 맡지만, 이름을 글롭으로 흐려 적은 것(cat .en*)은
 deny가 못 보므로 이 훅이 따로 ask한다(2026-12-25, Issue #347 시험에서 통과 확인).
 재귀 읽기(grep -r, rg --hidden)는 이름이 없어 폴더를 실제로 걸어 비밀 파일이 있을 때만 ask한다(Issue #347).
 PowerShell 도구는 거부 규칙이 적용되는지 문서에 없어, 이름을 그대로 적은 읽기(Get-Content .env)도 ask한다(Issue #347).
 훅이 못 보는 것: 스크립트 파일 안에서 읽는 것, 파일 이름을 조립하는 것(PowerShell 변수·Join-Path 포함).
-.claude/ 나 base/로 옮길 때 아래 경로 줄을 고친다."""
+"""
 import fnmatch
 import os
 import re
 import shlex
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'base', 'hooks'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hooklib as h  # noqa: E402
 
 SECRET = re.compile(r'(?<![\w.-])\.env(?:\.(?!example\b|sample\b|template\b)[\w-]+)?(?![\w.-])'

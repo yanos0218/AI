@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# drafts/hooks/secret-read-check.sh 시험(Issue #347). 명령을 실행하지 않고 판정만 본다.
+# base/hooks/secret-read-check.sh 시험(Issue #347). 명령을 실행하지 않고 판정만 본다.
 #   bash tests/test-secret-read-check.sh
 set -u
 cd "$(dirname "${0}")/.." || exit 1
@@ -12,7 +12,7 @@ mkdir -p "${tmp}/clean/src"
 check() { # $1: 이름, $2: 기대(ask|pass), $3: 명령
   local out got=pass
   out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}))' "$3" "${tmp}/clean" |
-    bash drafts/hooks/secret-read-check.sh)"
+    bash base/hooks/secret-read-check.sh)"
   case "${out}" in *'"ask"'*) got=ask ;; esac
   if [[ "${got}" == "$2" ]]; then echo "  ok    $1"; pass=$((pass + 1))
   else echo "  FAIL  $1 (기대 $2, 실제 ${got}) ${out}"; fail=$((fail + 1)); fi
@@ -61,7 +61,7 @@ mkdir -p "${tmp}/with-env/sub" "${tmp}/with-secrets/secrets" "${tmp}/example-onl
 check_in() { # $1: 이름, $2: 기대, $3: cwd, $4: 명령
   local out got=pass
   out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}))' "$4" "$3" |
-    bash drafts/hooks/secret-read-check.sh)"
+    bash base/hooks/secret-read-check.sh)"
   case "${out}" in *'"ask"'*) got=ask ;; esac
   if [[ "${got}" == "$2" ]]; then echo "  ok    $1"; pass=$((pass + 1))
   else echo "  FAIL  $1 (기대 $2, 실제 ${got}) ${out}"; fail=$((fail + 1)); fi
@@ -88,7 +88,7 @@ check_in '재귀 깨끗한 폴더만 지정' pass "${tmp}" 'grep -r TOKEN clean'
 check_ps() { # $1: 이름, $2: 기대, $3: cwd, $4: 명령
   local out got=pass
   out="$(PYTHONIOENCODING=utf-8 "${PY}" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}, separators=(",",":")))' "$4" "$3" |
-    bash drafts/hooks/secret-read-check.sh)"
+    bash base/hooks/secret-read-check.sh)"
   case "${out}" in *'"ask"'*) got=ask ;; esac
   if [[ "${got}" == "$2" ]]; then echo "  ok    $1"; pass=$((pass + 1))
   else echo "  FAIL  $1 (기대 $2, 실제 ${got}) ${out}"; fail=$((fail + 1)); fi
