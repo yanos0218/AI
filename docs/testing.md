@@ -65,6 +65,9 @@ SessionStart 알림이나 PreToolUse 경고가 Claude에게 실제로 도착하�
 - `settings.json` 권한 규칙 편집
   - 자동 모드 분류기가 Claude의 `.claude/settings.json` 권한 규칙 편집을 막고, 승인했다고 말해도 풀리지 않음(2026-10-27, [Issue #230](https://github.com/yanos0218/AI/issues/230)).
   - 사용자가 직접 입력하고 Claude는 넣을 위치와 내용만 제시함.
+- 권한 모드를 지정하는 수동 시험
+  - 모드 바꾸는 법과 화면에서 현재 표시를 확인하라는 말을 함께 적고, 시험 뒤 세션 기록의 `permissionMode`로 모드를 확인함
+  - 2026-12-26 [Issue #347](https://github.com/yanos0218/AI/issues/347) 시험에서 "Auto로 둔다"만 적어 새 대화가 `default` 모드인 채 다시 시험함.
 - 확인 창이 떴는지 여부
   - Claude는 화면에 뜬 확인 창을 볼 수 없어 사용자 관찰만 근거임.
   - "못 본 것 같다" 같은 기억에 기댄 결과는 이슈에 약한 근거와 표본 수를 함께 적음(2026-10-27, [Issue #228](https://github.com/yanos0218/AI/issues/228)).
