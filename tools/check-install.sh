@@ -22,18 +22,19 @@ drift=0
 section() { printf '\n== %s\n' "${1}"; }
 same_or_diff() { # $1=base 파일, $2=설치본
   if [[ ! -e "${2}" ]]; then echo "  MISSING  ${2}"; drift=1
-  elif diff -q "${1}" "${2}" >/dev/null; then echo "  same     ${2}"
+  elif cmp -s "${1}" "${2}"; then echo "  same     ${2}"
   else echo "  DIFF     ${2}  (diff ${1} ${2})"; drift=1; fi
 }
 
 run_checks() {
   section "기본 영역 ↔ 설치본"
   same_or_diff base/claude-md/CLAUDE.md "${CLAUDE_HOME}/CLAUDE.md"
-  for f in base/hooks/*.sh base/hooks/*.py; do same_or_diff "${f}" "${CLAUDE_HOME}/hooks/$(basename "${f}")"; done
-  for f in base/agents/*.md; do same_or_diff "${f}" "${CLAUDE_HOME}/agents/$(basename "${f}")"; done
-  for f in base/claude-md-details/*.md; do same_or_diff "${f}" "${CLAUDE_HOME}/claude-md-details/$(basename "${f}")"; done
+  # 파일 이름은 basename 대신 ${f##*/}로 뽑는다. 파일마다 프로세스를 띄우면 Windows에서 느리다(Issue #368)
+  for f in base/hooks/*.sh base/hooks/*.py; do same_or_diff "${f}" "${CLAUDE_HOME}/hooks/${f##*/}"; done
+  for f in base/agents/*.md; do same_or_diff "${f}" "${CLAUDE_HOME}/agents/${f##*/}"; done
+  for f in base/claude-md-details/*.md; do same_or_diff "${f}" "${CLAUDE_HOME}/claude-md-details/${f##*/}"; done
   for d in base/skills/*/; do
-    n="$(basename "${d}")"; [[ "${n}" == _* ]] && continue
+    n="${d%/}"; n="${n##*/}"; [[ "${n}" == _* ]] && continue
     # 파이썬 캐시(__pycache__)는 비교하지 않는다. 시험하다 생긴 캐시로 거짓 DIFF가 났다(Issue #160)
     if [[ ! -d "${CLAUDE_HOME}/skills/${n}" ]]; then echo "  MISSING  ${CLAUDE_HOME}/skills/${n}"; drift=1
     elif diff -rq -x __pycache__ "${d}" "${CLAUDE_HOME}/skills/${n}" >/dev/null; then echo "  same     ${CLAUDE_HOME}/skills/${n}"
@@ -51,7 +52,7 @@ run_checks() {
   section "사용자 모듈 규칙 ${CLAUDE_HOME}/rules/ (base/rules/에 없는 것은 승격 후보)"
   if [[ -d "${CLAUDE_HOME}/rules" ]] && ls "${CLAUDE_HOME}/rules"/*.md >/dev/null 2>&1; then
     for f in "${CLAUDE_HOME}/rules"/*.md; do
-      n="$(basename "${f}")"
+      n="${f##*/}"
       if [[ -e "base/rules/${n}" ]]; then same_or_diff "base/rules/${n}" "${f}"; else echo "  NEW      ${f}"; fi
     done
   else echo "  (없음)"; fi
@@ -65,13 +66,14 @@ run_checks() {
     && { [[ -n "${WSL_DISTRO_NAME:-}" ]] || grep -qi microsoft /proc/version 2>/dev/null; }; then win_code=1; fi
   if [[ -z "${CODE}" ]]; then echo "  (code 명령 없음 — VS Code에서 'Shell Command: Install code command')"
   else
-    installed="$("${CODE}" --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]')"
-    missing=0; total=0
+    # 줄마다 tr·grep을 띄우지 않는다. 소문자 변환은 한 번에 하고 대조는 bash로(3.2에는 ${x,,}가 없음, Issue #368)
+    installed="$("${CODE}" --list-extensions 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -d '\r')"
+    missing=0; total=0; nl=$'\n'
     while read -r ext; do
-      ext="${ext%%#*}"; ext="$(echo "${ext}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"; [[ -z "${ext}" ]] && continue
+      ext="${ext%%#*}"; ext="${ext//[[:space:]]/}"; [[ -z "${ext}" ]] && continue
       total=$((total+1))
-      if ! grep -qx "${ext}" <<<"${installed}"; then echo "  MISSING  ${ext}"; missing=$((missing+1)); fi
-    done < base/vscode/extensions.txt
+      if [[ "${nl}${installed}${nl}" != *"${nl}${ext}${nl}"* ]]; then echo "  MISSING  ${ext}"; missing=$((missing+1)); fi
+    done < <(tr '[:upper:]' '[:lower:]' < base/vscode/extensions.txt)
     extra=$(( $(grep -c . <<<"${installed}") - total + missing ))
     if [[ "${missing}" = 0 ]]; then echo "  same     기본 목록 ${total}개 전부 설치됨 (목록 밖 ${extra}개는 그대로 둔다)"
     elif [[ "${win_code}" = 1 ]]; then echo "  (WSL — 위 code는 Windows VS Code라 빠진 ${missing}개를 판정에 넣지 않음. Windows VS Code는 Windows에서 base/vscode/install.ps1, WSL 안 VS Code(Remote - WSL)는 WSL 쪽 code가 PATH에 먼저 오게 한 뒤 bash base/vscode/install.sh)"
