@@ -9,6 +9,7 @@
 
 ### Added
 
+- 이 저장소 전용 훅 `.claude/hooks/comment-heading.sh`(PreToolUse)와 시험 `tests/test-comment-heading.sh`. `gh issue comment` 본문이 `- 결과`처럼 목록 항목을 소제목으로 둘 이상 쓰면 거절하고 `###` 제목으로 안내함([Issue #366](https://github.com/yanos0218/AI/issues/366))
 - `tools/reco-scan.py`. 이 기기의 대화 기록에서 "다음 추천" 문단이 이슈 댓글을 읽지 않았거나 낡은 채 쓰였는지 저장소별 건수로 출력하며 대화 내용은 출력하지 않음([Issue #373](https://github.com/yanos0218/AI/issues/373))
 
 ### Changed

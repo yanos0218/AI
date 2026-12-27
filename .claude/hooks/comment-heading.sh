@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# comment-heading 셸 입구(초안). 이슈 댓글을 올리는 명령일 때만 파이썬 본체(comment_heading.py)를 부른다.
+# comment-heading 셸 입구(이 저장소 전용, Issue #366). 이슈 댓글을 올리는 명령일 때만 파이썬 본체(comment_heading.py)를 부른다.
 # 형식 검사라 판정에 실패하면 막지 않는다(fail-open).
 #
-# 사용법(설정 등록 예, 아직 등록하지 않음):
-#   PreToolUse(Bash|PowerShell)  bash drafts/hooks/comment-heading.sh
+# 등록(.claude/settings.json):
+#   PreToolUse(Bash|PowerShell)  bash .claude/hooks/comment-heading.sh
 set -u
 IFS= read -r -d '' input || true
 case "${input}" in

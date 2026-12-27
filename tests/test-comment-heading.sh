@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# drafts/hooks/comment-heading.sh 시험. 댓글 본문의 소제목을 목록 항목으로 쓰면 거절한다.
+# .claude/hooks/comment-heading.sh 시험. 댓글 본문의 소제목을 목록 항목으로 쓰면 거절한다.
 # shellcheck disable=SC2016,SC2034  # 작은따옴표 문장은 chk가 eval함
 set -u
 cd "$(dirname "$0")/.." || exit 1
-HOOK="${PWD}/drafts/hooks/comment-heading.sh"
+HOOK="${PWD}/.claude/hooks/comment-heading.sh"
 T="$(mktemp -d)"
 trap 'rm -rf "${T}"' EXIT
 fail=0 n=0
