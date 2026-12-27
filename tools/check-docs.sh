@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 문서 상한·필수 파일 검사. CI(lint.yml)와 로컬에서 같은 스크립트를 쓴다.
-# 상한을 넘으면 "줄여라"가 아니라 "docs/로 분리하거나 항목을 파일로 빼라"는 신호다(CLAUDE.md "문서 규칙").
+# 상한을 넘으면 "줄여라"가 아니라 "docs/로 분리하거나 항목을 파일로 빼라"는 신호다(.claude/rules/docs.md).
 set -u
 cd "$(dirname "${0}")/.." || exit 1
 fail=0

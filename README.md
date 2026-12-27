@@ -46,6 +46,7 @@
 | [docs/decisions.md](docs/decisions.md) | 굳어진 결정 사항(주제별)<br>"다시 묻지 말 것" 목록 |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | 진행 보드<br>자산별 단계(계획→초안→검증→기본)와 기기별 배포 상태. 할 일은 GitHub Issues(라벨 `task`/`bug`) |
 | [docs/versioning.md](docs/versioning.md) | 이 저장소의 버전·릴리즈 규칙 |
+| [.claude/rules/docs.md](.claude/rules/docs.md) | 문서 역할·줄 수 상한·형식·링크 규칙(자동 로드) |
 | [docs/install.md](docs/install.md) | 기기·웹별 설치 상세 |
 | [docs/github.md](docs/github.md) | GitHub를 어디까지 쓰는지, Actions 한도, Claude와 어떻게 엮는지 |
 | [docs/repo-standard.md](docs/repo-standard.md) | GitHub를 쓰는 모든 저장소의 최소선 체크리스트와 저장소별 현황 |

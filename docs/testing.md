@@ -75,6 +75,14 @@ SessionStart 알림이나 PreToolUse 경고가 Claude에게 실제로 도착하�
   - 새 세션이 시험 폴더에서 열렸는지는 `~/.claude/projects/` 아래에 그 폴더 이름의 기록 폴더가 있는지로 봄(2026-10-21, 원래 저장소에서 열려 시험이 무효였던 사례).
   - 답변에 전역 훅 알림만 있고 저장소 훅 알림이 없으면 훅 실패가 아니라 폴더를 잘못 연 것인지 먼저 의심함.
 
+## `/model` 대화형 시험
+
+`/model <이름>`과 선택기의 enter는 `~/.claude/settings.json`의 기본 모델을 바꿈([models.md](models.md)). 시험이 사용자 설정을 남기지 않게 아래 순서를 지킴.
+
+- 시험 전에 `~/.claude/settings.json`을 스크래치패드에 백업함
+- 별칭 환경 변수는 `env -u ANTHROPIC_DEFAULT_OPUS_MODEL -u ANTHROPIC_DEFAULT_SONNET_MODEL`로 뺌
+- 끝나면 백업을 되돌리고 `cmp`로 원본과 같은지 확인함
+
 ## 세 OS에서 도는 스크립트 쓰기
 
 Windows(Git Bash, bash 5, gawk)에서만 시험하면 Mac(bash 3.2, BSD 도구)에서 조용히 틀림. 2026-09-28~29에 같은 부류 버그 6건([Issue #151](https://github.com/yanos0218/AI/issues/151)·[Issue #154](https://github.com/yanos0218/AI/issues/154)·[Issue #162](https://github.com/yanos0218/AI/issues/162) 등).
