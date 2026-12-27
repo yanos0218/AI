@@ -23,6 +23,10 @@
 - 월 점검의 대화 기록 검토 항목에서 `tools/eng-scan.py`로 월별 영어 우세 비율을 재고, 오탐을 빼고도 3% 이상이면 훅 검토 이슈를 열게 함([Issue #374](https://github.com/yanos0218/AI/issues/374))
 - 월 점검의 대화 기록 검토 항목에서 `tools/reco-scan.py`로 댓글을 읽지 않은 "다음 추천"을 세고, 실제 위반이 있으면 `Stop` 훅 초안을 제안하게 함([Issue #373](https://github.com/yanos0218/AI/issues/373))
 
+### Fixed
+
+- `check-install.sh`가 설정 변경 이력 파일이 아직 없을 때 "훅 미설치"라고 표시하던 것을 "아직 기록 없음"으로 고침. 설치 직후에도 그렇게 나왔음([Issue #376](https://github.com/yanos0218/AI/issues/376))
+
 ## [0.19.0] - 2026-12-26
 
 ### Added

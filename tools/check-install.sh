@@ -96,7 +96,7 @@ PY
   [[ "${found}" = 1 ]] || echo "  (없음, ${PROJECTS_ROOT}/*/.claude/settings.local.json 기준)"
 
   section "설정 변경 이력 ${CLAUDE_HOME}/config-changelog.md (config-changelog 훅이 쓰는 파일)"
-  if [[ -f "${CLAUDE_HOME}/config-changelog.md" ]]; then tail -n 20 "${CLAUDE_HOME}/config-changelog.md" | sed 's/^/  /'; else echo "  (아직 없음 — 훅 미설치)"; fi
+  if [[ -f "${CLAUDE_HOME}/config-changelog.md" ]]; then tail -n 20 "${CLAUDE_HOME}/config-changelog.md" | sed 's/^/  /'; else echo "  (아직 기록 없음 — 설정이 바뀌면 config-changelog 훅이 만든다)"; fi
 }
 
 if [[ "${QUIET}" = 1 ]]; then run_checks >/dev/null; else run_checks; fi
