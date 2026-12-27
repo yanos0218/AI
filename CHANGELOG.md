@@ -17,6 +17,7 @@
 - 전역 지침 검증 절에 도구로 확인할 수 있는 항목은 미검증으로 보고하기 전에 확인하고, 남기면 이유를 적게 함([Issue #371](https://github.com/yanos0218/AI/issues/371))
 - 전역 지침 코드 절에 승인 뒤 착수하거나 이슈를 만들기 전에 새로 확인한 문제·파생 문제를 짧게 먼저 적고, 달라진 것이 없으면 한 줄로 그렇게 쓰게 함([Issue #372](https://github.com/yanos0218/AI/issues/372))
 - 월 점검의 대화 기록 검토 항목에서 `tools/eng-scan.py`로 월별 영어 우세 비율을 재고, 오탐을 빼고도 3% 이상이면 훅 검토 이슈를 열게 함([Issue #374](https://github.com/yanos0218/AI/issues/374))
+- 월 점검의 대화 기록 검토 항목에서 `tools/reco-scan.py`로 댓글을 읽지 않은 "다음 추천"을 세고, 실제 위반이 있으면 `Stop` 훅 초안을 제안하게 함([Issue #373](https://github.com/yanos0218/AI/issues/373))
 
 ## [0.19.0] - 2026-12-26
 

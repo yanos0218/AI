@@ -16,6 +16,7 @@
   - 사용자가 요청하면 self-audit 스킬 실행(최근 세션 기록을 직접 읽음, 비용 발생). 두 번 이상 반복된 것만 전역 지침 후보로 Issue 등록
   - 모델 새 버전이 나온 달에는 대화창에서 `/doctor prompt-audit`도 한 번 돌림. `self-audit`가 못 보는 지침·스킬 문서의 경로 존재 확인, 지침 파일끼리 충돌, 이력 서술을 봄(비교 결과는 [Issue #234](https://github.com/yanos0218/AI/issues/234))
   - `python3 tools/eng-scan.py --examples 40`(Windows는 `python`)으로 그 기기의 월별 영어 우세 비율을 잼. API 오류 메시지 같은 오탐을 빼고도 3% 이상이면 훅 검토 이슈를 엶(기준은 [Issue #223](https://github.com/yanos0218/AI/issues/223), 훅 가능 범위는 [Issue #374](https://github.com/yanos0218/AI/issues/374))
+  - `python3 tools/reco-scan.py --since <지난 점검일> --detail`(Windows는 `python`)로 댓글을 안 읽고 쓴 "다음 추천"을 셈. 시험 대화를 뺀 실제 위반이 있으면 [Issue #373](https://github.com/yanos0218/AI/issues/373)의 `Stop` 훅 설계로 초안 착수를 제안함
   - 시험 없이 반영한 알림성 전역 지침 문안(drafts/README.md 승격 조건 1)이 지난 점검 이후 지켜졌는지도 함께 확인. 안 지켜졌으면 문안 보강이나 훅 후보로 Issue(#182)
 - [ ] 6. 스킬 재시험
   - base/skills/* 각 3시나리오를 tests/test-skill.sh 로 (Sonnet). 실패하면 초안으로 내려 수정
