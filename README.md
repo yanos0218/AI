@@ -34,7 +34,7 @@
 
 ### ② `drafts/` — 만드는 중인 것 (작업 영역)
 
-`base/`와 같은 구조로 초안을 두고, 시험을 통과하면 ①로 옮김. 배포·pack 대상이 아님. 승격 절차는 [drafts/README.md](drafts/README.md). 초안 목록과 단계는 [docs/PROGRESS.md §0](docs/PROGRESS.md#0-자산-현황--단계와-배포-상태) 표.
+`base/`와 같은 구조로 초안을 두고, 시험을 통과하면 ①로 옮김. 배포·pack 대상이 아님. 승격 절차는 [drafts/README.md](drafts/README.md). 초안별 진행 상황은 GitHub Issues.
 
 ### ③ `docs/` — 이 저장소를 운영하기 위한 문서
 
@@ -44,7 +44,7 @@
 | [docs/operating-flow.md](docs/operating-flow.md) | 구성 요소가 적용되는 곳, 훅이 도는 시점, 세션·자산·배포·릴리즈·점검 흐름 |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Claude가 새 대화를 시작할 때 읽는 입구<br>지금 상태, 작업 종류별 문서 지도, 핵심 원칙 |
 | [docs/decisions.md](docs/decisions.md) | 굳어진 결정 사항(주제별)<br>"다시 묻지 말 것" 목록 |
-| [docs/PROGRESS.md](docs/PROGRESS.md) | 진행 보드<br>자산별 단계(계획→초안→검증→기본)와 기기별 배포 상태. 할 일은 GitHub Issues(라벨 `task`/`bug`) |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | 진행 보드<br>자산 단계(계획→초안→검증→기본)의 뜻과 기기별 설치 버전. 할 일은 GitHub Issues(라벨 `task`/`bug`) |
 | [docs/versioning.md](docs/versioning.md) | 이 저장소의 버전·릴리즈 규칙 |
 | [.claude/rules/docs.md](.claude/rules/docs.md) | 문서 역할·줄 수 상한·형식·링크 규칙(자동 로드) |
 | [docs/install.md](docs/install.md) | 기기·웹별 설치 상세 |

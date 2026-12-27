@@ -14,6 +14,7 @@
 
 ### Changed
 
+- 진행 보드의 자산별 단계·배포 표를 삭제함. 단계는 파일이 있는 폴더, 남은 확인은 이슈로 보고 `docs/PROGRESS.md`에는 설치 버전 표를 남김([Issue #375](https://github.com/yanos0218/AI/issues/375), 남은 항목은 [Issue #376](https://github.com/yanos0218/AI/issues/376))
 - 전역 지침 검증 절에 도구로 확인할 수 있는 항목은 미검증으로 보고하기 전에 확인하고, 남기면 이유를 적게 함([Issue #371](https://github.com/yanos0218/AI/issues/371))
 - 전역 지침 코드 절에 승인 뒤 착수하거나 이슈를 만들기 전에 새로 확인한 문제·파생 문제를 짧게 먼저 적고, 달라진 것이 없으면 한 줄로 그렇게 쓰게 함([Issue #372](https://github.com/yanos0218/AI/issues/372))
 - 월 점검의 대화 기록 검토 항목에서 `tools/eng-scan.py`로 월별 영어 우세 비율을 재고, 오탐을 빼고도 3% 이상이면 훅 검토 이슈를 열게 함([Issue #374](https://github.com/yanos0218/AI/issues/374))

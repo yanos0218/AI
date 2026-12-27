@@ -1,6 +1,6 @@
 # 구성과 운영 흐름
 
-README가 "무엇이 어디에 있는지"라면, 이 문서는 "그것들이 어떻게 이어지고 어떤 순서로 돌아가는지"를 적음. 자산별 현재 단계와 기기별 설치 상태는 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본임.
+README가 "무엇이 어디에 있는지"라면, 이 문서는 "그것들이 어떻게 이어지고 어떤 순서로 돌아가는지"를 적음. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본임.
 
 ## 한눈에 보기
 
@@ -74,7 +74,7 @@ flowchart LR
 | 답변 끝 | `usage-dashboard` 스킬의 `usage.sh hook`<br>토큰 사용 기록, 켜 뒀을 때만, 백그라운드 | `session-end-check.sh`<br>문서 갱신 누락 안내 |
 | verifier 에이전트 안 | `verifier-guard.sh`<br>쓰기·커밋 명령 차단 | - |
 
-- 초안을 시험하느라 임시로 등록한 훅은 PROGRESS §0 해당 행에 적음.
+- 초안을 시험하느라 임시로 등록한 훅은 해당 이슈 댓글에 적음.
 - 저장소 전용 훅은 `${CLAUDE_PROJECT_DIR}` 기준 절대 경로로 등록함. 상대 경로면 작업 폴더를 옮겼을 때 훅을 못 찾음.
 - `if` 조건은 명령 이름만 씀(`Bash(git *)`). `Bash(git commit *)`처럼 인자까지 쓰면 `$()`·heredoc이 든 명령에서 조건과 상관없이 발동해, 조건 여러 개가 같은 훅을 동시에 여러 번 띄움(2026-09-28 실측 6개).
   - 훅은 명령이 실행되기 전에 돌아, `git add x && git commit` 한 줄이면 스테이징 목록이 비어 검사가 빠짐(2026-10-21 실측, [Issue #192](https://github.com/yanos0218/AI/issues/192)). `if` 조건과는 무관함(처음에 `if` 탓으로 잘못 진단했다가 정정).
@@ -104,7 +104,7 @@ flowchart LR
 2. 초안
    - [drafts/](../drafts/README.md)에 만듦.
 3. 검증
-   - 스킬은 [tests/test-skill.sh](../tests/test-skill.sh), 에이전트는 [tests/test-agent.sh](../tests/test-agent.sh), 훅은 시험 스크립트와 실제 명령으로 시험함. 결과는 Issue 댓글과 PROGRESS §0에 남김.
+   - 스킬은 [tests/test-skill.sh](../tests/test-skill.sh), 에이전트는 [tests/test-agent.sh](../tests/test-agent.sh), 훅은 시험 스크립트와 실제 명령으로 시험함. 결과는 Issue 댓글에 남김.
 4. 기본
    - 사용자가 "기본에 반영해"라고 하면 `base/`로 옮기고 `install.sh`로 이 기기에 설치함.
 

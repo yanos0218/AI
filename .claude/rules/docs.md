@@ -2,11 +2,11 @@
 
 [CLAUDE.md](../../CLAUDE.md)에서 분리한 지침(2026-12-27, 줄 수 상한). 세션 시작 때 자동으로 로드된다.
 
-- 파일마다 역할이 하나다. README = 입구(구조·설치 요약·링크). HANDOFF = 새 세션의 입구(지금 상태 **4줄 이하 + 링크**, 문서 지도, 핵심 원칙, 결정 사항은 `docs/decisions.md`로 분리). PROGRESS = 자산 단계·배포 표 + 완료 이력. 할 일은 GitHub Issues. 상세 주제는 `docs/<주제>.md` 하나씩.
+- 파일마다 역할이 하나다. README = 입구(구조·설치 요약·링크). HANDOFF = 새 세션의 입구(지금 상태 **4줄 이하 + 링크**, 문서 지도, 핵심 원칙, 결정 사항은 `docs/decisions.md`로 분리). PROGRESS = 자산 단계의 뜻 + 설치 버전 표. 할 일은 GitHub Issues. 상세 주제는 `docs/<주제>.md` 하나씩.
 - 줄 수 상한(`tools/check-docs.sh`가 CI에서 검사): README 120, `CLAUDE.md` 60, `base/claude-md/CLAUDE.md` 200, HANDOFF 40, PROGRESS 300, CHANGELOG 400, SKILL.md 80. HANDOFF는 4,500바이트 상한도 있음(한 줄에 이력이 쌓이는 것 방지, [Issue #308](https://github.com/yanos0218/AI/issues/308)).
   - 넘으면 줄이는 게 아니라 **분리**한다
     - README는 `docs/`로.
-    - PROGRESS는 §0 표만 담으므로 보통 넘지 않는다.
+    - PROGRESS는 설치 버전 표 위주라 보통 넘지 않는다.
 - 새 주제를 README에 절로 추가하지 않는다. `docs/`에 파일을 만들고 README 구조 목록에 한 줄 + 링크.
 - 형식: markdownlint 통과(MD013 제외), Keep a Changelog, 릴리즈 노트는 음슴체, 표는 헤더 구분선 정렬.
 - 링크
