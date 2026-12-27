@@ -9,7 +9,7 @@
 | `.md` 문서 | `npx markdownlint-cli2 "**/*.md"`<br>`bash tools/check-docs.sh`<br>`python3 tools/check-doc-sync.py`<br>`PYTHONPATH=base/hooks python3 base/hooks/format_check.py scan md <파일...>` | CI와 같이 모든 `.md`, 제외 폴더는 `.markdownlint-cli2.jsonc`. 줄 길이(MD013)는 무시<br>검사한 수는 `Linting: N files`, 마지막 줄 `0 issues in 0 files`는 "문제 있는 파일 0개"라는 뜻<br>줄 수 상한과 HANDOFF 바이트 상한은 [CLAUDE.md](../CLAUDE.md) "문서 규칙"<br>`check-docs.sh` 마지막의 "검사한 줄 수 상한 파일: N개"가 0이면 실패(2026-10-26, [Issue #224](https://github.com/yanos0218/AI/issues/224))<br>`scan md`는 저장 훅과 같은 판정으로 목록 줄바꿈·번호 인접·문장형 종결을 검사함, 대상은 `docs/`·README·CHANGELOG·`drafts/`, `check-docs.sh`가 끝에 같이 돌리고 CI도 이 스크립트를 부름(대상 목록의 유일한 정의, 검사한 수는 "형식 검사 대상 .md N개", 0개면 실패, [Issue #261](https://github.com/yanos0218/AI/issues/261)·[Issue #274](https://github.com/yanos0218/AI/issues/274)) |
 | 셸 스크립트 | `npx shellcheck -S warning <파일>` | CI 대상은 [.github/workflows/lint.yml](../.github/workflows/lint.yml)(2026-10-26 기준 40개)<br>모든 스크립트를 `${var}`·`[[ ]]` 스타일로 씀<br>`--enable=all`이 더 잡는 것은 전부 스타일이라 쓰지 않음(2026-09-13 확인) |
 | 파이썬 | `python3 -m py_compile <파일>` | Rocky Linux 8 기본 파이썬이 3.6.8이라 훅·도구는 3.6에서도 돌게 씀, 3.7 이상 전용 기능 금지는 아래 "세 OS에서 도는 스크립트 쓰기" |
-| 훅 | [tests/test-hooks-py.sh](../tests/test-hooks-py.sh)<br>[tests/test-session-start-check.sh](../tests/test-session-start-check.sh)<br>[tests/test-format-guard.sh](../tests/test-format-guard.sh)<br>[tests/test-handoff-stale-check.sh](../tests/test-handoff-stale-check.sh)<br>[tests/test-git-guardrails.sh](../tests/test-git-guardrails.sh)<br>[tests/test-notify.sh](../tests/test-notify.sh)<br>[tests/test-doc-drift.sh](../tests/test-doc-drift.sh)<br>[tests/test-reco-hint.sh](../tests/test-reco-hint.sh)<br>[tests/test-parent-hint.sh](../tests/test-parent-hint.sh)<br>[tests/test-close-check.sh](../tests/test-close-check.sh)<br>[tests/test-repo-hooks.sh](../tests/test-repo-hooks.sh)<br>[tests/test-subissue-check.sh](../tests/test-subissue-check.sh)<br>[tests/test-comment-heading.sh](../tests/test-comment-heading.sh)<br>[tests/test-python-check.sh](../tests/test-python-check.sh)<br>[tests/test-secret-read-check.sh](../tests/test-secret-read-check.sh)<br>[tests/test-statusline.sh](../tests/test-statusline.sh)<br>[tests/test-live-idle.sh](../tests/test-live-idle.sh) | 판정 사례·실패 시 동작(세 운영체제 CI)<br>설정 낡음 판정(세 운영체제 CI, 전체 이력과 태그 필요)<br>형식 검사 게시 전·저장 후(세 운영체제 CI)<br>HANDOFF 낡음 알림, 가짜 `gh`로 12건(세 운영체제 CI)<br>git-guardrails 오류 안전망·`onFailure` 등록·옵션이 낀 git 명령·인자가 낀 위험 명령·낱말 경계(`digit push` 통과, 여러 줄 명령 판정) 시험(세 운영체제 CI, 다른 훅 파일은 `GG_HOOK=<경로>`로 시험)<br>알림 훅 초안 분기·임계·주입 방지(세 운영체제 CI)<br>문서 낡음 알림 훅, 임시 git 저장소 사례 48건(세 운영체제 CI). 실제 커밋 재생은 `git diff --binary -M <부모> <커밋>`을 부모 상태에 `git apply --index`로 얹고 훅을 돌려 경고 건수와 시간을 셈(오탐 측정, 승격 전 다른 저장소에서도 반복)<br>추천 전 댓글 확인 지침 주입 훅(세 운영체제 CI)<br>이슈 부모 연결 안내 훅 초안(세 운영체제 CI)<br>이슈 닫기 검사 훅, 가짜 `gh`로 통과·차단·확인 사례, `검증 제외` 항목의 확인 사유와 닫힌 뒤 검사 포함(세 운영체제 CI)<br>커밋 전 검사·세션 끝 안내·`gh` 간격 훅, 임시 저장소 시험(세 운영체제 CI)<br>남은 작업 이슈 번호 검사 훅(세 운영체제 CI)<br>댓글 소제목 검사 훅(세 운영체제 CI)<br>파이썬 부재 안내·확인 훅 초안(세 운영체제 CI)<br>비밀 파일 읽기 확인 훅(세 운영체제 CI)<br>상태줄 한도 사용률(세 운영체제 CI)<br>실시간 현황 자동 종료·화면 없는 환경 안내 |
+| 훅 | 아래 "훅 시험" 표에서 바꾼 훅의 시험 | 세 운영체제 CI가 돌림 |
 | 스킬 | [tests/test-skill.sh](../tests/test-skill.sh)<br>[tests/test-live-status.sh](../tests/test-live-status.sh)<br>[tests/test-pdf2md.sh](../tests/test-pdf2md.sh) | 새 세션 발동 시험, 방법은 [skill-development.md](skill-development.md) "시험 방법"<br>보고·안내 문장만 바뀐 수정은 문안 검토([drafts/README.md](../drafts/README.md) 승격 조건 1, [Issue #181](https://github.com/yanos0218/AI/issues/181))<br>실시간 현황 스킬은 가짜 목록·가짜 실행 파일로 상태 추적·HTTP·개인정보를 확인하고 화면 모양은 사용자가 직접 봄(세 운영체제 CI)<br>PDF 변환 판정 함수는 가짜 입력으로 확인(세 운영체제 CI), 실제 변환은 CI에 MarkItDown이 없어 `pdf2md.py`를 바꾼 뒤 가상환경에서 2단·1단·표·깨진 표본을 직접 돌림([Issue #297](https://github.com/yanos0218/AI/issues/297), [Issue #298](https://github.com/yanos0218/AI/issues/298)) |
 | 에이전트 | [tests/test-agent.sh](../tests/test-agent.sh) | 위임 대상·도구 호출·훅 차단 |
 | 전역 지침 | 문안 위험도별 기준([drafts/README.md](../drafts/README.md) 승격 조건 1) | 막는·승인 흐름 문안은 반영 전 1회로 실제로 틀리는지 먼저 본 뒤 반영 후 2회<br>사고 근거 알림성 문안은 문안 검토, 준수는 월 점검 self-audit |
@@ -44,6 +44,33 @@
   - 세션이 "했다"고 말한 것과 실제 파일 변경을 대조함.
 - 검사가 실제로 몇 개를 봤는지 확인함
   - 0줄로 세거나 파일을 건너뛰고 "통과"로 끝난 일이 2026-09-28~29에 세 번 있었음([Issue #151](https://github.com/yanos0218/AI/issues/151)·[Issue #161](https://github.com/yanos0218/AI/issues/161)).
+
+## 훅 시험
+
+훅이 언제 돌고 무엇을 하는지는 [operating-flow.md](operating-flow.md#훅이-도는-시점). 여기는 시험이 확인하는 것만 적음.
+
+| 시험 | 확인하는 것 |
+| --- | --- |
+| [tests/test-hooks-py.sh](../tests/test-hooks-py.sh) | 파이썬 본체 훅 판정 사례, 파이썬 없음·깨진 입력 때 막는 훅은 막고 기록 훅은 통과하는지, 한글 기록 |
+| [tests/test-session-start-check.sh](../tests/test-session-start-check.sh) | 설정 낡음 판정(원격 앞섬·문서만 바뀐 커밋·옛 버전 파일 형식·fetch 주기·패키지 설치의 최신 릴리즈 태그 비교, CI는 전체 이력과 태그 필요) |
+| [tests/test-format-guard.sh](../tests/test-format-guard.sh) | 형식 검사의 명령 형태별(커밋·이슈·PowerShell·heredoc) 게시 전 판정과 `.md` 저장 후 판정 |
+| [tests/test-handoff-stale-check.sh](../tests/test-handoff-stale-check.sh) | HANDOFF 낡음 알림(닫힌 이슈 참조 알림, 닫혔다고 밝힌 표기 제외), 가짜 `gh`로 12건 |
+| [tests/test-git-guardrails.sh](../tests/test-git-guardrails.sh) | git-guardrails 오류 안전망·`onFailure` 등록·옵션이 낀 git 명령·인자가 낀 위험 명령·낱말 경계(`digit push` 통과, 여러 줄 명령 판정) 시험(다른 훅 파일은 `GG_HOOK=<경로>`로 시험) |
+| [tests/test-notify.sh](../tests/test-notify.sh) | 알림 훅 초안 분기·임계·주입 방지 |
+| [tests/test-doc-drift.sh](../tests/test-doc-drift.sh) | 문서 낡음 알림 훅, 임시 git 저장소 사례 48건. 실제 커밋 재생은 `git diff --binary -M <부모> <커밋>`을 부모 상태에 `git apply --index`로 얹고 훅을 돌려 경고 건수와 시간을 셈(오탐 측정, 승격 전 다른 저장소에서도 반복) |
+| [tests/test-reco-hint.sh](../tests/test-reco-hint.sh) | 추천 전 댓글 확인 지침 주입 훅 |
+| [tests/test-parent-hint.sh](../tests/test-parent-hint.sh) | 이슈 부모 연결 안내 훅 초안 |
+| [tests/test-close-check.sh](../tests/test-close-check.sh) | 이슈 닫기 검사 훅, 가짜 `gh`로 통과·차단·확인 사례, `검증 제외` 항목의 확인 사유와 닫힌 뒤 검사 포함 |
+| [tests/test-repo-hooks.sh](../tests/test-repo-hooks.sh) | 커밋 전 검사·세션 끝 안내·`gh` 간격 훅, 임시 저장소 시험 |
+| [tests/test-subissue-check.sh](../tests/test-subissue-check.sh) | 남은 작업 이슈 번호 검사 훅 |
+| [tests/test-comment-heading.sh](../tests/test-comment-heading.sh) | 댓글 소제목 검사 훅 |
+| [tests/test-python-check.sh](../tests/test-python-check.sh) | 파이썬 부재 안내·확인 훅 초안 |
+| [tests/test-secret-read-check.sh](../tests/test-secret-read-check.sh) | 비밀 파일 읽기 확인 훅 |
+| [tests/test-statusline.sh](../tests/test-statusline.sh) | 상태줄 한도 사용률 |
+| [tests/test-live-idle.sh](../tests/test-live-idle.sh) | 실시간 현황 자동 종료·화면 없는 환경 안내 |
+| [tests/test-python-pick.sh](../tests/test-python-pick.sh) | 도구·스킬 스크립트의 파이썬 선택, 이름만 보고 `python3`를 고르는 줄이 없는지와 가짜 스토어 별칭이 앞서도 도구가 도는지([Issue #255](https://github.com/yanos0218/AI/issues/255)) |
+| [tests/test-check-cram.sh](../tests/test-check-cram.sh) | 목록 줄바꿈 규칙 검사(`check-cram.sh`·`check-cram.py`) |
+| [tests/test-ci-test.sh](../tests/test-ci-test.sh) | CI에서 시험을 감싸 걸린 시간을 출력하는 `ci-test.sh` |
 
 ## 훅 알림·경고 시험
 
