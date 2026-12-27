@@ -14,6 +14,7 @@
 
 ### Changed
 
+- 등록하지 않았던 "쉬운 설명" 지침 주입 훅 초안과 시험을 삭제함. 같은 취지가 전역 지침에 있음([Issue #376](https://github.com/yanos0218/AI/issues/376))
 - 진행 보드의 자산별 단계·배포 표와 표면별 설치 버전 표를 삭제함. 단계는 파일이 있는 폴더, 남은 확인은 이슈, 설치 버전은 각 기기의 버전 파일로 보고 웹 업로드 버전만 `docs/install.md`에 적음. 표를 대조하던 저장소 훅 `progress-stale-check.sh`와 `check-install.sh`의 기록 줄, `install.sh`의 기록 안내도 없앰([Issue #375](https://github.com/yanos0218/AI/issues/375), 남은 항목은 [Issue #376](https://github.com/yanos0218/AI/issues/376))
 - `config-update` 스킬의 결과 보고에서 없어진 "기록" 줄 전달 문장을 지움([Issue #375](https://github.com/yanos0218/AI/issues/375))
 - 전역 지침 검증 절에 도구로 확인할 수 있는 항목은 미검증으로 보고하기 전에 확인하고, 남기면 이유를 적게 함([Issue #371](https://github.com/yanos0218/AI/issues/371))
