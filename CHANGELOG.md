@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 전역 지침 검증 절에 도구로 확인할 수 있는 항목은 미검증으로 보고하기 전에 확인하고, 남기면 이유를 적게 함([Issue #371](https://github.com/yanos0218/AI/issues/371))
+
 ## [0.19.0] - 2026-12-26
 
 ### Added
