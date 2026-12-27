@@ -267,6 +267,9 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 ## Claude.ai (웹 · 데스크톱 · Cowork)
 
+- 웹에 올라간 버전(손으로 올리므로 올릴 때 여기를 고침)
+  - 스킬 3개 `v0.11.4`(2026-09-19~20), Project instructions `v0.19.0`(2026-12-27)
+
 1. `bash tools/pack.sh` → `dist/<스킬이름>.zip` 생성
 2. Claude.ai **Customize → Skills → + → Upload a skill**에서 zip 업로드
 3. 공통 지침은 프로젝트(Project)의 **Project instructions**에 `dist/claude-md-web.md` 내용을 붙여넣어 대체

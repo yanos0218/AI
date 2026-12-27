@@ -68,7 +68,7 @@ out="$(sessionend)"
 chk '바뀐 것이 없으면 출력 없음'              '[[ -z "${out}" ]]'
 echo 'x=1' > "${R}/base/a.conf"
 out="$(sessionend)"
-chk 'base만 바뀌면 PROGRESS 갱신 안내'        '[[ "${out}" == *PROGRESS.md* && "${out}" == *systemMessage* ]]'
+chk '파일이 바뀌면 이슈 댓글 안내'              '[[ "${out}" == *"미커밋 변경"* ]]'
 echo p > "${R}/docs/PROGRESS.md"
 out="$(sessionend)"
 chk 'PROGRESS도 바뀌면 이슈 댓글 안내'        '[[ "${out}" == *"미커밋 변경"* ]]'

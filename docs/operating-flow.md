@@ -1,6 +1,6 @@
 # 구성과 운영 흐름
 
-README가 "무엇이 어디에 있는지"라면, 이 문서는 "그것들이 어떻게 이어지고 어떤 순서로 돌아가는지"를 적음. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본임.
+README가 "무엇이 어디에 있는지"라면, 이 문서는 "그것들이 어떻게 이어지고 어떤 순서로 돌아가는지"를 적음. 자산 단계의 뜻은 [PROGRESS.md §0](PROGRESS.md#0-자산-단계), 설치 버전은 각 기기의 버전 파일이 원본임.
 
 ## 한눈에 보기
 
@@ -64,7 +64,7 @@ flowchart LR
 
 | 시점 | 전역 훅(`base/hooks/`) | 이 저장소 전용(`.claude/hooks/`) |
 | --- | --- | --- |
-| 세션 시작 | `session-start-check.sh`<br>설치 버전(패키지 설치는 하루 1회 최신 릴리즈 태그 비교)·저장소 표준·self-audit 안내·대량 조회 누적 확인 | `handoff-stale-check.sh`<br>HANDOFF "지금" 절이 닫힌 이슈를 가리키면 알림, 정상이면 출력 없음<br>`progress-stale-check.sh`<br>PROGRESS §0 이 기기 행에 설치 버전이 없으면 알림, 정상이면 출력 없음 |
+| 세션 시작 | `session-start-check.sh`<br>설치 버전(패키지 설치는 하루 1회 최신 릴리즈 태그 비교)·저장소 표준·self-audit 안내·대량 조회 누적 확인 | `handoff-stale-check.sh`<br>HANDOFF "지금" 절이 닫힌 이슈를 가리키면 알림, 정상이면 출력 없음 |
 | 메시지를 보낼 때 | `reco-hint.sh`<br>"추천해줘" 요청이면 후보 이슈의 마지막 댓글을 끝까지 읽으라는 지침 추가, 막지 않음([Issue #356](https://github.com/yanos0218/AI/issues/356)) | - |
 | 컴팩션 직전·직후 | `compact-snapshot.sh`·`compact-snapshot-show.sh`<br>git 상태·최근 검사 명령 저장 후 보여줌 | - |
 | 명령 실행 전(Bash) | `git-guardrails.sh`<br>push·삭제 등 확인, 문구가 실행되지 않는 본문에만 있으면 거절하고 전용 도구 안내([Issue #325](https://github.com/yanos0218/AI/issues/325)), 모든 명령, `git -C 경로`·`-c 키=값`·`--no-pager` 같은 전역 옵션이 낀 형태도 판정([Issue #268](https://github.com/yanos0218/AI/issues/268)), `reset`·`clean`·`branch`·`checkout`·`tag`는 같은 명령 조각 안의 인자까지 봄([Issue #269](https://github.com/yanos0218/AI/issues/269)), 본문·따옴표 안의 `git push` 같은 글자도 가리지 않고 찾아 확인 창이 뜸(오탐이지만 위험 명령을 놓치지 않으려는 보수적 설계, 속도 때문에 하위 프로세스를 피함 [Issue #142](https://github.com/yanos0218/AI/issues/142), 2026-11-05 직접 실행 확인)<br>`gh-throttle.sh`<br>GitHub 쓰기 명령 간격 조절, `gh`·`bash` 명령만<br>`format-guard.sh`<br>커밋·이슈·PR·릴리즈 본문 형식 검사, 위반이면 막음, `git`·`gh` 명령만<br>`doc-drift-check.sh`<br>커밋 때 사라진 경로 참조·깨진 링크·CHANGELOG "다음 컷" 알림, 경고만, `git` 명령만, 경로를 셸 변수로 쓴 `git -C`와 `/tmp/...` 같은 윈도우 가상 경로는 못 잡음([Issue #227](https://github.com/yanos0218/AI/issues/227)) | `baseline-guard.sh`<br>`base/` 쓰기 확인, 모든 명령<br>`close-check.sh`<br>이슈를 닫기 전 마지막 댓글의 남은 미검증 절 확인, 어기면 차단, 이슈를 닫는 명령만 판정([Issue #282](https://github.com/yanos0218/AI/issues/282))<br>`pre-commit-check.sh`<br>커밋 전 문서·스크립트 검사, 이슈 번호 확인, `git`·`bash` 명령만 |
@@ -83,7 +83,7 @@ flowchart LR
 - 판정이 복잡한 훅은 셸 입구가 대상 아닌 입력을 바로 끝내고, 파이썬 본체(`*_*.py`)와 공통 모듈 `hooklib.py`가 판정함.
 - `handoff-stale-check.sh`의 한계
   - 닫힌 이슈 번호가 "지금" 절에 있는지만 봄. "설치가 남았다" 같은 상태 서술이 낡은 것은 못 잡음(2026-10-28, 낡은 요약만 보고 추천했다가 정정, [Issue #240](https://github.com/yanos0218/AI/issues/240)).
-  - 상태를 말하기 전에 PROGRESS §0과 대상 이슈의 최신 댓글을 직접 대조함.
+  - 상태를 말하기 전에 대상 이슈의 최신 댓글을 직접 대조함.
   - 닫혔다는 이력은 `닫힌 [#N]` 표기로 적어야 알림에서 빠짐. "닫음" 낱말만으로는 줄이 빠지지 않음([Issue #362](https://github.com/yanos0218/AI/issues/362)).
 
 ## 운영 흐름
@@ -95,7 +95,7 @@ flowchart LR
 3. 작업 단위가 끝나면 로컬 커밋함. `pre-commit-check.sh`가 검사하고, 커밋 메시지에는 `Refs #N`만 씀.
 4. push는 사용자 확인 뒤에 함. `git-guardrails.sh`가 확인 창을 띄움.
 5. 검증이 끝나면 남은 미검증을 댓글로 남기고 `gh issue close`로 직접 닫음([issue-format.md](issue-format.md) "닫기").
-6. 끝낼 때 HANDOFF "지금" 절과 PROGRESS §0을 한 번만 갱신함.
+6. 끝낼 때 HANDOFF "지금" 절을 한 번만 갱신함.
 
 ### 2. 새 자산 만들기
 

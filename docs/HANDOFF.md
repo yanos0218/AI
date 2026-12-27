@@ -8,7 +8,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 
 ## 지금 (2026-12-27) · 마지막 월 점검 2026-12-26(닫힌 [#363](https://github.com/yanos0218/AI/issues/363))
 
-- 최신 릴리즈는 v0.19.0(2026-12-26), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`. 기기별 설치 버전은 [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태)이 원본.
+- 최신 릴리즈는 v0.19.0(2026-12-26), 이후 변경은 [CHANGELOG.md](../CHANGELOG.md) `[Unreleased]`. 기기별 설치 버전은 각 기기의 버전 파일이 원본.
 - 다음 감사·사용 중 관찰: 지침 준수 [#354](https://github.com/yanos0218/AI/issues/354)·[#356](https://github.com/yanos0218/AI/issues/356)·[#371](https://github.com/yanos0218/AI/issues/371)·[#372](https://github.com/yanos0218/AI/issues/372), 확인 창 빈도 [#347](https://github.com/yanos0218/AI/issues/347), [#355](https://github.com/yanos0218/AI/issues/355) 훅(`.claude/settings.local.json` 임시 등록, 승격 전 지움).
 - 2027-01-03 이후 [#357](https://github.com/yanos0218/AI/issues/357)·[#359](https://github.com/yanos0218/AI/issues/359). 영어 설명·안 읽은 추천은 [monthly-check.md](monthly-check.md)에서 재기. 이 PC의 WSL2 `claudetest`(2.1.332 고정)로 대화형 시험 가능.
 - 다음 세션 첫 행동은 `gh issue list --state open`으로 확인, 새 달 첫 세션이면 월 점검 제안.
@@ -22,7 +22,7 @@ Claude를 개인용으로 원활하고 효율적으로 쓰기 위한 설정 원�
 | 스킬 만들기 | [skill-development.md](skill-development.md) |
 | 이슈 작성·조사 기록 | [issue-format.md](issue-format.md), [research.md](research.md) |
 | 릴리즈 컷·버전 | [versioning.md](versioning.md), `dev-release` 스킬 |
-| 기기 설치·갱신·웹 | [install.md](install.md), [PROGRESS.md §0](PROGRESS.md#0-자산-현황--단계와-배포-상태) |
+| 기기 설치·갱신·웹 | [install.md](install.md) |
 | 모델·effort, 기기 간 반응 차이, 운영체제별 차이 | [models.md](models.md), [os-differences.md](os-differences.md), `tools/fingerprint.sh` |
 | 검사·시험 방법 | [testing.md](testing.md), [Sandbox](../tests/sandbox/README.md) |
 | 월 점검 | [monthly-check.md](monthly-check.md) |

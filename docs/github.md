@@ -15,7 +15,7 @@ Claude와 GitHub를 엮는 방법은 크게 넷임. 아래는 **사용자 저장
 | **Claude Code GitHub Actions** (`@claude` 멘션) | 이슈·PR 코멘트에 `@claude ...`라고 쓰면 Actions 러너에서 Claude가 코드를 고치고 커밋·PR. `prompt`를 주면 일정(cron)·이벤트 자동 실행도 가능 | **결정 필요** | `/install-github-app`으로 5분 설치. 구독 토큰(`claude setup-token`)이면 API 과금 없이 플랜 한도 사용, 단 Actions 분은 소모(비공개 저장소 월 한도 있음). AI 저장소는 Issues를 쓰기 시작했지만(2026-09-12) PR 습관이 없어 지금은 이득이 작음<br>PR 단위 작업이 자리 잡은 뒤 |
 | PR 자동 리뷰<br>Code Review(관리형) | PR마다 다중 에이전트가 검토해 인라인 코멘트 | 보류 | Team/Enterprise 전용, 건당 15~25달러. 개인은 로컬 `/code-review`(무료, 세션 한도) 또는 `/code-review ultra`(크레딧)로 대체 |
 | 브랜치 → PR → merge 습관 | 위 두 "결정 필요" 항목의 전제. 리뷰 코멘트·auto-fix·`@claude`가 전부 PR 위에서 동작 | 습관 | kolo_pwa `CONTRIBUTING.md`가 GitHub Flow를 정해 뒀지만 1인이라 강제 안 함. 브랜치 보호는 Free 플랜에서 불가 |
-| GitHub 이슈를 백로그로 | 커뮤니티는 `gh issue create`로 할 일을 만들고 `@claude`에 넘기는 흐름을 씀 | AI 저장소는 채택(2026-09-12) | 개인용 저장소는 문제(`bug`)+할 일(`task`) 통합, 진행 보드는 배포 표만. 다른 저장소는 여전히 `docs/PROGRESS.md` + `P-NN`. 기준은 `docs/repo-standard.md` 항목5 |
+| GitHub 이슈를 백로그로 | 커뮤니티는 `gh issue create`로 할 일을 만들고 `@claude`에 넘기는 흐름을 씀 | AI 저장소는 채택(2026-09-12) | 개인용 저장소는 문제(`bug`)+할 일(`task`) 통합, 진행 보드는 단계 정의만. 다른 저장소는 여전히 `docs/PROGRESS.md` + `P-NN`. 기준은 `docs/repo-standard.md` 항목5 |
 | 이 저장소 CI | markdownlint·shellcheck·문서 상한(`lint.yml`) + 이슈 형식 자동 검사(`issue-format-check.yml`) | 반영 | [Issue #52](https://github.com/yanos0218/AI/issues/52) 완료. 이슈 형식 검사는 [Issue #114](https://github.com/yanos0218/AI/issues/114) |
 
 추천 순서
@@ -34,8 +34,8 @@ PR 습관(브랜치에서 작업 → `gh pr create` → merge)을 먼저 한 저
 | Dependabot 알림 | kolo_pwa·kolo-api가 켜짐, AI는 2026-10-26 `gh api repos/yanos0218/AI/vulnerability-alerts`가 204로 켜짐 확인 | **켠다** | 무료, 저장소 Settings → Security 클릭 1회. OpenClaw·Script·Etc는 2026-09-08 조사 때 꺼져 있었고 이후 확인 안 함 |
 | Dependabot 버전 업데이트 | kolo_pwa(actions만) | 유지 | 의존성 트리가 있는 저장소만 |
 | PR | 사람이 만든 PR 없음(Codex·Dependabot뿐) | 필요할 때 | Claude 클라우드·`@claude`·리뷰 코멘트가 전부 PR 위에서 도니, 그걸 쓰기로 하면 같이 시작 |
-| 이슈·마일스톤·라벨 | AI 저장소는 라벨로 이슈 관리, 릴리즈마다 마일스톤 배정(2026-09-17부터, `dev-release` §2 9번). 나머지 저장소는 이슈 0·마일스톤 0 | AI는 사용, 나머지는 보류 | AI는 할 일까지 Issue, `docs/PROGRESS.md`는 배포 표만. 마일스톤은 "이슈가 어느 릴리즈에 실제로 포함됐는지" 검색용([Issue #109](https://github.com/yanos0218/AI/issues/109)). 나머지 저장소는 `P-NN` 파일 하나가 아직 더 빠름 |
-| Projects(칸반) | 켜져 있으나 미사용 | 안 씀 | AI 저장소는 이슈와 PROGRESS §0 설치 버전 표로 충분함, 토큰에 `read:project` 스코프도 없음 |
+| 이슈·마일스톤·라벨 | AI 저장소는 라벨로 이슈 관리, 릴리즈마다 마일스톤 배정(2026-09-17부터, `dev-release` §2 9번). 나머지 저장소는 이슈 0·마일스톤 0 | AI는 사용, 나머지는 보류 | AI는 할 일까지 Issue, `docs/PROGRESS.md`는 단계 정의만. 마일스톤은 "이슈가 어느 릴리즈에 실제로 포함됐는지" 검색용([Issue #109](https://github.com/yanos0218/AI/issues/109)). 나머지 저장소는 `P-NN` 파일 하나가 아직 더 빠름 |
+| Projects(칸반) | 켜져 있으나 미사용 | 안 씀 | AI 저장소는 이슈로 충분함, 토큰에 `read:project` 스코프도 없음 |
 | Wiki·Discussions·Pages | 꺼짐 | 불가/불필요 | Free 비공개 저장소는 Wiki·Pages 불가. 문서는 `docs/`, 서비스는 NAS |
 | 브랜치 보호·룰셋·CODEOWNERS | AI는 `main` 삭제·강제 push 차단 룰셋(2026-12-19, [Issue #318](https://github.com/yanos0218/AI/issues/318)) | AI는 사용<br>비공개 저장소는 불가(Pro 필요) | 비공개 저장소는 로컬 훅(`git-guardrails`)이 push 앞에서 확인 |
 | Secret scanning·Code scanning | 없음<br>AI 저장소는 2026-10-21에 비밀 스캔([Issue #198](https://github.com/yanos0218/AI/issues/198)), 2026-12-19에 push protection을 켬([Issue #318](https://github.com/yanos0218/AI/issues/318)) | 불가(Free 비공개)<br>AI 저장소는 공개라 가능 | 대신 `permissions.deny`로 `.env` 읽기·편집 차단, 전역 지침(`base/claude-md/CLAUDE.md`) §7 |
