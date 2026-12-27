@@ -84,6 +84,7 @@
 | [tests/test-install-merge.sh](tests/test-install-merge.sh) | 설치 병합 시험<br>임시 폴더에서 사용자 allow·훅·고친 스킬이 보존되고 백업되는지, 재실행·`--dry-run` 결과 확인 |
 | [tools/measure-model.sh](tools/measure-model.sh) | 모델별 구독 한도 소모 측정<br>같은 읽기 전용 작업을 모델마다 돌려 5시간·주간 한도 사용률과 정답률 비교, 한도를 쓰므로 실행 전 확인 |
 | [tools/eng-scan.py](tools/eng-scan.py) | 대화 기록에서 영어로 쓴 설명 비율 측정([docs/models.md](docs/models.md)) |
+| [tools/reco-scan.py](tools/reco-scan.py) | 대화 기록의 "다음 추천" 문단이 이슈 댓글을 읽고 쓴 것인지 셈([Issue #373](https://github.com/yanos0218/AI/issues/373)) |
 | [tools/measure-model.py](tools/measure-model.py) | `measure-model.sh`가 부르는 측정 결과 집계 |
 | [tests/test-repo-hooks.sh](tests/test-repo-hooks.sh) | 저장소 훅 `pre-commit-check`·`session-end-check`와 `gh-throttle` 시험 |
 | [tools/fingerprint.sh](tools/fingerprint.sh) | 기기 지문<br>반응에 영향을 주는 값(설치 버전·설치본 최신 여부·모델·effort·CLI·확장·5.6 별칭 요구 버전 충족 여부·memory 수 등)을 줄마다 [공통](같아야 함)·[기기별](달라도 정상)로 표시해 출력<br>`--common`으로 [공통] 줄만 뽑아 기기끼리 `diff` |

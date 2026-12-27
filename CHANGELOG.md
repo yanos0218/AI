@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `tools/reco-scan.py`. 이 기기의 대화 기록에서 "다음 추천" 문단이 이슈 댓글을 읽지 않았거나 낡은 채 쓰였는지 저장소별 건수로 출력하며 대화 내용은 출력하지 않음([Issue #373](https://github.com/yanos0218/AI/issues/373))
+
 ### Changed
 
 - 전역 지침 검증 절에 도구로 확인할 수 있는 항목은 미검증으로 보고하기 전에 확인하고, 남기면 이유를 적게 함([Issue #371](https://github.com/yanos0218/AI/issues/371))
