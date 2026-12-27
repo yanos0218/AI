@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """문서 갱신 누락 검사(Issue #192). tools/check-docs.sh가 부른다(CI와 커밋 전 검사 공용, 파이썬 한 번 호출).
 
-  1. 존재 대조  파일이 README·operating-flow에 언급되는지 (새 도구·훅·스킬·에이전트·문서를 추가하고 안내를 빼먹는 것)
+  1. 존재 대조  파일이 README·operating-flow·tools.md에 언급되는지 (새 도구·훅·스킬·에이전트·문서를 추가하고 안내를 빼먹는 것)
   2. 깨진 참조  문서 속 백틱 경로가 실제로 있는지 (파일을 지우거나 이름을 바꾸고 참조를 남기는 것)
   3. 개수 대조  README·operating-flow가 적은 훅·스킬·에이전트·권한 개수가 실제와 같은지
   (2번에는 저장소 CLAUDE.md의 @import가 가리키는 파일이 있는지도 들어 있다)
@@ -41,11 +41,12 @@ def names(pattern):
 
 readme = read('README.md')
 flow = read('docs/operating-flow.md')
+tooldoc = read('docs/tools.md')
 
 # 1. 존재 대조
 for f in [f for p in ('tools/*.sh', 'tools/*.py', 'tools/*.ps1', 'tests/*.sh', 'tests/*.ps1') for f in names(p)]:
-    if os.path.basename(f) not in readme:
-        problems.append('README에 없음: %s (README 도구 표에 한 줄 추가)' % f)
+    if os.path.basename(f) not in tooldoc:
+        problems.append('docs/tools.md에 없음: %s (도구 표에 한 줄 추가)' % f)
 for f in names('base/hooks/*.sh'):
     b = os.path.basename(f)
     if b not in readme and b not in flow:

@@ -14,6 +14,7 @@
 
 ### Changed
 
+- `README.md`를 구조·설치·링크만 남기게 정리함. 도구·시험·자동화 표는 `docs/tools.md`로 옮기고 `check-doc-sync.py`가 도구·시험 파일 이름을 그 문서에서 찾음([Issue #378](https://github.com/yanos0218/AI/issues/378))
 - 등록하지 않았던 "쉬운 설명" 지침 주입 훅 초안과 시험을 삭제함. 같은 취지가 전역 지침에 있음([Issue #376](https://github.com/yanos0218/AI/issues/376))
 - 진행 보드의 자산별 단계·배포 표와 표면별 설치 버전 표를 삭제함. 단계는 파일이 있는 폴더, 남은 확인은 이슈, 설치 버전은 각 기기의 버전 파일로 보고 웹 업로드 버전만 `docs/install.md`에 적음. 표를 대조하던 저장소 훅 `progress-stale-check.sh`와 `check-install.sh`의 기록 줄, `install.sh`의 기록 안내도 없앰([Issue #375](https://github.com/yanos0218/AI/issues/375), 남은 항목은 [Issue #376](https://github.com/yanos0218/AI/issues/376))
 - `config-update` 스킬의 결과 보고에서 없어진 "기록" 줄 전달 문장을 지움([Issue #375](https://github.com/yanos0218/AI/issues/375))
